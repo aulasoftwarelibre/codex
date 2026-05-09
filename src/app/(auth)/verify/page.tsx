@@ -1,11 +1,12 @@
 import { Button } from '@heroui/button'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'
 import { AuthCardHeader } from '@/app/(auth)/components/auth-card-header'
+
 import { auth } from '@/lib/auth/auth'
 
 export const metadata: Metadata = {
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 const WEBMAIL_URL = process.env.WEBMAIL_URL as string
 
 export default async function Page() {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   if (session) {
     return redirect('/')

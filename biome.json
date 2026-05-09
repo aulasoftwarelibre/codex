@@ -23,6 +23,10 @@
       },
       "complexity": {
         "noThisInStatic": "off"
+      },
+      "style": {
+        "noNonNullAssertion": "off",
+        "useNodejsImportProtocol": "off"
       }
     },
     "domains": {

@@ -47,7 +47,7 @@ export function BookViewForm(properties: BookFormProperties) {
   }, [state])
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4" noValidate>
       <input name="id" type="hidden" value={state.data.id} />
       <InputForm
         defaultValue={state.data.title}

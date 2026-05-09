@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import { BookReview } from '@/app/books/[id]/(view)/reviews/components/book-review'
 import { BookReviewStats } from '@/app/books/[id]/(view)/reviews/components/book-review-stats'
 import { BookReviewStatsBody } from '@/app/books/[id]/(view)/reviews/components/book-review-stats/book-review-stats-body'
@@ -5,6 +6,7 @@ import { BookReviewStatsFooter } from '@/app/books/[id]/(view)/reviews/component
 import { BookReviewStatsHeader } from '@/app/books/[id]/(view)/reviews/components/book-review-stats/book-review-stats-header'
 import { getReviewStats } from '@/core/review/infrastructure/actions/get-review-stats'
 import { getReviews } from '@/core/review/infrastructure/actions/get-reviews'
+
 import { auth } from '@/lib/auth/auth'
 
 interface PageParameters {
@@ -16,7 +18,9 @@ export default async function Page(props: { params: Promise<PageParameters> }) {
 
   const { id } = params
 
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
   const email = session?.user?.email
 
   const reviews = await getReviews(id)

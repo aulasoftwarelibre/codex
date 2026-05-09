@@ -34,7 +34,7 @@ export function BookCard(properties: BookCardProperties) {
   return (
     <>
       <ScrollUp />
-      <li className="list-none">
+      <li aria-label={book.title} className="list-none">
         <Card
           as={Link}
           className={`group max-w-[320px] space-y-4 border-t-4 p-4 ${cardColor}`}

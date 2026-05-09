@@ -12,6 +12,8 @@ export const UsersExamples = {
       name: 'Test User',
       roles: ['ROLE_USER'],
       version: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     }),
   member: () =>
     UserDataMapper.toModel({
@@ -21,5 +23,7 @@ export const UsersExamples = {
       name: 'Member User',
       roles: ['ROLE_USER', 'ROLE_MEMBER'],
       version: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     }),
 }

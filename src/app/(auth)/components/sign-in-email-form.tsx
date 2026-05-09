@@ -1,10 +1,8 @@
-import { useActionState } from 'react'
-
-;('use client')
+'use client'
 
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { Button } from '@heroui/button'
-
+import { useActionState } from 'react'
 import { signInAction } from '@/app/(auth)/actions/sign-in-action'
 import { InputForm } from '@/components/form/input-form'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -18,7 +16,7 @@ export function SignInEmailForm() {
   )
 
   return (
-    <form action={action} className="flex flex-col gap-2">
+    <form action={action} className="flex flex-col gap-2" noValidate>
       <InputForm
         autoFocus
         defaultValue={state.data.email}

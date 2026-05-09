@@ -1,11 +1,12 @@
 import { Kbd } from '@heroui/kbd'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'
 import { AuthCardHeader } from '@/app/(auth)/components/auth-card-header'
 import { SignInEmailForm } from '@/app/(auth)/components/sign-in-email-form'
+
 import { auth } from '@/lib/auth/auth'
 
 export const metadata: Metadata = {
@@ -14,7 +15,9 @@ export const metadata: Metadata = {
 }
 
 export default async function Page() {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   if (session) {
     return redirect('/')

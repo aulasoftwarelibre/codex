@@ -24,6 +24,8 @@ const UserDataMapper = {
     name: user.name.value,
     roles: user.roles.map((role) => role.value),
     version: user.version,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   }),
 } as const
 

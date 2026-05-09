@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash } from 'crypto'
 
 export function gravatar(email: string | null) {
   if (!email) {

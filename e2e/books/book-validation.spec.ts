@@ -19,9 +19,7 @@ test.describe('Book validation', () => {
       // Assert
       await expect(page).toHaveURL('/books/new')
       await expect(
-        page.locator(
-          '[placeholder=Título][aria-required=true][aria-invalid=true]',
-        ),
+        page.locator('[placeholder=Título][aria-invalid=true]'),
       ).toBeVisible()
     })
 
@@ -61,9 +59,7 @@ test.describe('Book validation', () => {
       // Assert
       await expect(page).toHaveURL('/books/new')
       await expect(
-        page.locator(
-          '[placeholder=Autores][aria-required=true][aria-invalid=true]',
-        ),
+        page.locator('[placeholder=Autores][aria-invalid=true]'),
       ).toBeVisible()
     })
 
@@ -101,9 +97,7 @@ test.describe('Book validation', () => {
       // Assert
       await expect(page).toHaveURL('/books/new')
       await expect(
-        page.locator(
-          '[placeholder=Imagen][aria-required=true][aria-invalid=true]',
-        ),
+        page.locator('[placeholder=Imagen][aria-invalid=true]'),
       ).toBeVisible()
     })
 

@@ -17,9 +17,7 @@ interface PageProperties {
 export default async function Page(properties: PageProperties) {
   const user = await me()
 
-  const {
-    searchParams: { query },
-  } = properties
+  const { query } = await properties.searchParams
 
   if (!query) {
     return null

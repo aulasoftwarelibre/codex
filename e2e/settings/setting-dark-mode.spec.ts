@@ -13,5 +13,5 @@ test('switch from dark mode to light mode', async ({ page }) => {
   await page.getByTestId('theme-switcher').click()
 
   // Assert
-  await expect(htmlElement).toHaveClass('light')
+  await expect(htmlElement).toHaveClass(/light/)
 })

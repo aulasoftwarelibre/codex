@@ -14,9 +14,9 @@ export function ThemeSwitcher() {
     <Switch
       color="secondary"
       data-testid="theme-switcher"
-      defaultSelected={theme === 'light'}
+      isSelected={theme === 'light'}
       endContent={<MoonIcon />}
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      onValueChange={(isSelected) => setTheme(isSelected ? 'light' : 'dark')}
       size="md"
       startContent={<SunIcon />}
     />

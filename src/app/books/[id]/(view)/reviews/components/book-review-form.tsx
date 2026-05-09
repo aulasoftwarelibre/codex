@@ -42,7 +42,7 @@ export function BookReviewForm({ bookId, onClose }: BookReviewFormProperties) {
   }, [state, onClose])
 
   return (
-    <form action={action}>
+    <form action={action} noValidate>
       <input name="bookId" type="hidden" value={state.data.bookId} />
       <ModalHeader className="flex flex-col px-6 py-4 pt-8">
         <h1 className="font-semibold text-large">Escribe una reseña</h1>

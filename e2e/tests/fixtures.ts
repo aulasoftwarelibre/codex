@@ -15,7 +15,7 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   bookPage: async ({ page, request }, use) => {
     const bookPage = new BookPage(page)
-    await request.post('http://localhost:3000/api/revalidate')
+    await request.post('/api/revalidate')
 
     await use(bookPage)
 
@@ -29,7 +29,7 @@ export const test = base.extend<Fixtures>({
   settingsPage: async ({ page, request }, use) => {
     const settingsPage = new SettingsPage(page)
     await settingsPage.restore()
-    await request.post('http://localhost:3000/api/revalidate')
+    await request.post('/api/revalidate')
 
     await use(settingsPage)
 

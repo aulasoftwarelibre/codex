@@ -1,5 +1,6 @@
+
 datasource db {
-  provider          = "postgresql"
+  provider = "postgresql"
 }
 
 generator client {
@@ -8,30 +9,37 @@ generator client {
 }
 
 model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
+  id                    String    @id @default(cuid())
+  userId                String
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now()) @updatedAt
+
 }
 
 model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
+  id        String   @id @default(cuid())
+  userId    String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime
+  token        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+  ipAddress    String?
+  userAgent    String?
+
+  @@unique([token])
+  @@index([userId])
 }
 
 model User {
@@ -39,7 +47,7 @@ model User {
   version       Int            @default(0)
   name          String?
   email         String?        @unique
-  emailVerified DateTime?
+  emailVerified Boolean        @default(false)
   image         String?
   roles         String[]       @default(["ROLE_USER"])
   accounts      Account[]
@@ -47,15 +55,12 @@ model User {
   Loan          Loan[]
   LoanRegistry  LoanRegistry[]
   Review        Review[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+
 }
 
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
 
-  @@unique([identifier, token])
-}
 
 model Book {
   id           String         @id @default(cuid())
@@ -72,7 +77,7 @@ model Book {
 model Loan {
   id       String   @id @default(cuid())
   version  Int      @default(0)
-  startsAt DateTime @default(now()) @db.Timestamptz()
+  startsAt DateTime @default(now()) @db.Timestamptz
   user     User     @relation(fields: [userId], references: [id])
   userId   String
   book     Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
@@ -84,8 +89,8 @@ model Loan {
 model LoanRegistry {
   id         String   @id @default(cuid())
   version    Int      @default(0)
-  startsAt   DateTime @db.Timestamptz()
-  finishedAt DateTime @db.Timestamptz()
+  startsAt   DateTime @db.Timestamptz
+  finishedAt DateTime @db.Timestamptz
   user       User     @relation(fields: [userId], references: [id])
   userId     String
   book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
@@ -104,10 +109,21 @@ model Review {
   bookId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId      String
-  createdAt   DateTime @default(now()) @db.Timestamptz()
+  createdAt   DateTime @default(now()) @db.Timestamptz
   score       Int
   title       String   @default("")
   description String   @default("")
 
   @@unique([userId, bookId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
 }

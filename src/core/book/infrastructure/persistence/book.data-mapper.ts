@@ -28,10 +28,10 @@ const BookDataMapper = {
       new FullNames(book.authors.map((author) => new FullName(author))),
       new Image(book.image),
       new Loan(
-        new LoanId(book.loan?.id),
+        new LoanId(book.loan!.id),
         new BookId(book.id),
-        new UserId(book.loan?.user.id as string),
-        book.loan?.startsAt as Date,
+        new UserId(book.loan!.user.id as string),
+        book.loan!.startsAt as Date,
       ),
     ),
   toPrisma: (book: Book): Omit<BookType, 'loan'> => ({

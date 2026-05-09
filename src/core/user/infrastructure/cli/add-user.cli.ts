@@ -37,12 +37,14 @@ async function main() {
     name,
     roles,
     version: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   })
 
   await prisma.user.create({
     data: {
       ...UserDataMapper.toPrisma(user),
-      emailVerified: new Date(),
+      emailVerified: true,
     },
   })
 }

@@ -1,16 +1,19 @@
 import { Avatar } from '@heroui/avatar'
 import { Link } from '@heroui/link'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-
 import { SettingsForm } from '@/app/settings/components/settings-form'
 import { SettingsFormInputText } from '@/app/settings/components/settings-form-input-text'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
+
 import { auth } from '@/lib/auth/auth'
 import { gravatar } from '@/lib/utils/gravatar'
 
 export default async function Page() {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
   const email = session?.user?.email
   if (!email) {
     return redirect('/')

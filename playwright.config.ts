@@ -31,7 +31,7 @@ export default defineConfig({
     trace: 'retry-with-trace',
   },
   webServer: {
-    command: `pnpm run dev -p ${PORT}`,
+    command: `pnpm run build && pnpm run start -p ${PORT}`,
     reuseExistingServer: !process.env.CI,
     url: baseURL,
   },

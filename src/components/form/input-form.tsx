@@ -1,6 +1,6 @@
 'use client'
 
-import { Input, InputProps } from '@nextui-org/input'
+import { Input, InputProps } from '@heroui/input'
 
 import { FormResponse } from '@/lib/zod/form-response'
 

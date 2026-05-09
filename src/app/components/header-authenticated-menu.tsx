@@ -4,14 +4,14 @@ import {
   PlusIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
-import { Avatar } from '@nextui-org/avatar'
+import { Avatar } from '@heroui/avatar'
 import {
   Dropdown,
   DropdownItem,
   DropdownMenu,
   DropdownTrigger,
-} from '@nextui-org/dropdown'
-import { User } from '@nextui-org/user'
+} from '@heroui/dropdown'
+import { User } from '@heroui/user'
 
 import { UserResponse } from '@/core/user/dto/responses/user.response'
 import { gravatar } from '@/lib/utils/gravatar'

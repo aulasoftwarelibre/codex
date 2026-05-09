@@ -1,4 +1,4 @@
-import { CardBody } from '@nextui-org/card'
+import { CardBody } from '@heroui/card'
 import React, { ReactNode } from 'react'
 
 interface AuthModalHeaderProperties {

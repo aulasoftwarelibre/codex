@@ -1,10 +1,10 @@
 'use client'
 
-import { Input } from '@nextui-org/input'
-import { Kbd } from '@nextui-org/kbd'
-import { Modal, ModalBody, ModalContent } from '@nextui-org/modal'
-import { SearchIcon } from '@nextui-org/shared-icons'
-import { useDisclosure } from '@nextui-org/use-disclosure'
+import { Input } from '@heroui/input'
+import { Kbd } from '@heroui/kbd'
+import { Modal, ModalBody, ModalContent } from '@heroui/modal'
+import { SearchIcon } from '@heroui/shared-icons'
+import { useDisclosure } from '@heroui/use-disclosure'
 import {
   usePathname,
   useSearchParams,

@@ -1,5 +1,5 @@
 import { StarIcon } from '@heroicons/react/20/solid'
-import { CardHeader } from '@nextui-org/card'
+import { CardHeader } from '@heroui/card'
 import React from 'react'
 
 import { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
@@ -20,7 +20,7 @@ export function BookReviewStatsHeader({
     <>
       <CardHeader className="flex items-center gap-2">
         <StarIcon className="h-5 w-5 fill-amber-300" />
-        <span className="text-large font-semibold">{meanScore.toFixed(1)}</span>
+        <span className="font-semibold text-large">{meanScore.toFixed(1)}</span>
         <span className="text-default-500">
           • (Basada en {pluralize(totalReviews, 'reseña', 'reseñas')})
         </span>

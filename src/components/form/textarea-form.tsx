@@ -1,6 +1,6 @@
 'use client'
 
-import { Textarea, TextAreaProps } from '@nextui-org/input'
+import { Textarea, TextAreaProps } from '@heroui/input'
 
 import { FormResponse } from '@/lib/zod/form-response'
 

@@ -1,7 +1,7 @@
 'use client'
 
-import { Listbox, ListboxItem } from '@nextui-org/listbox'
-import { AddNoteBulkIcon } from '@nextui-org/shared-icons'
+import { Listbox, ListboxItem } from '@heroui/listbox'
+import { AddNoteBulkIcon } from '@heroui/shared-icons'
 import { useEffect, useState } from 'react'
 
 import { BookResponse } from '@/core/book/dto/responses/book.response'

@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { Input } from '@nextui-org/input'
-import { Kbd } from '@nextui-org/kbd'
+import { Input } from '@heroui/input'
+import { Kbd } from '@heroui/kbd'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 

@@ -1,4 +1,4 @@
-import { Button } from '@nextui-org/button'
+import { Button } from '@heroui/button'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'

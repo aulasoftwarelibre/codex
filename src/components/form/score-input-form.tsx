@@ -6,7 +6,7 @@ import {
   RadioGroupProps,
   RadioProps,
   useRadio,
-} from '@nextui-org/radio'
+} from '@heroui/radio'
 import { VisuallyHidden } from '@react-aria/visually-hidden'
 import { useState } from 'react'
 

@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader } from '@nextui-org/card'
+import { Card, CardBody, CardHeader } from '@heroui/card'
 import { notFound } from 'next/navigation'
 
 import { BookViewForm } from '@/app/books/components/book-view-form'

@@ -1,5 +1,5 @@
-import { CardBody } from '@nextui-org/card'
-import { Progress } from '@nextui-org/progress'
+import { CardBody } from '@heroui/card'
+import { Progress } from '@heroui/progress'
 import React from 'react'
 
 import { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'

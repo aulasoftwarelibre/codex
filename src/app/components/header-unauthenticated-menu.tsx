@@ -1,11 +1,11 @@
 import { Bars2Icon, UserIcon } from '@heroicons/react/24/outline'
-import { Avatar } from '@nextui-org/avatar'
+import { Avatar } from '@heroui/avatar'
 import {
   Dropdown,
   DropdownItem,
   DropdownMenu,
   DropdownTrigger,
-} from '@nextui-org/dropdown'
+} from '@heroui/dropdown'
 
 export function HeaderUnauthenticatedMenu() {
   return (

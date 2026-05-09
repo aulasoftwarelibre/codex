@@ -1,5 +1,5 @@
-import { Button } from '@nextui-org/button'
-import { ModalBody, ModalFooter, ModalHeader } from '@nextui-org/modal'
+import { Button } from '@heroui/button'
+import { ModalBody, ModalFooter, ModalHeader } from '@heroui/modal'
 import { useEffect } from 'react'
 import { useFormState } from 'react-dom'
 
@@ -47,8 +47,8 @@ export function BookReviewForm({ bookId, onClose }: BookReviewFormProperties) {
       <form action={action}>
         <input name="bookId" type="hidden" value={state.data.bookId} />
         <ModalHeader className="flex flex-col px-6 py-4 pt-8">
-          <h1 className="text-large font-semibold">Escribe una reseña</h1>
-          <p className="text-small font-normal text-default-400">
+          <h1 className="font-semibold text-large">Escribe una reseña</h1>
+          <p className="font-normal text-default-400 text-small">
             Comparte tu opinión sobre este libro.
           </p>
         </ModalHeader>

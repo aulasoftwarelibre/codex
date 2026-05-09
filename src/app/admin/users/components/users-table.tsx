@@ -8,7 +8,7 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-} from '@nextui-org/table'
+} from '@heroui/table'
 import { useCallback, useState } from 'react'
 
 import { UsersTableCell } from '@/app/admin/users/components/users-table-cell'

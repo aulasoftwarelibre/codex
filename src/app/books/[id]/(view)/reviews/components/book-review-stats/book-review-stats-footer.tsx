@@ -1,10 +1,10 @@
 'use client'
 
 import { PencilIcon } from '@heroicons/react/20/solid'
-import { Button } from '@nextui-org/button'
-import { CardFooter } from '@nextui-org/card'
-import { Modal, ModalContent } from '@nextui-org/modal'
-import { useDisclosure } from '@nextui-org/use-disclosure'
+import { Button } from '@heroui/button'
+import { CardFooter } from '@heroui/card'
+import { Modal, ModalContent } from '@heroui/modal'
+import { useDisclosure } from '@heroui/use-disclosure'
 
 import { BookReviewForm } from '@/app/books/[id]/(view)/reviews/components/book-review-form'
 
@@ -29,7 +29,7 @@ export function BookReviewStatsFooter({
         >
           Escribir una reseña
         </Button>
-        <p className="px-2 text-small text-default-500">
+        <p className="px-2 text-default-500 text-small">
           Comparte tu opinión sobre este libro.
         </p>
       </CardFooter>

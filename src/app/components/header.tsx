@@ -1,11 +1,6 @@
 'use client'
 
-import {
-  Navbar,
-  NavbarBrand,
-  NavbarContent,
-  NavbarItem,
-} from '@nextui-org/navbar'
+import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from '@heroui/navbar'
 import Link from 'next/link'
 
 import { HeaderAuthenticatedMenu } from '@/app/components/header-authenticated-menu'

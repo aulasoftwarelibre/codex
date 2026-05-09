@@ -1,5 +1,5 @@
 import { StarIcon as BaseStarIcon } from '@heroicons/react/20/solid'
-import { cn } from '@nextui-org/theme'
+import { cn } from '@heroui/theme'
 import React from 'react'
 
 interface StarIconProperties {

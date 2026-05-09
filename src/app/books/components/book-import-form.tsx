@@ -1,6 +1,6 @@
 'use client'
 
-import { Divider } from '@nextui-org/divider'
+import { Divider } from '@heroui/divider'
 import { redirect } from 'next/navigation'
 import { useEffect } from 'react'
 import { useFormState } from 'react-dom'

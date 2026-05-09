@@ -1,7 +1,7 @@
 'use client'
 
-import { Card, CardBody, CardHeader } from '@nextui-org/card'
-import { Tab, Tabs } from '@nextui-org/tabs'
+import { Card, CardBody, CardHeader } from '@heroui/card'
+import { Tab, Tabs } from '@heroui/tabs'
 import NextLink from 'next/link'
 import { ReactNode } from 'react'
 

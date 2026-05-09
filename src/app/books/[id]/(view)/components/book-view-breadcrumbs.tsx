@@ -9,7 +9,6 @@ interface BookBreadcrumbsProperties {
 
 export function BookViewBreadcrumbs(properties: BookBreadcrumbsProperties) {
   const router = useRouter()
-  router.prefetch('/')
 
   const { title } = properties
 

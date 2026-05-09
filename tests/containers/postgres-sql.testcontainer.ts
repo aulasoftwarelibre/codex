@@ -60,7 +60,7 @@ export class PostgreSqlTestContainer {
 
   private async initializeSchema(): Promise<void> {
     try {
-      await execAsync('pnpm dlx prisma@^5 migrate deploy')
+      await execAsync('pnpm exec prisma migrate deploy')
     } catch (error) {
       throw new Error('Error during creating schema', {
         cause: error,

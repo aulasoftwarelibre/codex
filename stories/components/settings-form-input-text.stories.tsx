@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/react'
+import { Meta, StoryObj } from '@storybook/nextjs'
 
 import { SettingsForm } from '@/app/settings/components/settings-form'
 import { SettingsFormInputText } from '@/app/settings/components/settings-form-input-text'

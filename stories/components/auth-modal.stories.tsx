@@ -1,5 +1,5 @@
 import { Kbd } from '@heroui/kbd'
-import { Meta, StoryObj } from '@storybook/react'
+import { Meta, StoryObj } from '@storybook/nextjs'
 import React from 'react'
 
 import { AuthCard } from '@/app/(auth)/components/auth-card'

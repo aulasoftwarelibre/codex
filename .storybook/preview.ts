@@ -1,6 +1,6 @@
 import "@/app/globals.css";
 
-import type {Preview} from '@storybook/react'
+import type {Preview} from '@storybook/nextjs'
 import {withThemeByClassName} from '@storybook/addon-themes';
 
 const preview: Preview = {

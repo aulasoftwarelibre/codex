@@ -1,15 +1,16 @@
-'use client'
+import { useActionState } from 'react'
+
+;('use client')
 
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { Button } from '@heroui/button'
-import { useFormState } from 'react-dom'
 
 import { signInAction } from '@/app/(auth)/actions/sign-in-action'
 import { InputForm } from '@/components/form/input-form'
 import { FormResponse } from '@/lib/zod/form-response'
 
 export function SignInEmailForm() {
-  const [state, action] = useFormState(
+  const [state, action] = useActionState(
     signInAction,
     FormResponse.initialState({
       email: '',

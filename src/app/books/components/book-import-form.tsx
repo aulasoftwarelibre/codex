@@ -2,8 +2,7 @@
 
 import { Divider } from '@heroui/divider'
 import { redirect } from 'next/navigation'
-import { useEffect } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect } from 'react'
 
 import { InputForm } from '@/components/form/input-form'
 import { SubmitButton } from '@/components/form/submit-button'
@@ -17,7 +16,7 @@ export function BookImportForm() {
     id: '',
   }
 
-  const [state, action] = useFormState(
+  const [state, action] = useActionState(
     importBook,
     FormResponse.initialState(formData),
   )

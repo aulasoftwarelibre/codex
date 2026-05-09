@@ -12,13 +12,14 @@ interface PageParameters {
   id: string
 }
 
-export default async function Page({
-  children,
-  params,
-}: {
+export default async function Page(props: {
   children: ReactNode
-  params: PageParameters
+  params: Promise<PageParameters>
 }) {
+  const params = await props.params
+
+  const { children } = props
+
   const book = await findBook(params.id)
   const user = (await me()) as UserResponse
 

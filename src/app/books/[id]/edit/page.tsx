@@ -8,7 +8,8 @@ interface PageParameters {
   id: string
 }
 
-export default async function Page({ params }: { params: PageParameters }) {
+export default async function Page(props: { params: Promise<PageParameters> }) {
+  const params = await props.params
   const book = await findBook(params.id)
 
   if (!book) {

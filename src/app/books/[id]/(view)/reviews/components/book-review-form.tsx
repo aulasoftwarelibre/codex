@@ -1,7 +1,6 @@
 import { Button } from '@heroui/button'
 import { ModalBody, ModalFooter, ModalHeader } from '@heroui/modal'
-import { useEffect } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect } from 'react'
 
 import { InputForm } from '@/components/form/input-form'
 import { ScoreInputForm } from '@/components/form/score-input-form'
@@ -25,7 +24,7 @@ export function BookReviewForm({ bookId, onClose }: BookReviewFormProperties) {
     title: '',
   }
 
-  const [state, action] = useFormState(
+  const [state, action] = useActionState(
     createReview,
     FormResponse.initialState(formData),
   )

@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect, useState } from 'react'
 
 import { SettingsFormInputSubmit } from '@/app/settings/components/settings-form-input-submit'
 import {
@@ -31,7 +30,7 @@ function useController(properties: SettingsFormInputTextProperties) {
     value: user[field],
   }
 
-  const formState = useFormState(
+  const formState = useActionState(
     updateSetting,
     FormResponse.initialState(formData),
   )

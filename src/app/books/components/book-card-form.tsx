@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect } from 'react'
 
 import {
   BookCardActionLoanButton,
@@ -26,7 +25,7 @@ function useController(properties: BookCardFormProperties) {
   const isOwned = isLoaned && isMember && book.loan.user.id === me.id
   const isActive = isMember && (!isLoaned || isOwned)
 
-  const currentAction = useFormState(
+  const currentAction = useActionState(
     loanAction,
     FormResponse.initialState({ action: 'loan', bookId: book.id }),
   )

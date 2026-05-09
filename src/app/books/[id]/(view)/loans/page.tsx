@@ -5,7 +5,8 @@ interface PageParameters {
   id: string
 }
 
-export default async function Page({ params }: { params: PageParameters }) {
+export default async function Page(props: { params: Promise<PageParameters> }) {
+  const params = await props.params
   const historicalLoans = await getHistoricalLoans(params.id)
 
   return <BookViewTabLoans historicalLoans={historicalLoans} />

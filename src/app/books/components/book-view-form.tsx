@@ -2,8 +2,7 @@
 
 import { Divider } from '@heroui/divider'
 import { redirect } from 'next/navigation'
-import { useEffect } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect } from 'react'
 import { ulid } from 'ulid'
 
 import { InputForm } from '@/components/form/input-form'
@@ -28,7 +27,7 @@ function useController(properties: BookFormProperties) {
     title: book?.title ?? '',
   }
 
-  const formState = useFormState(
+  const formState = useActionState(
     book ? editBook : createBook,
     FormResponse.initialState(formData),
   )

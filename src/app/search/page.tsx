@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   title: 'Búscar | Codex',
 }
 interface PageProperties {
-  searchParams: {
+  searchParams: Promise<{
     query?: string
-  }
+  }>
 }
 
 export default async function Page(properties: PageProperties) {

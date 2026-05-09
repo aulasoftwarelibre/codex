@@ -1,7 +1,7 @@
 import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
-import { Book } from '@/core/book/domain/model/book.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
 import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
-import { BookType } from '@/core/book/infrastructure/persistence/book.type'
+import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { BookId } from '@/core/common/domain/value-objects/book-id'
 import { FullName } from '@/core/common/domain/value-objects/fullname'
 import { FullNames } from '@/core/common/domain/value-objects/fullnames'
@@ -28,10 +28,10 @@ const BookDataMapper = {
       new FullNames(book.authors.map((author) => new FullName(author))),
       new Image(book.image),
       new Loan(
-        new LoanId(book.loan!.id),
+        new LoanId(book.loan?.id),
         new BookId(book.id),
-        new UserId(book.loan!.user.id as string),
-        book.loan!.startsAt as Date,
+        new UserId(book.loan?.user.id as string),
+        book.loan?.startsAt as Date,
       ),
     ),
   toPrisma: (book: Book): Omit<BookType, 'loan'> => ({

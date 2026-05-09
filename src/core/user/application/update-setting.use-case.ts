@@ -1,9 +1,9 @@
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Email } from '@/core/common/domain/value-objects/email'
 import { FullName } from '@/core/common/domain/value-objects/fullname'
-import { User } from '@/core/user/domain/model/user.entity'
-import { Users } from '@/core/user/domain/services/users.repository'
-import { UpdateSettingRequest } from '@/core/user/dto/requests/update-setting.request'
+import type { User } from '@/core/user/domain/model/user.entity'
+import type { Users } from '@/core/user/domain/services/users.repository'
+import type { UpdateSettingRequest } from '@/core/user/dto/requests/update-setting.request'
 
 export class UpdateSettingUseCase {
   constructor(private readonly users: Users) {}

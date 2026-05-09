@@ -1,14 +1,14 @@
-import { BookState, PrismaClient } from '@prisma/client'
+import { BookState, type PrismaClient } from '@prisma/client'
 
-import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
-import { Book } from '@/core/book/domain/model/book.entity'
-import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
-import { Books } from '@/core/book/domain/services/books.repository'
+import type { AvailableBook } from '@/core/book/domain/model/available-book.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
+import type { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import type { Books } from '@/core/book/domain/services/books.repository'
 import { BookDataMapper } from '@/core/book/infrastructure/persistence/book.data-mapper'
 import { BookPublisher } from '@/core/book/infrastructure/persistence/book.publisher'
-import { BookType } from '@/core/book/infrastructure/persistence/book.type'
+import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { NotFoundError } from '@/core/common/domain/errors/application/not-found-error'
-import { BookId } from '@/core/common/domain/value-objects/book-id'
+import type { BookId } from '@/core/common/domain/value-objects/book-id'
 
 export class BooksPrisma implements Books {
   private publisher: BookPublisher

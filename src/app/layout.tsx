@@ -2,7 +2,7 @@ import './globals.css'
 
 import type { Metadata } from 'next'
 import { Nunito } from 'next/font/google'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Footer } from '@/app/components/footer'
 import { Header } from '@/app/components/header'

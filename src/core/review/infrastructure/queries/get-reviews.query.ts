@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { ReviewResponse } from '@/core/review/dto/responses/review-response'
-import { ReviewType } from '@/core/review/infrastructure/persistence/review.type'
+import type { ReviewType } from '@/core/review/infrastructure/persistence/review.type'
 
 export class GetReviewsQuery {
   constructor(private readonly prisma: PrismaClient) {}

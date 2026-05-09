@@ -1,8 +1,8 @@
 'use client'
 
-import { Input, InputProps } from '@heroui/input'
+import { Input, type InputProps } from '@heroui/input'
 
-import { FormResponse } from '@/lib/zod/form-response'
+import type { FormResponse } from '@/lib/zod/form-response'
 
 export type FormInputProperties = InputProps & {
   label?: string
@@ -20,18 +20,16 @@ export function InputForm(properties: FormInputProperties) {
     .join(', ')
 
   return (
-    <>
-      <Input
-        errorMessage={errorMessage}
-        isInvalid={!!errorMessage}
-        label={label}
-        labelPlacement="outside"
-        name={name}
-        placeholder={label}
-        radius="none"
-        size="lg"
-        {...rest}
-      />
-    </>
+    <Input
+      errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
+      label={label}
+      labelPlacement="outside"
+      name={name}
+      placeholder={label}
+      radius="none"
+      size="lg"
+      {...rest}
+    />
   )
 }

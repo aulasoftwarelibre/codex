@@ -1,5 +1,5 @@
 import { Card } from '@heroui/card'
-import React, { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface BookReviewStatsProperties {
   children: ReactNode

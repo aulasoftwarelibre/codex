@@ -1,8 +1,7 @@
 import { Button } from '@heroui/button'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import React from 'react'
 
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'
@@ -24,28 +23,26 @@ export default async function Page() {
   }
 
   return (
-    <>
-      <AuthCard>
-        <AuthCardHeader title="Iniciar sesión en">
-          <p className="text-center text-3xl font-black">Verifica tu correo</p>
-          <Button
-            as={Link}
-            href={WEBMAIL_URL}
-            radius="none"
-            size="lg"
-            target="_blank"
-          >
-            Abrir UCOWebMail
-          </Button>
-        </AuthCardHeader>
-        <AuthCardFooter>
-          Se ha enviado un enlace de inicio de sesión a la dirección de correo
-          electrónico que proporcionaste. Este enlace te permitirá acceder al
-          proceso de inicio de sesión. Por favor, revisa tu bandeja de entrada y
-          posiblemente también la carpeta de spam, en caso de que no encuentres
-          el correo electrónico en la bandeja principal.
-        </AuthCardFooter>
-      </AuthCard>
-    </>
+    <AuthCard>
+      <AuthCardHeader title="Iniciar sesión en">
+        <p className="text-center text-3xl font-black">Verifica tu correo</p>
+        <Button
+          as={Link}
+          href={WEBMAIL_URL}
+          radius="none"
+          size="lg"
+          target="_blank"
+        >
+          Abrir UCOWebMail
+        </Button>
+      </AuthCardHeader>
+      <AuthCardFooter>
+        Se ha enviado un enlace de inicio de sesión a la dirección de correo
+        electrónico que proporcionaste. Este enlace te permitirá acceder al
+        proceso de inicio de sesión. Por favor, revisa tu bandeja de entrada y
+        posiblemente también la carpeta de spam, en caso de que no encuentres el
+        correo electrónico en la bandeja principal.
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

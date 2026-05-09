@@ -1,6 +1,6 @@
 'use client'
 
-import Image, { ImageProps } from 'next/image'
+import Image, { type ImageProps } from 'next/image'
 
 import { useTheme } from '@/lib/hooks/use-theme'
 
@@ -15,26 +15,16 @@ export function ThemeImage(properties: ThemeImageProperties) {
 
   if (!mounted)
     return (
-      <>
-        <Image
-          alt={alt}
-          {...rest}
-          src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-        />
-      </>
+      <Image
+        alt={alt}
+        {...rest}
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+      />
     )
 
   if (theme === 'light') {
-    return (
-      <>
-        <Image alt={alt} {...rest} src={srcLight} />
-      </>
-    )
+    return <Image alt={alt} {...rest} src={srcLight} />
   }
 
-  return (
-    <>
-      <Image alt={alt} {...rest} src={srcDark} />
-    </>
-  )
+  return <Image alt={alt} {...rest} src={srcDark} />
 }

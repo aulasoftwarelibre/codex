@@ -4,11 +4,14 @@ import { useEffect, useState } from 'react'
 import { useFormState } from 'react-dom'
 
 import { SettingsFormInputSubmit } from '@/app/settings/components/settings-form-input-submit'
-import { FormInputProperties, InputForm } from '@/components/form/input-form'
-import { showToast } from '@/components/form/toast'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
 import {
-  UpdatableFields,
+  type FormInputProperties,
+  InputForm,
+} from '@/components/form/input-form'
+import { showToast } from '@/components/form/toast'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
+import {
+  type UpdatableFields,
   updateSetting,
 } from '@/core/user/infrastructure/actions/update-setting'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -52,19 +55,17 @@ export function SettingsFormInputText(
   }, [state, setIsMutated])
 
   return (
-    <>
-      <form action={action} className="flex flex-col gap-y-4">
-        <InputForm
-          defaultValue={state.data.value}
-          name="value"
-          onChange={() => setIsMutated(true)}
-          state={state}
-          {...inputProperties}
-          aria-label={field}
-        />
-        <input name="field" type="hidden" value={field} />
-        <SettingsFormInputSubmit isDisabled={!isMutated} status={status} />
-      </form>
-    </>
+    <form action={action} className="flex flex-col gap-y-4">
+      <InputForm
+        defaultValue={state.data.value}
+        name="value"
+        onChange={() => setIsMutated(true)}
+        state={state}
+        {...inputProperties}
+        aria-label={field}
+      />
+      <input name="field" type="hidden" value={field} />
+      <SettingsFormInputSubmit isDisabled={!isMutated} status={status} />
+    </form>
   )
 }

@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import { SettingsTemplate } from '@/app/settings/components/settings-template'
 

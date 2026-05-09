@@ -1,9 +1,9 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { NotFoundError } from '@/core/common/domain/errors/application/not-found-error'
-import { Email } from '@/core/common/domain/value-objects/email'
-import { User } from '@/core/user/domain/model/user.entity'
-import { Users } from '@/core/user/domain/services/users.repository'
+import type { Email } from '@/core/common/domain/value-objects/email'
+import type { User } from '@/core/user/domain/model/user.entity'
+import type { Users } from '@/core/user/domain/services/users.repository'
 import { UserDataMapper } from '@/core/user/infrastructure/persistence/user.data-mapper'
 import { UserPublisher } from '@/core/user/infrastructure/persistence/user.publisher'
 

@@ -1,6 +1,5 @@
 import { StarIcon as BaseStarIcon } from '@heroicons/react/20/solid'
 import { cn } from '@heroui/theme'
-import React from 'react'
 
 interface StarIconProperties {
   isActive?: boolean
@@ -18,13 +17,11 @@ export function StarIcon({
   }
 
   return (
-    <>
-      <BaseStarIcon
-        className={cn(
-          sizeClasses[size],
-          isActive ? 'fill-amber-300' : 'fill-default-400',
-        )}
-      />
-    </>
+    <BaseStarIcon
+      className={cn(
+        sizeClasses[size],
+        isActive ? 'fill-amber-300' : 'fill-default-400',
+      )}
+    />
   )
 }

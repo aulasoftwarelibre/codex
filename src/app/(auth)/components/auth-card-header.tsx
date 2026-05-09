@@ -1,5 +1,5 @@
 import { CardBody } from '@heroui/card'
-import React, { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface AuthModalHeaderProperties {
   children: ReactNode

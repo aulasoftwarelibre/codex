@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'
-import { Loan } from '@/core/loan/domain/model/loan.entity'
+import type { Loan } from '@/core/loan/domain/model/loan.entity'
 import { LoanDataMapper } from '@/core/loan/infrastructure/persistence/loan.data-mapper'
 
 export class LoanPublisher extends Publisher<Loan> {

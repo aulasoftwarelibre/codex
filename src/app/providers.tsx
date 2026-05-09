@@ -3,7 +3,7 @@
 import { HeroUIProvider } from '@heroui/system'
 import { useRouter } from 'next/navigation'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Toaster } from 'react-hot-toast'
 
 export function Providers({ children }: { children: ReactNode }) {

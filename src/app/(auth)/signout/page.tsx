@@ -1,6 +1,5 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import React from 'react'
 
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardHeader } from '@/app/(auth)/components/auth-card-header'
@@ -20,12 +19,10 @@ export default async function Page() {
   }
 
   return (
-    <>
-      <AuthCard>
-        <AuthCardHeader title="Cerrar sesión en">
-          <SignOutForm />
-        </AuthCardHeader>
-      </AuthCard>
-    </>
+    <AuthCard>
+      <AuthCardHeader title="Cerrar sesión en">
+        <SignOutForm />
+      </AuthCardHeader>
+    </AuthCard>
   )
 }

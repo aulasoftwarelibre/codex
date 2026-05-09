@@ -11,7 +11,9 @@ export abstract class AggregateRoot {
 
   public static withVersion<
     T extends AggregateRoot,
-    K extends new (...arguments__: never[]) => T,
+    K extends new (
+      ...arguments__: never[]
+    ) => T,
   >(this: K, version: number, ...arguments_: ConstructorParameters<K>): T {
     const entity = new this(...arguments_)
     entity[VERSION] = version

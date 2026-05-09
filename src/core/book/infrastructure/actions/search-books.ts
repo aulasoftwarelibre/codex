@@ -2,8 +2,8 @@
 
 import { unstable_cache as cache } from 'next/dist/server/web/spec-extension/unstable-cache'
 
-import { SearchBookRequest } from '@/core/book/dto/requests/search-book.requests'
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { SearchBookRequest } from '@/core/book/dto/requests/search-book.requests'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { container } from '@/lib/container'
 
 export async function searchBooks(

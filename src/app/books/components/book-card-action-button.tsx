@@ -1,5 +1,5 @@
 import { BookmarkIcon, BookmarkSlashIcon } from '@heroicons/react/24/solid'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { SubmitButton } from '@/components/form/submit-button'
 
@@ -34,20 +34,16 @@ export function BookCardActionButton({
 
 export function BookCardActionLoanButton() {
   return (
-    <>
-      <BookCardActionButton aria-label="Loan book" position={'right'}>
-        <BookmarkIcon className="m-auto h-8 w-8 fill-white" />
-      </BookCardActionButton>
-    </>
+    <BookCardActionButton aria-label="Loan book" position={'right'}>
+      <BookmarkIcon className="m-auto h-8 w-8 fill-white" />
+    </BookCardActionButton>
   )
 }
 
 export function BookCardActionReturnButton() {
   return (
-    <>
-      <BookCardActionButton aria-label="Return book" position={'left'}>
-        <BookmarkSlashIcon className="m-auto h-8 w-8 fill-white" />
-      </BookCardActionButton>
-    </>
+    <BookCardActionButton aria-label="Return book" position={'left'}>
+      <BookmarkSlashIcon className="m-auto h-8 w-8 fill-white" />
+    </BookCardActionButton>
   )
 }

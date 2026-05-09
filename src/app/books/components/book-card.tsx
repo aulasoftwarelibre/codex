@@ -4,8 +4,8 @@ import Link from 'next/link'
 
 import { BookCardForm } from '@/app/books/components/book-card-form'
 import { ScrollUp } from '@/components/scroll-up'
-import { BookResponse } from '@/core/book/dto/responses/book.response'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 interface BookCardProperties {
   book: BookResponse
@@ -34,37 +34,38 @@ export function BookCard(properties: BookCardProperties) {
   return (
     <>
       <ScrollUp />
-      <Card
-        as={Link}
-        className={`group max-w-[320px] space-y-4 border-t-4 p-4 ${cardColor}`}
-        href={`/books/${book.id}/reviews`}
-        isHoverable
-        prefetch
-        radius="none"
-        role="gridcell"
-      >
-        <div className="relative">
-          <Image
-            alt={book.title}
-            className="h-[297px] w-[320px] object-cover"
-            height={387}
-            priority={true}
-            src={book.image}
-            width={297}
-          />
-          <BookAvatar book={book} />
-          <BookCardForm book={book} me={me} />
-        </div>
+      <li className="list-none">
+        <Card
+          as={Link}
+          className={`group max-w-[320px] space-y-4 border-t-4 p-4 ${cardColor}`}
+          href={`/books/${book.id}/reviews`}
+          isHoverable
+          prefetch
+          radius="none"
+        >
+          <div className="relative">
+            <Image
+              alt={book.title}
+              className="h-[297px] w-[320px] object-cover"
+              height={387}
+              priority={true}
+              src={book.image}
+              width={297}
+            />
+            <BookAvatar book={book} />
+            <BookCardForm book={book} me={me} />
+          </div>
 
-        <CardBody className="p-0">
-          <div className="line-clamp-1 hyphens-auto font-bold" lang="en">
-            {book.title}
-          </div>
-          <div className="line-clamp-1 text-sm font-extralight">
-            {book.authors.join(', ')}
-          </div>
-        </CardBody>
-      </Card>
+          <CardBody className="p-0">
+            <div className="line-clamp-1 hyphens-auto font-bold" lang="en">
+              {book.title}
+            </div>
+            <div className="line-clamp-1 text-sm font-extralight">
+              {book.authors.join(', ')}
+            </div>
+          </CardBody>
+        </Card>
+      </li>
     </>
   )
 }

@@ -1,8 +1,8 @@
 'use client'
 
-import { Textarea, TextAreaProps } from '@heroui/input'
+import { type TextAreaProps, Textarea } from '@heroui/input'
 
-import { FormResponse } from '@/lib/zod/form-response'
+import type { FormResponse } from '@/lib/zod/form-response'
 
 export type TextareaFormProperties = TextAreaProps & {
   label?: string
@@ -20,18 +20,16 @@ export function TextareaForm(properties: TextareaFormProperties) {
     .join(', ')
 
   return (
-    <>
-      <Textarea
-        errorMessage={errorMessage}
-        isInvalid={!!errorMessage}
-        label={label}
-        labelPlacement="outside"
-        name={name}
-        placeholder={label}
-        radius="none"
-        size="lg"
-        {...rest}
-      />
-    </>
+    <Textarea
+      errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
+      label={label}
+      labelPlacement="outside"
+      name={name}
+      placeholder={label}
+      radius="none"
+      size="lg"
+      {...rest}
+    />
   )
 }

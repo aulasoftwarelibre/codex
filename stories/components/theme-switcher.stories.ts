@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import { ThemeSwitcher } from '@/app/components/theme-switcher'
 

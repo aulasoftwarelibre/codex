@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'
-import { User } from '@/core/user/domain/model/user.entity'
+import type { User } from '@/core/user/domain/model/user.entity'
 import { UserDataMapper } from '@/core/user/infrastructure/persistence/user.data-mapper'
 
 export class UserPublisher extends Publisher<User> {

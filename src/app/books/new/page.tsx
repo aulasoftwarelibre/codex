@@ -1,6 +1,6 @@
 import { Card, CardBody, CardHeader } from '@heroui/card'
 import { Divider } from '@heroui/divider'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 
 import { BookImportForm } from '@/app/books/components/book-import-form'
 import { BookViewForm } from '@/app/books/components/book-view-form'

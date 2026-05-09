@@ -30,21 +30,19 @@ export function BookImportForm() {
   }, [state])
 
   return (
-    <>
-      <form action={action} className="flex flex-col gap-4">
-        <input name="id" type="hidden" value={state.data.id} />
-        <InputForm
-          defaultValue={state.data.asin}
-          isRequired
-          label="ASIN"
-          name="asin"
-          state={state}
-        />
-        <Divider className="col-span-1 md:col-span-2" />
-        <div className="flex flex-row-reverse">
-          <SubmitButton />
-        </div>
-      </form>
-    </>
+    <form action={action} className="flex flex-col gap-4">
+      <input name="id" type="hidden" value={state.data.id} />
+      <InputForm
+        defaultValue={state.data.asin}
+        isRequired
+        label="ASIN"
+        name="asin"
+        state={state}
+      />
+      <Divider className="col-span-1 md:col-span-2" />
+      <div className="flex flex-row-reverse">
+        <SubmitButton />
+      </div>
+    </form>
   )
 }

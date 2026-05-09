@@ -25,7 +25,7 @@ test.describe('Loaning books', () => {
     await catalogPage.loan('A example book')
     // Assert
     await expect(
-      page.getByRole('gridcell', { name: 'A example book' }),
+      page.getByRole('listitem', { name: 'A example book' }),
     ).toHaveClass(/border-t-zinc-600/)
   })
 
@@ -37,7 +37,7 @@ test.describe('Loaning books', () => {
     await catalogPage.return('A example book')
     // Assert
     await expect(
-      page.getByRole('gridcell', { name: 'A example book' }),
+      page.getByRole('listitem', { name: 'A example book' }),
     ).toHaveClass(/border-t-green-600/)
   })
 })

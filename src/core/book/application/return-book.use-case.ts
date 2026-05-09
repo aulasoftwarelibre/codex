@@ -1,8 +1,8 @@
-import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
-import { Books } from '@/core/book/domain/services/books.repository'
-import { ReturnBookRequest } from '@/core/book/dto/requests/return-book.request'
+import type { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import type { Books } from '@/core/book/domain/services/books.repository'
+import type { ReturnBookRequest } from '@/core/book/dto/requests/return-book.request'
 import { BookId } from '@/core/common/domain/value-objects/book-id'
-import { ReturnBookService } from '@/core/loan/domain/services/return-book.service'
+import type { ReturnBookService } from '@/core/loan/domain/services/return-book.service'
 
 export class ReturnBookUseCase {
   constructor(

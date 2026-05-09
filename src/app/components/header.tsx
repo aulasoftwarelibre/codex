@@ -8,7 +8,7 @@ import { HeaderSearchInput } from '@/app/components/header-search-input'
 import { HeaderUnauthenticatedMenu } from '@/app/components/header-unauthenticated-menu'
 import { ThemeSwitcher } from '@/app/components/theme-switcher'
 import { Logo } from '@/components/image/logo'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 interface HeaderProperties {
   user?: UserResponse
@@ -24,24 +24,22 @@ export function Header(properties: HeaderProperties) {
   )
 
   return (
-    <>
-      <Navbar position="static">
-        <NavbarBrand>
-          <Logo className="mr-1 h-8 w-8 fill-slate-500 stroke-2" />
-          <Link className="text-2xl font-extrabold text-inherit" href="/books">
-            Codex
-          </Link>
-        </NavbarBrand>
-        <NavbarContent justify="end">
-          <NavbarItem>
-            <HeaderSearchInput />
-          </NavbarItem>
-          <NavbarItem>
-            <ThemeSwitcher />
-          </NavbarItem>
-          <NavbarItem>{AuthNavbarItem}</NavbarItem>
-        </NavbarContent>
-      </Navbar>
-    </>
+    <Navbar position="static">
+      <NavbarBrand>
+        <Logo className="mr-1 h-8 w-8 fill-slate-500 stroke-2" />
+        <Link className="text-2xl font-extrabold text-inherit" href="/books">
+          Codex
+        </Link>
+      </NavbarBrand>
+      <NavbarContent justify="end">
+        <NavbarItem>
+          <HeaderSearchInput />
+        </NavbarItem>
+        <NavbarItem>
+          <ThemeSwitcher />
+        </NavbarItem>
+        <NavbarItem>{AuthNavbarItem}</NavbarItem>
+      </NavbarContent>
+    </Navbar>
   )
 }

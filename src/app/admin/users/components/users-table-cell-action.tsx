@@ -2,7 +2,7 @@
 
 import { Switch } from '@heroui/switch'
 
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { enableUser } from '@/core/user/infrastructure/actions/enable-user'
 
 interface UsersTableCellActionProperties {

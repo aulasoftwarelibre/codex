@@ -1,8 +1,8 @@
 import { ulid } from 'ulid'
 import { describe, expect, it } from 'vitest'
 
-import { Book } from '@/core/book/domain/model/book.entity'
-import { User } from '@/core/user/domain/model/user.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
+import type { User } from '@/core/user/domain/model/user.entity'
 import { container } from '@/lib/container'
 import { prisma } from '@/lib/prisma/prisma'
 import { createAvailableBook, createUser } from '@/tests/examples/factories'

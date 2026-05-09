@@ -1,11 +1,11 @@
 import { Divider } from '@heroui/divider'
 import { notFound } from 'next/navigation'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { BookView } from '@/app/books/[id]/(view)/components/book-view'
 import { BookViewTabs } from '@/app/books/[id]/(view)/components/book-view-tabs'
 import { findBook } from '@/core/book/infrastructure/actions/find-book'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { me } from '@/core/user/infrastructure/actions/me'
 
 interface PageParameters {
@@ -27,12 +27,10 @@ export default async function Page({
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <BookView book={book} user={user} />
-        <Divider />
-        <BookViewTabs id={params.id}>{children}</BookViewTabs>
-      </div>
-    </>
+    <div className="flex flex-col gap-4">
+      <BookView book={book} user={user} />
+      <Divider />
+      <BookViewTabs id={params.id}>{children}</BookViewTabs>
+    </div>
   )
 }

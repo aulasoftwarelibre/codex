@@ -33,13 +33,11 @@ export default async function Page(properties: PageProperties) {
       : `${books.length} resultados para la búsqueda`
 
   return (
-    <>
-      <main className="flex flex-col gap-4">
-        <h1 className="text-2xl font-extrabold">
-          {message}:<span className="ml-2 text-default-700">{query}</span>
-        </h1>
-        <BookCardGrid books={books} me={user} />
-      </main>
-    </>
+    <main className="flex flex-col gap-4">
+      <h1 className="text-2xl font-extrabold">
+        {message}:<span className="ml-2 text-default-700">{query}</span>
+      </h1>
+      <BookCardGrid books={books} me={user} />
+    </main>
   )
 }

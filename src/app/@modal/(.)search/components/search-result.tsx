@@ -4,7 +4,7 @@ import { Listbox, ListboxItem } from '@heroui/listbox'
 import { AddNoteBulkIcon } from '@heroui/shared-icons'
 import { useEffect, useState } from 'react'
 
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { searchBooks } from '@/core/book/infrastructure/actions/search-books'
 
 export interface SearchResultProperties {

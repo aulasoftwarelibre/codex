@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  SortDescriptor,
+  type SortDescriptor,
   Table,
   TableBody,
   TableCell,
@@ -12,7 +12,7 @@ import {
 import { useCallback, useState } from 'react'
 
 import { UsersTableCell } from '@/app/admin/users/components/users-table-cell'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 const COLUMNS = [
   { name: 'Email', uid: 'email' },
@@ -28,32 +28,30 @@ export function UsersTable(properties: UsersTableProperties) {
   const { sortDescriptor, sortHandle, users } = useController(properties)
 
   return (
-    <>
-      <Table
-        aria-label="Lista de usuarios"
-        onSortChange={sortHandle}
-        sortDescriptor={sortDescriptor}
-      >
-        <TableHeader columns={COLUMNS}>
-          {(column) => (
-            <TableColumn allowsSorting key={column.uid}>
-              {column.name}
-            </TableColumn>
-          )}
-        </TableHeader>
-        <TableBody items={users}>
-          {(item) => (
-            <TableRow key={item.id}>
-              {(columnKey) => (
-                <TableCell>
-                  <UsersTableCell columnKey={columnKey} user={item} />
-                </TableCell>
-              )}
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </>
+    <Table
+      aria-label="Lista de usuarios"
+      onSortChange={sortHandle}
+      sortDescriptor={sortDescriptor}
+    >
+      <TableHeader columns={COLUMNS}>
+        {(column) => (
+          <TableColumn allowsSorting key={column.uid}>
+            {column.name}
+          </TableColumn>
+        )}
+      </TableHeader>
+      <TableBody items={users}>
+        {(item) => (
+          <TableRow key={item.id}>
+            {(columnKey) => (
+              <TableCell>
+                <UsersTableCell columnKey={columnKey} user={item} />
+              </TableCell>
+            )}
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
   )
 }
 

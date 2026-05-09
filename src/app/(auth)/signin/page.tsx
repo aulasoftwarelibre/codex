@@ -1,7 +1,6 @@
 import { Kbd } from '@heroui/kbd'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import React from 'react'
 
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'
@@ -22,17 +21,15 @@ export default async function Page() {
   }
 
   return (
-    <>
-      <AuthCard>
-        <AuthCardHeader title="Iniciar sesión en">
-          <SignInEmailForm />
-        </AuthCardHeader>
-        <AuthCardFooter>
-          Esta plataforma es exclusiva para miembros de la Universidad de
-          Córdoba. Inicia sesión con tu correo corporativo <Kbd>@uco.es</Kbd>{' '}
-          para tener acceso.
-        </AuthCardFooter>
-      </AuthCard>
-    </>
+    <AuthCard>
+      <AuthCardHeader title="Iniciar sesión en">
+        <SignInEmailForm />
+      </AuthCardHeader>
+      <AuthCardFooter>
+        Esta plataforma es exclusiva para miembros de la Universidad de Córdoba.
+        Inicia sesión con tu correo corporativo <Kbd>@uco.es</Kbd> para tener
+        acceso.
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

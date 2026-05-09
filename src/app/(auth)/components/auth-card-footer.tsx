@@ -1,5 +1,5 @@
 import { CardFooter } from '@heroui/card'
-import React, { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface AuthModalFooterProperties {
   children: ReactNode

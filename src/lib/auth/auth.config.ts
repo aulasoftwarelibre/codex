@@ -1,4 +1,4 @@
-import { NextAuthFirewallConfig } from '@aulasoftwarelibre/next-auth-firewall'
+import type { NextAuthFirewallConfig } from '@aulasoftwarelibre/next-auth-firewall'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 
 import { EmailProvider } from '@/lib/auth/providers/email.provider'

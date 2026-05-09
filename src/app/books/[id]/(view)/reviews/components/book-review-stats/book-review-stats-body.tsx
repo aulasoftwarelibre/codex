@@ -1,8 +1,7 @@
 import { CardBody } from '@heroui/card'
 import { Progress } from '@heroui/progress'
-import React from 'react'
 
-import { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
+import type { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
 import { pluralize } from '@/lib/utils/pluralize'
 
 interface BookReviewStatsBodyProperties {
@@ -25,11 +24,7 @@ export function BookReviewStatsBody({
     />
   ))
 
-  return (
-    <>
-      <CardBody className="flex flex-col gap-2">{progressBars}</CardBody>
-    </>
-  )
+  return <CardBody className="flex flex-col gap-2">{progressBars}</CardBody>
 }
 
 function countReviews(reviewsStats: Readonly<ReviewStatsResponse[]>) {

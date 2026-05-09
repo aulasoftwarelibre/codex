@@ -3,8 +3,8 @@
 import {
   Radio,
   RadioGroup,
-  RadioGroupProps,
-  RadioProps,
+  type RadioGroupProps,
+  type RadioProps,
   useRadio,
 } from '@heroui/radio'
 import { VisuallyHidden } from '@react-aria/visually-hidden'
@@ -22,25 +22,23 @@ export function ScoreInputForm(properties: ScoreInputFormProperties) {
   const [selected, setSelected] = useState(defaultValue || DEFAULT_SCORE)
 
   return (
-    <>
-      <RadioGroup
-        onValueChange={setSelected}
-        orientation="horizontal"
-        value={selected}
-        {...properties}
-      >
-        {STARS.slice(0, +selected).map((score) => (
-          <StarRadio key={score} value={score}>
-            <StarIcon isActive />
-          </StarRadio>
-        ))}
-        {STARS.slice(+selected).map((score) => (
-          <StarRadio key={score} value={score}>
-            <StarIcon />
-          </StarRadio>
-        ))}
-      </RadioGroup>
-    </>
+    <RadioGroup
+      onValueChange={setSelected}
+      orientation="horizontal"
+      value={selected}
+      {...properties}
+    >
+      {STARS.slice(0, +selected).map((score) => (
+        <StarRadio key={score} value={score}>
+          <StarIcon isActive />
+        </StarRadio>
+      ))}
+      {STARS.slice(+selected).map((score) => (
+        <StarRadio key={score} value={score}>
+          <StarIcon />
+        </StarRadio>
+      ))}
+    </RadioGroup>
   )
 }
 

@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import { BookReview } from '@/app/books/[id]/(view)/reviews/components/book-review'
 import { gravatar } from '@/lib/utils/gravatar'

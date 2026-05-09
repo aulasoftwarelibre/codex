@@ -1,5 +1,5 @@
+import fs from 'node:fs'
 import { test as setup } from '@playwright/test'
-import fs from 'fs'
 
 import { ADMIN_AUTH_FILE, USER_AUTH_FILE } from './tests/constants'
 import { LoginPage } from './tests/pages/login.page'

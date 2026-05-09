@@ -1,5 +1,5 @@
-import { EmailConfig } from '@auth/core/providers'
-import { Theme } from '@auth/core/types'
+import type { EmailConfig } from '@auth/core/providers'
+import type { Theme } from '@auth/core/types'
 import * as nodemailer from 'nodemailer'
 
 import { html, text } from '@/lib/mailer/formaters'

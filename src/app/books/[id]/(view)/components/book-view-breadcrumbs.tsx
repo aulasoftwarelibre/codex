@@ -14,13 +14,11 @@ export function BookViewBreadcrumbs(properties: BookBreadcrumbsProperties) {
   const { title } = properties
 
   return (
-    <>
-      <Breadcrumbs>
-        <BreadcrumbItem onClick={() => router.push('/')}>Inicio</BreadcrumbItem>
-        <BreadcrumbItem className="overflow-hidden text-ellipsis" isLast>
-          {title}
-        </BreadcrumbItem>
-      </Breadcrumbs>
-    </>
+    <Breadcrumbs>
+      <BreadcrumbItem onClick={() => router.push('/')}>Inicio</BreadcrumbItem>
+      <BreadcrumbItem className="overflow-hidden text-ellipsis" isLast>
+        {title}
+      </BreadcrumbItem>
+    </Breadcrumbs>
   )
 }

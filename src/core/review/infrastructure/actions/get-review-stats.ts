@@ -1,6 +1,6 @@
 'use server'
 
-import { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
+import type { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
 import { container } from '@/lib/container'
 
 export async function getReviewStats(

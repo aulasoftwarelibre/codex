@@ -2,7 +2,6 @@
 
 import { ArrowRightStartOnRectangleIcon } from '@heroicons/react/24/outline'
 import { Button } from '@heroui/button'
-import React from 'react'
 
 import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
 

@@ -1,6 +1,6 @@
-import { DeepReadonly } from 'ts-essentials'
+import type { DeepReadonly } from 'ts-essentials'
 
-import { BookType } from '@/core/book/infrastructure/persistence/book.type'
+import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { gravatar } from '@/lib/utils/gravatar'
 
 type BookResponse = DeepReadonly<{

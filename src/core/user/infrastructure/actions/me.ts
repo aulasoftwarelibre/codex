@@ -1,7 +1,7 @@
 'use server'
 
 import { FindUserRequest } from '@/core/user/dto/requests/find-user.request'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { auth } from '@/lib/auth/auth'
 import { container } from '@/lib/container'
 

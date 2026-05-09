@@ -1,5 +1,5 @@
 import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { BookId } from '@/core/common/domain/value-objects/book-id'
 import { FullNames } from '@/core/common/domain/value-objects/fullnames'
 import { Image } from '@/core/common/domain/value-objects/image'

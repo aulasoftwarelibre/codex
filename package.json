@@ -9,7 +9,8 @@
     "build": "next build",
     "prestart": "prisma migrate dev",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "biome check",
+    "format": "biome format --write",
     "prepare": "husky",
     "test": "vitest",
     "coverage": "vitest run --coverage",
@@ -72,12 +73,15 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.2.0",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "19.4.1",
     "@playwright/test": "^1.59.1",
+    "@storybook/addon-docs": "^10.3.6",
     "@storybook/addon-links": "^10.3.6",
     "@storybook/addon-onboarding": "^10.3.6",
     "@storybook/addon-themes": "^10.3.6",
+    "@storybook/nextjs-vite": "10.3.6",
     "@storybook/react": "^10.3.6",
     "@testcontainers/postgresql": "^10.28.0",
     "@testing-library/jest-dom": "^6.9.1",
@@ -88,24 +92,11 @@
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
     "@types/uuid": "^10.0.0",
-    "@typescript-eslint/eslint-plugin": "^8.59.2",
-    "@typescript-eslint/parser": "^8.59.2",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^2.1.9",
     "@vitest/ui": "^2.1.9",
     "autoprefixer": "^10.5.0",
     "dotenv": "^16.6.1",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.8",
-    "eslint-config-prettier": "^9.1.2",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.5",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
-    "eslint-plugin-sort": "^3.1.1",
-    "eslint-plugin-storybook": "^10.3.6",
-    "eslint-plugin-unicorn": "^55.0.0",
-    "eslint-plugin-unused-imports": "^4.4.1",
     "heroui-cli": "^3.0.0",
     "husky": "^9.1.7",
     "jsdom": "^25.0.1",
@@ -122,11 +113,9 @@
     "testcontainers": "^10.28.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^2.1.9",
-    "@storybook/nextjs-vite": "10.3.6",
     "vite": "^7.0.0",
-    "@storybook/addon-docs": "^10.3.6"
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^2.1.9"
   },
   "packageManager": "pnpm@11.0.9+sha512.34ce82e6780233cf9cad8685029a8f81d2e06196c5a9bad98879f7424940c6817c4e4524fb7d38b8553ceed48b9758b8ebaf1abd3600c232c4c8cf7366086f38",
   "commitlint": {
@@ -135,92 +124,6 @@
     ]
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx}": "eslint --fix"
-  },
-  "prettier": {
-    "plugins": [
-      "prettier-plugin-tailwindcss"
-    ],
-    "semi": false,
-    "singleQuote": true,
-    "trailingComma": "all"
-  },
-  "eslintConfig": {
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "next",
-      "plugin:unicorn/recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:prettier/recommended",
-      "plugin:storybook/recommended"
-    ],
-    "parser": "@typescript-eslint/parser",
-    "parserOptions": {
-      "ecmaVersion": 2021,
-      "sourceType": "module",
-      "project": [
-        "./tsconfig.json"
-      ]
-    },
-    "plugins": [
-      "@typescript-eslint",
-      "import",
-      "simple-import-sort",
-      "sort",
-      "unused-imports",
-      "prettier",
-      "react"
-    ],
-    "root": true,
-    "rules": {
-      "@typescript-eslint/no-shadow": "error",
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        {
-          "ignoreRestSiblings": true
-        }
-      ],
-      "camelcase": "error",
-      "default-case-last": "error",
-      "default-param-last": "error",
-      "dot-notation": "error",
-      "eqeqeq": "error",
-      "import/first": "error",
-      "import/newline-after-import": "error",
-      "import/no-default-export": "error",
-      "import/no-duplicates": "error",
-      "no-shadow": "off",
-      "react/jsx-sort-props": [
-        "error",
-        {
-          "ignoreCase": true
-        }
-      ],
-      "simple-import-sort/exports": "error",
-      "simple-import-sort/imports": "error",
-      "sort/destructuring-properties": "error",
-      "sort/object-properties": "error",
-      "sort/type-properties": "error",
-      "unicorn/no-null": "off",
-      "unicorn/no-useless-undefined": "off",
-      "unicorn/prefer-node-protocol": "off",
-      "unused-imports/no-unused-imports": "error"
-    },
-    "overrides": [
-      {
-        "files": [
-          "./src/app/**/*.{tsx,ts,js,jsx}",
-          "./stories/**/*.{tsx,ts,js,jsx}"
-        ],
-        "excludedFiles": [
-          "./src/app/**/{actions,components}/*.{tsx,ts,js,jsx}"
-        ],
-        "rules": {
-          "import/no-default-export": "off"
-        }
-      }
-    ]
+    "*.{js,jsx,ts,tsx}": "biome check --write"
   }
 }

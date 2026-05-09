@@ -11,7 +11,7 @@ import {
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
-import { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
+import type { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
 
 interface BookViewTabLoansProperties {
   historicalLoans: HistoricalLoansResponse[]

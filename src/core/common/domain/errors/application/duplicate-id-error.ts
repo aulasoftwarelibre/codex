@@ -1,5 +1,5 @@
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
-import { Id } from '@/core/common/domain/value-objects/id'
+import type { Id } from '@/core/common/domain/value-objects/id'
 
 export class DuplicateIdError extends ApplicationError {
   static withId(id: Id): DuplicateIdError {

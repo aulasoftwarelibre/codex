@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import { LoanBookRequest } from '@/core/book/dto/requests/loan-book.request'
 import { ReturnBookRequest } from '@/core/book/dto/requests/return-book.request'
-import { ApplicationError } from '@/core/common/domain/errors/application-error'
+import type { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { container } from '@/lib/container'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -87,7 +87,7 @@ async function loanBookAction(
 
 async function returnBookAction(
   bookId: string,
-  userId: string,
+  _userId: string,
   previousState: FormResponse<LoanActionForm>,
 ) {
   try {

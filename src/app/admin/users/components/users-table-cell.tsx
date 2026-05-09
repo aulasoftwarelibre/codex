@@ -1,10 +1,10 @@
 'use client'
 
 import { User } from '@heroui/user'
-import { Key } from 'react'
+import type { Key } from 'react'
 
 import { UsersTableCellAction } from '@/app/admin/users/components/users-table-cell-action'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { gravatar } from '@/lib/utils/gravatar'
 
 interface UsersTableCellProperties {

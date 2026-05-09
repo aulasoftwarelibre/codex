@@ -1,11 +1,11 @@
-import { Loan as LoanPrisma, PrismaClient } from '@prisma/client'
+import type { Loan as LoanPrisma, PrismaClient } from '@prisma/client'
 
 import { NotFoundError } from '@/core/common/domain/errors/application/not-found-error'
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
-import { BookId } from '@/core/common/domain/value-objects/book-id'
-import { LoanId } from '@/core/common/domain/value-objects/loan-id'
-import { Loan } from '@/core/loan/domain/model/loan.entity'
-import { Loans } from '@/core/loan/domain/services/loans.repository'
+import type { BookId } from '@/core/common/domain/value-objects/book-id'
+import type { LoanId } from '@/core/common/domain/value-objects/loan-id'
+import type { Loan } from '@/core/loan/domain/model/loan.entity'
+import type { Loans } from '@/core/loan/domain/services/loans.repository'
 import { LoanDataMapper } from '@/core/loan/infrastructure/persistence/loan.data-mapper'
 import { LoanPublisher } from '@/core/loan/infrastructure/persistence/loan.publisher'
 

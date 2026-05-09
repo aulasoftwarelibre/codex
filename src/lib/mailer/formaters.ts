@@ -1,4 +1,4 @@
-import { Theme } from '@auth/core/types'
+import type { Theme } from '@auth/core/types'
 
 /**
  * Email HTML body

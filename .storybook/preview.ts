@@ -1,7 +1,7 @@
-import "@/app/globals.css";
+import '@/app/globals.css'
 
-import type {Preview} from '@storybook/nextjs'
-import {withThemeByClassName} from '@storybook/addon-themes';
+import { withThemeByClassName } from '@storybook/addon-themes'
+import type { Preview } from '@storybook/nextjs'
 
 const preview: Preview = {
   decorators: [
@@ -14,7 +14,7 @@ const preview: Preview = {
     }),
   ],
   parameters: {
-    actions: {argTypesRegex: '^on[A-Z].*'},
+    actions: { argTypesRegex: '^on[A-Z].*' },
     controls: {
       matchers: {
         color: /(background|color)$/i,

@@ -5,7 +5,7 @@ import { Score } from '@/core/common/domain/value-objects/score'
 import { Title } from '@/core/common/domain/value-objects/title'
 import { UserId } from '@/core/common/domain/value-objects/user-id'
 import { Review } from '@/core/review/domain/model/review.entity'
-import { CreateReviewRequest } from '@/core/review/dto/requests/create-review.request'
+import type { CreateReviewRequest } from '@/core/review/dto/requests/create-review.request'
 
 export const ReviewFactory = {
   create: (reviewResponse: CreateReviewRequest): Review => {

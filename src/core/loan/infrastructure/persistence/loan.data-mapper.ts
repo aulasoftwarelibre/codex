@@ -1,4 +1,4 @@
-import { Loan as PrismaLoan } from '@prisma/client'
+import type { Loan as PrismaLoan } from '@prisma/client'
 
 import { BookId } from '@/core/common/domain/value-objects/book-id'
 import { LoanId } from '@/core/common/domain/value-objects/loan-id'

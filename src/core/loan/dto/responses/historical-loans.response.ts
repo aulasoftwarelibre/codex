@@ -1,6 +1,6 @@
-import { DeepReadonly } from 'ts-essentials'
+import type { DeepReadonly } from 'ts-essentials'
 
-import { LoanRegistryType } from '@/core/loan/infrastructure/persistence/loan-registry.type'
+import type { LoanRegistryType } from '@/core/loan/infrastructure/persistence/loan-registry.type'
 import { gravatar } from '@/lib/utils/gravatar'
 
 type HistoricalLoansResponse = DeepReadonly<{

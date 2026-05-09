@@ -1,5 +1,5 @@
-import { Provider } from '@auth/core/providers'
-import { EmailUserConfig } from '@auth/core/providers/email'
+import type { Provider } from '@auth/core/providers'
+import type { EmailUserConfig } from '@auth/core/providers/email'
 
 export function EmailProvider(
   options: EmailUserConfig & Record<string, unknown>,

@@ -3,7 +3,7 @@
 import { Tab, Tabs } from '@heroui/tabs'
 import NextLink from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 const TABS = [
   {

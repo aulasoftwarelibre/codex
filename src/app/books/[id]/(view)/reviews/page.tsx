@@ -1,5 +1,3 @@
-import React from 'react'
-
 import { BookReview } from '@/app/books/[id]/(view)/reviews/components/book-review'
 import { BookReviewStats } from '@/app/books/[id]/(view)/reviews/components/book-review-stats'
 import { BookReviewStatsBody } from '@/app/books/[id]/(view)/reviews/components/book-review-stats/book-review-stats-body'
@@ -25,25 +23,23 @@ export default async function Page({
   const reviewsStats = await getReviewStats(id)
 
   return (
-    <>
-      <div className="flex flex-col gap-10 xl:flex-row">
-        <div className="basis-1/3">
-          <BookReviewStats>
-            <BookReviewStatsHeader reviewsStats={reviewsStats} />
-            <BookReviewStatsBody reviewsStats={reviewsStats} />
-            {email ? <BookReviewStatsFooter bookId={id} /> : null}
-          </BookReviewStats>
-        </div>
-        <div className="basis-2/3">
-          <div className="flex flex-col divide-y-1 divide-default-200">
-            {reviews.map((review) => (
-              <div className="py-10" key={review.id}>
-                <BookReview {...review} />
-              </div>
-            ))}
-          </div>
+    <div className="flex flex-col gap-10 xl:flex-row">
+      <div className="basis-1/3">
+        <BookReviewStats>
+          <BookReviewStatsHeader reviewsStats={reviewsStats} />
+          <BookReviewStatsBody reviewsStats={reviewsStats} />
+          {email ? <BookReviewStatsFooter bookId={id} /> : null}
+        </BookReviewStats>
+      </div>
+      <div className="basis-2/3">
+        <div className="flex flex-col divide-y-1 divide-default-200">
+          {reviews.map((review) => (
+            <div className="py-10" key={review.id}>
+              <BookReview {...review} />
+            </div>
+          ))}
         </div>
       </div>
-    </>
+    </div>
   )
 }

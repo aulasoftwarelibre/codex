@@ -14,7 +14,7 @@ import { Suspense } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { SearchResult } from '@/app/@modal/(.)search/components/search-result'
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 
 export function useController() {
   const { onOpen, onOpenChange } = useDisclosure()

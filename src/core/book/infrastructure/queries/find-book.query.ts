@@ -1,7 +1,7 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { BookResponse } from '@/core/book/dto/responses/book.response'
-import { BookType } from '@/core/book/infrastructure/persistence/book.type'
+import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 
 export class FindBookQuery {

@@ -1,4 +1,4 @@
-import { Review } from '@/core/review/domain/model/review.entity'
+import type { Review } from '@/core/review/domain/model/review.entity'
 
 const ReviewDataMapper = {
   toPrisma: (review: Review) => ({

@@ -13,8 +13,7 @@ import {
 } from '@heroui/dropdown'
 import { User } from '@heroui/user'
 
-import { UserResponse } from '@/core/user/dto/responses/user.response'
-import { gravatar } from '@/lib/utils/gravatar'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 interface HeaderAuthenticatedMenuProperties {
   user: UserResponse
@@ -39,57 +38,53 @@ export function HeaderAuthenticatedMenu(
   ).map((option) => option.key)
 
   return (
-    <>
-      <Dropdown placement="bottom-end">
-        <DropdownTrigger>
-          <Avatar
-            as="button"
-            className="transition-transform"
-            fallback={<UserIcon height={24} width={24} />}
-            showFallback
-            size="md"
-            src={image || gravatar(email as string)}
+    <Dropdown placement="bottom-end">
+      <DropdownTrigger>
+        <Avatar
+          as="button"
+          className="transition-transform"
+          fallback={<UserIcon height={24} width={24} />}
+          showFallback
+          size="md"
+          src={image || undefined}
+        />
+      </DropdownTrigger>
+      <DropdownMenu
+        aria-label="Profile actions"
+        disabledKeys={disabledKeys}
+        variant="flat"
+      >
+        <DropdownItem href="/settings/profile" key="profile">
+          <User
+            avatarProps={{
+              src: image || undefined,
+            }}
+            description={email}
+            name={name || 'Bienvenido'}
           />
-        </DropdownTrigger>
-        <DropdownMenu
-          aria-label="Profile actions"
-          disabledKeys={disabledKeys}
-          variant="flat"
+        </DropdownItem>
+        <DropdownItem
+          href="/books/new"
+          key="add_book"
+          startContent={<PlusIcon height={24} width={24} />}
         >
-          <DropdownItem href="/settings/profile" key="profile">
-            <User
-              avatarProps={{
-                src: gravatar(email as string),
-              }}
-              description={email}
-              name={name || 'Bienvenido'}
-            />
-          </DropdownItem>
-          <DropdownItem
-            href="/books/new"
-            key="add_book"
-            startContent={<PlusIcon height={24} width={24} />}
-          >
-            Añadir libro
-          </DropdownItem>
-          <DropdownItem
-            href="/admin/users"
-            key="admin"
-            startContent={<AdjustmentsHorizontalIcon height={24} width={24} />}
-          >
-            Administrar
-          </DropdownItem>
-          <DropdownItem
-            href="/signout"
-            key="signout"
-            startContent={
-              <ArrowLeftEndOnRectangleIcon height={24} width={24} />
-            }
-          >
-            Cerrar sesión
-          </DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
-    </>
+          Añadir libro
+        </DropdownItem>
+        <DropdownItem
+          href="/admin/users"
+          key="admin"
+          startContent={<AdjustmentsHorizontalIcon height={24} width={24} />}
+        >
+          Administrar
+        </DropdownItem>
+        <DropdownItem
+          href="/signout"
+          key="signout"
+          startContent={<ArrowLeftEndOnRectangleIcon height={24} width={24} />}
+        >
+          Cerrar sesión
+        </DropdownItem>
+      </DropdownMenu>
+    </Dropdown>
   )
 }

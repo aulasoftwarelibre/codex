@@ -30,6 +30,6 @@ test.describe('Listing books', () => {
     // Act
     await page.goto('/')
     // Assert
-    expect(await page.getByRole('gridcell').count()).toEqual(2)
+    expect(await page.getByRole('listitem').count()).toEqual(2)
   })
 })

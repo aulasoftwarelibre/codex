@@ -6,6 +6,7 @@ allowBuilds:
   cpu-features: true
   esbuild: true
   just-pnpm: true
+  lefthook: true
   prisma: true
   protobufjs: true
   sharp: true

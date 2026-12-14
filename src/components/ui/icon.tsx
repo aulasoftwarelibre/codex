@@ -9,6 +9,7 @@ const icons = {
       <circle cx="12" cy="13" r="3.5" />
     </>
   ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   loans: <path d="M4 8h14l-4-4M20 16H6l4 4" />,
   mail: <path d="M3 6h18v12H3zM3 7l9 7 9-7" />,

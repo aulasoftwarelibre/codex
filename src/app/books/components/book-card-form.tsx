@@ -1,14 +1,13 @@
 'use client'
 
 import { useActionState, useEffect } from 'react'
-import toast from 'react-hot-toast'
 
 import {
   BookCardActionAdminReturnButton,
   BookCardActionLoanButton,
   BookCardActionReturnButton,
 } from '@/app/books/components/book-card-action-button'
-import { showToast } from '@/components/form/toast'
+import { notifyError, notifySuccess } from '@/components/ui/notices'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
@@ -48,9 +47,9 @@ export function BookCardForm(properties: BookCardFormProperties) {
 
   useEffect(() => {
     if (state?.success) {
-      showToast(state.message)
+      notifySuccess(state.message)
     } else if (state?.errors?.length) {
-      toast.error(state.errors[0]?.message ?? 'Error')
+      notifyError(state.errors[0]?.message ?? 'Error')
     }
   }, [state])
 

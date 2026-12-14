@@ -24,7 +24,10 @@ vi.mock('@/core/book/infrastructure/actions/lookup-book', () => ({
 }))
 const redirect = vi.hoisted(() => vi.fn())
 vi.mock('next/navigation', () => ({ redirect }))
-vi.mock('@/components/form/toast', () => ({ showToast: vi.fn() }))
+vi.mock('@/components/ui/notices', () => ({
+  notifyError: vi.fn(),
+  notifySuccess: vi.fn(),
+}))
 
 function search(isbn: string) {
   const form = screen.getByTestId('isbn-form')

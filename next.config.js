@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: process.env.DEV_ORIGINS?.split(','),
   experimental: {
     serverActions: {
       allowedOrigins: ['localhost:3000', 'codex.aulasoftwarelibre.uco.es'],

@@ -24,9 +24,9 @@ export async function loanAction(
   previousState: FormResponse<LoanActionForm>,
   formData: FormData,
 ): Promise<FormResponse<LoanActionForm>> {
-  const { id: userId } = (await me()) || {}
+  const user = await me()
 
-  if (!userId) {
+  if (!user?.id) {
     return FormResponse.custom(
       ['general'],
       'Error en la sesión del usuario',
@@ -44,10 +44,23 @@ export async function loanAction(
 
   switch (action) {
     case 'loan': {
-      return loanBookAction(bookId, userId, previousState)
+      if (!user.roles.includes('ROLE_MEMBER')) {
+        return FormResponse.custom(
+          ['general'],
+          'Solo los socios pueden pedir libros prestados.',
+          previousState.data,
+        )
+      }
+
+      return loanBookAction(bookId, user.id, previousState)
     }
     case 'return': {
-      return returnBookAction(bookId, userId, previousState)
+      return returnBookAction(
+        bookId,
+        user.id,
+        user.roles.includes('ROLE_ADMIN'),
+        previousState,
+      )
     }
     default: {
       return FormResponse.custom(
@@ -87,11 +100,14 @@ async function loanBookAction(
 
 async function returnBookAction(
   bookId: string,
-  _userId: string,
+  userId: string,
+  isAdmin: boolean,
   previousState: FormResponse<LoanActionForm>,
 ) {
   try {
-    await container.returnBook.with(ReturnBookRequest.with({ bookId }))
+    await container.returnBook.with(
+      ReturnBookRequest.with({ bookId, isAdmin, userId }),
+    )
 
     updateTag('books')
     return FormResponse.success(

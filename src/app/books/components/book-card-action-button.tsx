@@ -1,4 +1,8 @@
-import { BookmarkIcon, BookmarkSlashIcon } from '@heroicons/react/24/solid'
+import {
+  ArrowUturnLeftIcon,
+  BookmarkIcon,
+  BookmarkSlashIcon,
+} from '@heroicons/react/24/solid'
 import type { ReactNode } from 'react'
 
 import { SubmitButton } from '@/components/form/submit-button'
@@ -43,6 +47,17 @@ export function BookCardActionReturnButton() {
   return (
     <BookCardActionButton aria-label="Return book" position={'left'}>
       <BookmarkSlashIcon className="m-auto h-8 w-8 fill-white" />
+    </BookCardActionButton>
+  )
+}
+
+export function BookCardActionAdminReturnButton() {
+  return (
+    <BookCardActionButton
+      aria-label="Return book on behalf of borrower"
+      position={'left'}
+    >
+      <ArrowUturnLeftIcon className="m-auto h-8 w-8 fill-white" />
     </BookCardActionButton>
   )
 }

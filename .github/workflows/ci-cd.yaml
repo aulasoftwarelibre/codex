@@ -12,5 +12,4 @@ jobs:
   call-tests:
     uses: ./.github/workflows/tests.yaml
   call-e2e:
-    needs: call-tests
     uses: ./.github/workflows/e2e.yaml

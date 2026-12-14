@@ -8,12 +8,12 @@ test.describe('Searching books', () => {
       await bookPage.addBook(
         'A listed book',
         ['Jenny Doe'],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       ),
       await bookPage.addBook(
         'A example book',
         ['Jenny Doe'],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       ),
     )
   })

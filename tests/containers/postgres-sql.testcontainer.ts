@@ -44,6 +44,7 @@ export class PostgreSqlTestContainer {
 
   private async initializePostgreSqlContainer(): Promise<void> {
     const postgreSqlContainer = new GenericContainer('postgres:16')
+      .withCommand(['postgres', '-c', 'fsync=off'])
       .withExposedPorts(5432)
       .withEnvironment({
         POSTGRES_DB: DATABASE_NAME,

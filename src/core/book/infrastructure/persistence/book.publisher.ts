@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 
 import type { Book } from '@/core/book/domain/model/book.entity'
 import { BookDataMapper } from '@/core/book/infrastructure/persistence/book.data-mapper'
@@ -6,7 +6,7 @@ import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'
 
 export class BookPublisher extends Publisher<Book> {
-  constructor(private readonly prisma: PrismaClient) {
+  constructor(private readonly prisma: Prisma.TransactionClient) {
     super()
   }
 

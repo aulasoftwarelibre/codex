@@ -1,4 +1,4 @@
-import { BookState, type PrismaClient } from '@prisma/client'
+import { BookState, type Prisma } from '@prisma/client'
 
 import type { AvailableBook } from '@/core/book/domain/model/available-book.entity'
 import type { Book } from '@/core/book/domain/model/book.entity'
@@ -13,7 +13,7 @@ import type { BookId } from '@/core/common/domain/value-objects/book-id'
 export class BooksPrisma implements Books {
   private publisher: BookPublisher
 
-  constructor(private readonly prisma: PrismaClient) {
+  constructor(private readonly prisma: Prisma.TransactionClient) {
     this.publisher = new BookPublisher(prisma)
   }
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
@@ -49,9 +49,34 @@ async function loanedByAnotherMember() {
   return book
 }
 
+async function stored() {
+  return {
+    books: await prisma.book.findMany(),
+    history: await prisma.loanRegistry.findMany(),
+    loans: await prisma.loan.findMany(),
+  }
+}
+
+async function after(operation: string, table: string, statement: string) {
+  await prisma.$executeRawUnsafe(`
+    CREATE FUNCTION interfere() RETURNS trigger LANGUAGE plpgsql
+    AS $$ BEGIN ${statement}; RETURN NULL; END $$`)
+  await prisma.$executeRawUnsafe(`
+    CREATE TRIGGER interfere AFTER ${operation} ON "${table}"
+    FOR EACH ROW EXECUTE FUNCTION interfere()`)
+}
+
+function failOn(operation: string, table: string) {
+  return after(operation, table, "RAISE EXCEPTION 'write failed'")
+}
+
 describe('loanAction', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  afterEach(async () => {
+    await prisma.$executeRaw`DROP FUNCTION IF EXISTS interfere CASCADE`
   })
 
   describe('loan', () => {
@@ -101,6 +126,54 @@ describe('loanAction', () => {
         'El libro ya no está disponible.',
       )
       expect(await prisma.loan.count()).toBe(1)
+    })
+
+    it.each([
+      ['INSERT', 'Loan'],
+      ['UPDATE', 'Book'],
+    ])(
+      'should change nothing if the %s on %s fails',
+      async (operation, table) => {
+        await actor(MEMBER)
+        const book = await createAvailableBook()
+        const before = await stored()
+        await failOn(operation, table)
+
+        const response = await run('loan', book.id.value)
+
+        expect(response.success).toBe(false)
+        expect(await stored()).toEqual(before)
+      },
+    )
+
+    it('should open one loan when two members borrow the book at once', async () => {
+      // Keeps the first loan open long enough for the second to find the book available.
+      await after('INSERT', 'Loan', 'PERFORM pg_sleep(0.2)')
+      const book = await createAvailableBook()
+      const first = await createUser(UsersExamples.basic())
+      const second = await createUser(UsersExamples.member())
+      for (const { id } of [first, second]) {
+        vi.mocked(me).mockResolvedValueOnce({
+          id: id.value,
+          roles: MEMBER,
+        } as unknown as UserResponse)
+      }
+
+      const responses = await Promise.all([
+        run('loan', book.id.value),
+        run('loan', book.id.value),
+      ])
+
+      expect(responses.filter(({ success }) => success)).toHaveLength(1)
+      expect(
+        responses.flatMap((response) =>
+          response.success ? [] : response.errors.map(({ message }) => message),
+        ),
+      ).toEqual(['El libro ya no está disponible.'])
+      const { books, history, loans } = await stored()
+      expect(books[0]?.state).toBe('LOANED')
+      expect(loans).toHaveLength(1)
+      expect(history).toEqual([])
     })
   })
 
@@ -158,6 +231,41 @@ describe('loanAction', () => {
 
         expect((await run('return', book.id.value)).success).toBe(true)
         expect(await prisma.loan.count()).toBe(0)
+      },
+    )
+
+    it('should move the loan to the history and free the book', async () => {
+      const borrower = await actor(MEMBER)
+      const book = await createLoanedBook()
+      await createLoan(book, borrower)
+
+      await run('return', book.id.value)
+
+      const { books, history, loans } = await stored()
+      expect(books[0]?.state).toBe('AVAILABLE')
+      expect(loans).toEqual([])
+      expect(history).toMatchObject([
+        { bookId: book.id.value, userId: borrower.id.value },
+      ])
+    })
+
+    it.each([
+      ['DELETE', 'Loan'],
+      ['INSERT', 'LoanRegistry'],
+      ['UPDATE', 'Book'],
+    ])(
+      'should change nothing if the %s on %s fails',
+      async (operation, table) => {
+        const borrower = await actor(MEMBER)
+        const book = await createLoanedBook()
+        await createLoan(book, borrower)
+        const before = await stored()
+        await failOn(operation, table)
+
+        const response = await run('return', book.id.value)
+
+        expect(response.success).toBe(false)
+        expect(await stored()).toEqual(before)
       },
     )
   })

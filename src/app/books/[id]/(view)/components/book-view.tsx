@@ -56,7 +56,8 @@ function LoanBy({ book }: { book: BookResponse }) {
 
   return (
     <div>
-      Este libro se encuentra prestado a {book.loan.user.name} desde el{' '}
+      Este libro se encuentra prestado
+      {book.loan.user ? ` a ${book.loan.user.name}` : ''} desde el{' '}
       {longDate(book.loan.startsAt)}.
     </div>
   )

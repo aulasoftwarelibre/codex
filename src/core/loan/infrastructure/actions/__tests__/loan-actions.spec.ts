@@ -94,7 +94,12 @@ describe('loanAction', () => {
       await actor(MEMBER)
       const book = await loanedByAnotherMember()
 
-      expect((await run('loan', book.id.value)).success).toBe(false)
+      const response = await run('loan', book.id.value)
+
+      expect(response.success).toBe(false)
+      expect(!response.success && response.errors[0]?.message).toBe(
+        'El libro ya no está disponible.',
+      )
       expect(await prisma.loan.count()).toBe(1)
     })
   })
@@ -132,6 +137,18 @@ describe('loanAction', () => {
         expect(await prisma.loan.count()).toBe(1)
       },
     )
+
+    it('should reject returning a book that is not on loan', async () => {
+      await actor(MEMBER)
+      const book = await createAvailableBook()
+
+      const response = await run('return', book.id.value)
+
+      expect(response.success).toBe(false)
+      expect(!response.success && response.errors[0]?.message).toBe(
+        'No se ha podido devolver el libro.',
+      )
+    })
 
     it.each([[ADMIN], [ADMIN_MEMBER]])(
       'should let admin %j return any loan',

@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import { LoanBookRequest } from '@/core/book/dto/requests/loan-book.request'
 import { ReturnBookRequest } from '@/core/book/dto/requests/return-book.request'
-import type { ApplicationError } from '@/core/common/domain/errors/application-error'
+import { DomainError } from '@/core/common/domain/errors/domain-error'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { container } from '@/lib/container'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -72,6 +72,12 @@ export async function loanAction(
   }
 }
 
+function userMessage(error: unknown, fallback: string) {
+  return error instanceof DomainError && error.message !== 'invalid_id_format'
+    ? error.message
+    : fallback
+}
+
 async function loanBookAction(
   bookId: string,
   userId: string,
@@ -92,7 +98,7 @@ async function loanBookAction(
   } catch (error) {
     return FormResponse.custom(
       ['general'],
-      (error as ApplicationError).message,
+      userMessage(error, 'El libro ya no está disponible.'),
       previousState.data,
     )
   }
@@ -117,7 +123,7 @@ async function returnBookAction(
   } catch (error) {
     return FormResponse.custom(
       ['general'],
-      (error as ApplicationError).message,
+      userMessage(error, 'No se ha podido devolver el libro.'),
       previousState.data,
     )
   }

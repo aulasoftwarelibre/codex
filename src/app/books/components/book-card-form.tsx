@@ -1,8 +1,10 @@
 'use client'
 
 import { useActionState, useEffect } from 'react'
+import toast from 'react-hot-toast'
 
 import {
+  BookCardActionAdminReturnButton,
   BookCardActionLoanButton,
   BookCardActionReturnButton,
 } from '@/app/books/components/book-card-action-button'
@@ -22,19 +24,23 @@ function useController(properties: BookCardFormProperties) {
 
   const isLoaned = !!book.loan
   const isMember = !!me && me.roles.includes('ROLE_MEMBER')
-  const isOwned = isLoaned && isMember && book.loan.user.id === me.id
-  const isActive = isMember && (!isLoaned || isOwned)
+  const isOwned = isLoaned && !!me && book.loan.user.id === me.id
+  const isAdmin = !!me && me.roles.includes('ROLE_ADMIN')
+  const canBorrow = isMember && !isLoaned
+  const canAdminReturn = isAdmin && isLoaned && !isOwned
+  const isActive = canBorrow || isOwned || canAdminReturn
 
   const currentAction = useActionState(
     loanAction,
     FormResponse.initialState({ action: 'loan', bookId: book.id }),
   )
 
-  return { currentAction, isActive, isOwned, ...properties }
+  return { canAdminReturn, currentAction, isActive, isOwned, ...properties }
 }
 
 export function BookCardForm(properties: BookCardFormProperties) {
   const {
+    canAdminReturn,
     currentAction: [state, action],
     isActive,
     isOwned,
@@ -43,6 +49,8 @@ export function BookCardForm(properties: BookCardFormProperties) {
   useEffect(() => {
     if (state?.success) {
       showToast(state.message)
+    } else if (state?.errors?.length) {
+      toast.error(state.errors[0]?.message ?? 'Error')
     }
   }, [state])
 
@@ -50,11 +58,29 @@ export function BookCardForm(properties: BookCardFormProperties) {
     return null
   }
 
+  const isReturn = isOwned || canAdminReturn
+
   return (
-    <form action={action}>
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (
+          canAdminReturn &&
+          !globalThis.confirm('¿Devolver el libro en nombre de su prestatario?')
+        ) {
+          event.preventDefault()
+        }
+      }}
+    >
       <input name="bookId" type="hidden" value={state.data.bookId} />
-      <input name="action" type="hidden" value={isOwned ? 'return' : 'loan'} />
-      {isOwned ? <BookCardActionReturnButton /> : <BookCardActionLoanButton />}
+      <input name="action" type="hidden" value={isReturn ? 'return' : 'loan'} />
+      {canAdminReturn ? (
+        <BookCardActionAdminReturnButton />
+      ) : isOwned ? (
+        <BookCardActionReturnButton />
+      ) : (
+        <BookCardActionLoanButton />
+      )}
     </form>
   )
 }

@@ -3,9 +3,11 @@ import { EditBookUseCase } from '@/core/book/application/edit-book.use-case'
 import { LoanBookUseCase } from '@/core/book/application/loan-book-use.case'
 import { ReturnBookUseCase } from '@/core/book/application/return-book.use-case'
 import { SetBookCoverUseCase } from '@/core/book/application/set-book-cover.use-case'
+import { BookLookup } from '@/core/book/infrastructure/lookup/book-lookup'
 import { FindAllBooksQuery } from '@/core/book/infrastructure/queries/find-all-books.query'
 import { FindBookQuery } from '@/core/book/infrastructure/queries/find-book.query'
 import { FindBookCoverQuery } from '@/core/book/infrastructure/queries/find-book-cover.query'
+import { FindBookIdByIsbnQuery } from '@/core/book/infrastructure/queries/find-book-id-by-isbn.query'
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
 import { LoanBookService } from '@/core/loan/domain/services/loan-book.service'
@@ -35,11 +37,15 @@ const Container = {
     const returnBookService = new ReturnBookService(loans)
 
     return {
+      bookLookup: new BookLookup({
+        googleBooksKey: process.env.GOOGLE_BOOKS_API_KEY || undefined,
+      }),
       createBook: new CreateBookUseCase(books),
       createReview: new CreateReviewUseCase(reviews),
       editBook: new EditBookUseCase(books),
       enableUser: new EnableUserUseCase(users),
       findBook: new FindBookQuery(prisma),
+      findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
       findBookCover: new FindBookCoverQuery(prisma),
       findBooks: new FindAllBooksQuery(prisma),
       findUser: new FindUserUseCase(users),

@@ -9,27 +9,41 @@ import { InputForm } from '@/components/form/input-form'
 import { SubmitButton } from '@/components/form/submit-button'
 import { showToast } from '@/components/form/toast'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
-import { createBook } from '@/core/book/infrastructure/actions/create-book'
+import {
+  type CreateBookForm,
+  createBook,
+} from '@/core/book/infrastructure/actions/create-book'
 import { editBook } from '@/core/book/infrastructure/actions/edit-book'
 import { shrinkImage } from '@/lib/utils/shrink-image'
 import { FormResponse } from '@/lib/zod/form-response'
 
+export interface BookPrefill {
+  authors: string
+  coverUrl: string
+  isbn: string
+  title: string
+}
+
 interface BookFormProperties {
   book?: BookResponse
+  prefill?: BookPrefill
 }
 
 function useController(properties: BookFormProperties) {
-  const { book } = properties
+  const { book, prefill } = properties
 
   const formData = {
-    authors: book?.authors.join(', ') ?? '',
+    authors: book?.authors.join(', ') ?? prefill?.authors ?? '',
+    coverUrl: prefill?.coverUrl ?? '',
     id: book?.id ?? ulid(),
-    title: book?.title ?? '',
+    isbn: prefill?.isbn ?? '',
+    title: book?.title ?? prefill?.title ?? '',
   }
 
+  const save: typeof createBook = book ? editBook : createBook
   const formState = useActionState(
-    book ? editBook : createBook,
-    FormResponse.initialState(formData),
+    save,
+    FormResponse.initialState<CreateBookForm>(formData),
   )
 
   return { ...properties, formState }
@@ -63,6 +77,18 @@ export function BookViewForm(properties: BookFormProperties) {
   return (
     <form action={submit} className="flex flex-col gap-4" noValidate>
       <input name="id" type="hidden" value={state.data.id} />
+      {!book && (
+        <>
+          <input name="coverUrl" type="hidden" value={state.data.coverUrl} />
+          <InputForm
+            defaultValue={state.data.isbn}
+            description="Opcional. Déjelo vacío si el libro no tiene ISBN"
+            label="ISBN"
+            name="isbn"
+            state={state}
+          />
+        </>
+      )}
       <InputForm
         defaultValue={state.data.title}
         isRequired
@@ -95,6 +121,14 @@ export function BookViewForm(properties: BookFormProperties) {
             ? 'Elija una foto o un archivo para cambiar la portada actual'
             : 'Haga una foto o elija un archivo (opcional)'}
         </span>
+        {!book && state.data.coverUrl && (
+          // biome-ignore lint/performance/noImgElement: external preview, not stored yet
+          <img
+            alt="Portada encontrada"
+            className="h-40 w-auto self-start"
+            src={state.data.coverUrl}
+          />
+        )}
         {coverError && (
           <span className="text-sm text-danger">{coverError}</span>
         )}

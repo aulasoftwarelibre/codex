@@ -1,0 +1,18 @@
+{
+  "kind": "books#volumes",
+  "totalItems": 1,
+  "items": [
+    {
+      "kind": "books#volume",
+      "id": "abc123",
+      "volumeInfo": {
+        "title": "Fantastic Mr Fox",
+        "authors": ["Roald Dahl"],
+        "imageLinks": {
+          "smallThumbnail": "http://books.google.com/books/content?id=abc123&printsec=frontcover&img=1&zoom=5",
+          "thumbnail": "http://books.google.com/books/content?id=abc123&printsec=frontcover&img=1&zoom=1"
+        }
+      }
+    }
+  ]
+}

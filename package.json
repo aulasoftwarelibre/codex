@@ -33,7 +33,6 @@
     "@heroui/styles": "^3.2.9",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "amazon-buddy": "^2.2.45",
     "better-auth": "^1.7.30",
     "date-fns": "^4.4.0",
     "next": "16.5.1",

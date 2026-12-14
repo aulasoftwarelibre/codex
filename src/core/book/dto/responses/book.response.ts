@@ -7,6 +7,7 @@ type BookResponse = DeepReadonly<{
   authors: string[]
   id: string
   image: string
+  isbn?: string
   loan?: {
     id: string
     startsAt: Date
@@ -29,6 +30,7 @@ const BookResponse = {
       image: book.cover
         ? `/api/books/${book.id}/cover?v=${book.cover.updatedAt.getTime()}`
         : GENERIC_COVER,
+      ...(book.isbn ? { isbn: book.isbn } : {}),
       title: book.title,
       ...(book?.loan
         ? {

@@ -45,6 +45,7 @@ Codex is a library management system designed for the Free Software Club of the 
     - `MAILER_SECRET`: A secret key for the mailer.
     - `MAILER_URL`: URL for the mailer API.
     - `WEBMAIL_URL`: URL for the webmail service.
+    - `GOOGLE_BOOKS_API_KEY` (optional): Google Books API key. Without it, Google Books is skipped when looking up a book by ISBN.
 
 3. **Docker Setup**
 

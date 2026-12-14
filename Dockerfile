@@ -1,5 +1,5 @@
-FROM node:20-alpine AS base
-    RUN corepack enable pnpm
+FROM node:26-alpine AS base
+    RUN npm install -g pnpm@12.29.0
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -7,14 +7,8 @@ FROM base AS deps
     RUN apk add --no-cache libc6-compat
     WORKDIR /app
 
-    # Install dependencies based on the preferred package manager
-    COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc ./
-    RUN \
-      if [ -f yarn.lock ]; then yarn install --frozen-lockfile; \
-      elif [ -f package-lock.json ]; then npm ci; \
-      elif [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; \
-      else echo "Lockfile not found." && exit 1; \
-      fi
+    COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+    RUN pnpm install --frozen-lockfile
 
 
 # Rebuild the source code only when needed
@@ -29,9 +23,6 @@ FROM base AS builder
     ENV NEXT_TELEMETRY_DISABLED=1
 
     RUN pnpm run build
-
-    # If using npm comment out above and use below instead
-    # RUN npm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
@@ -54,7 +45,14 @@ FROM base AS runner
     # https://nextjs.org/docs/advanced-features/output-file-tracing
     COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
     COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-    COPY --from=builder --chown=nextjs:nodejs /app/prisma .
+
+    # Prisma CLI, kept apart from the standalone bundle, to run the migrations
+    RUN apk add --no-cache openssl
+    COPY --from=builder /app/prisma /prisma/prisma
+    COPY --from=builder /app/prisma.config.ts /prisma/
+    RUN cd /prisma && npm install --no-save \
+      prisma@$(node -p "require('/app/package.json').devDependencies.prisma") \
+      dotenv@$(node -p "require('/app/package.json').devDependencies.dotenv")
 
 
     USER nextjs
@@ -65,4 +63,4 @@ FROM base AS runner
     # set hostname to localhost
     ENV HOSTNAME="0.0.0.0"
 
-    CMD ["/bin/sh", "-c", "pnpm dlx prisma migrate deploy && node server.js"]
+    CMD ["/bin/sh", "-c", "(cd /prisma && npx prisma migrate deploy) && node server.js"]

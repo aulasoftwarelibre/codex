@@ -3,6 +3,7 @@
 import path, { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { StorybookConfig } from '@storybook/nextjs-vite'
+import { mergeConfig } from 'vite'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -29,15 +30,10 @@ const config: StorybookConfig = {
 
   staticDirs: ['../public'],
 
-  webpackFinal: async (config) => {
-    if (config.resolve) {
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        '@': path.resolve(__dirname, '../src'),
-      }
-    }
-    return config
-  },
+  viteFinal: (config) =>
+    mergeConfig(config, {
+      resolve: { alias: { '@': path.resolve(__dirname, '../src') } },
+    }),
 
   typescript: {
     reactDocgen: 'react-docgen',

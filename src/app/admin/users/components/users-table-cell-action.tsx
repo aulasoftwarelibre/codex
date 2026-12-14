@@ -24,10 +24,10 @@ export function UsersTableCellAction(
 
   return (
     <Switch defaultSelected={enabled} onChange={selectHandler}>
-      <Switch.Control>
-        <Switch.Thumb />
-      </Switch.Control>
       <Switch.Content>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
         <Label>Activar</Label>
       </Switch.Content>
     </Switch>

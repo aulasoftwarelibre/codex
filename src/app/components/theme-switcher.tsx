@@ -18,11 +18,13 @@ export function ThemeSwitcher() {
       onChange={(isSelected) => setTheme(isSelected ? 'light' : 'dark')}
       size="md"
     >
-      <Switch.Control className="flex items-center gap-1">
-        <SunIcon height={16} width={16} />
-        <Switch.Thumb />
-        <MoonIcon height={16} width={16} />
-      </Switch.Control>
+      <Switch.Content>
+        <Switch.Control className="flex items-center gap-1">
+          <SunIcon height={16} width={16} />
+          <Switch.Thumb />
+          <MoonIcon height={16} width={16} />
+        </Switch.Control>
+      </Switch.Content>
     </Switch>
   )
 }

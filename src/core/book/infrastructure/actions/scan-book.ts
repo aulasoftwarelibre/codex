@@ -73,7 +73,7 @@ export async function scanBook(code: string): Promise<ScanResolution> {
       : { book, kind: 'only-members' }
   }
 
-  if (book.loan.user.id === user.id) {
+  if (book.loan.user?.id === user.id) {
     return { book, kind: 'return' }
   }
 

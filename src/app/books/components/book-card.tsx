@@ -23,7 +23,7 @@ export function BookCard(properties: BookCardProperties) {
 
   const isLoaned = !!book.loan
   const isLogged = !!me
-  const isOwned = isLoaned && isLogged && book.loan.user.id === me.id
+  const isOwned = isLoaned && isLogged && book.loan.user?.id === me.id
 
   const cardColor = isOwned
     ? CardColor.Owned
@@ -73,7 +73,7 @@ export function BookCard(properties: BookCardProperties) {
 }
 
 function BookAvatar({ book }: { book: BookResponse }) {
-  if (!book.loan) {
+  if (!book.loan?.user) {
     return null
   }
 

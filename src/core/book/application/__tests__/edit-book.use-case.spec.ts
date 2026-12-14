@@ -13,7 +13,6 @@ describe('EditBookUseCase', () => {
     const command = EditBookRequest.with({
       authors: book.authors.map((author) => author.value),
       id: book.id.value,
-      image: book.image.value,
       title: 'A updated title',
     })
 
@@ -36,7 +35,6 @@ describe('EditBookUseCase', () => {
     const command = EditBookRequest.with({
       authors: book.authors.map((author) => author.value),
       id: book.id.value,
-      image: book.image.value,
       title: 'A updated title',
     })
 

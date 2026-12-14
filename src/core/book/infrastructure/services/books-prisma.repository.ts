@@ -33,6 +33,7 @@ export class BooksPrisma implements Books {
     try {
       return this.prisma.book.findUniqueOrThrow({
         include: {
+          cover: { select: { updatedAt: true } },
           loan: {
             include: {
               user: true,

@@ -7,6 +7,10 @@ const nextConfig = {
     },
   },
   images: {
+    localPatterns: [
+      { pathname: '/api/books/*/cover' },
+      { pathname: '/images/**' },
+    ],
     remotePatterns: [
       {
         protocol: 'https',

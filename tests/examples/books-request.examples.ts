@@ -8,14 +8,12 @@ export const bookRequestExamples = {
     CreateBookRequest.with({
       authors: ['Jenny Doe', 'John Doe'],
       id: ulid(),
-      image: 'http://example.com/image.png',
       title: 'A book',
     }),
   edit: () =>
     EditBookRequest.with({
       authors: ['Jenny Doe', 'John Doe'],
       id: ulid(),
-      image: 'http://example.com/image.png',
       title: 'A book',
     }),
 }

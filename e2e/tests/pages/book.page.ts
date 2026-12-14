@@ -15,12 +15,11 @@ export class BookPage {
     await this.page.goto(`/books/${id}/edit`)
   }
 
-  async addBook(title: string, authors: string[], image: string) {
+  async addBook(title: string, authors: string[]) {
     const { id } = await prisma.book.create({
       data: {
         authors,
         id: ulid(),
-        image,
         title,
       },
     })
@@ -28,14 +27,14 @@ export class BookPage {
     return id
   }
 
-  async fillForm(title: string, authors: string[], image: string) {
+  async fillForm(title: string, authors: string[], cover?: string) {
     await this.editTitle(title)
     await this.editAuthors(authors)
-    await this.editImage(image)
+    if (cover) await this.editCover(cover)
   }
 
-  async editImage(image: string) {
-    await this.page.getByPlaceholder('Imagen').fill(image)
+  async editCover(path: string) {
+    await this.page.getByLabel('Portada').setInputFiles(path)
   }
 
   async editAuthors(authors: string[]) {

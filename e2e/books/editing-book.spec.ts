@@ -7,11 +7,7 @@ test.describe('Editing a book', () => {
   let index: string
 
   test.beforeEach('Create fixtures', async ({ bookPage }) => {
-    index = await bookPage.addBook(
-      'A old book',
-      ['Jenny Doe'],
-      'http://localhost:3100/images/book.jpeg',
-    )
+    index = await bookPage.addBook('A old book', ['Jenny Doe'])
   })
 
   test.afterEach('Delete fixtures', async ({ bookPage }) => {
@@ -36,5 +32,15 @@ test.describe('Editing a book', () => {
     await bookPage.submit()
     // Assert
     await expect(page.getByLabel('Autores')).toContainText('John Doe')
+  })
+
+  test('Replace the cover of a book', async ({ bookPage, page }) => {
+    // Arrange
+    await bookPage.goto(index)
+    // Act
+    await bookPage.editCover('public/images/book.jpeg')
+    await bookPage.submit()
+    // Assert
+    await expect(page).toHaveURL(`/books/${index}`)
   })
 })

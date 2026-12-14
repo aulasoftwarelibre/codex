@@ -11,6 +11,7 @@ import { showToast } from '@/components/form/toast'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { createBook } from '@/core/book/infrastructure/actions/create-book'
 import { editBook } from '@/core/book/infrastructure/actions/edit-book'
+import { shrinkImage } from '@/lib/utils/shrink-image'
 import { FormResponse } from '@/lib/zod/form-response'
 
 interface BookFormProperties {
@@ -23,7 +24,6 @@ function useController(properties: BookFormProperties) {
   const formData = {
     authors: book?.authors.join(', ') ?? '',
     id: book?.id ?? ulid(),
-    image: book?.image ?? '',
     title: book?.title ?? '',
   }
 
@@ -36,7 +36,7 @@ function useController(properties: BookFormProperties) {
 }
 
 export function BookViewForm(properties: BookFormProperties) {
-  const { formState } = useController(properties)
+  const { book, formState } = useController(properties)
   const [state, action] = formState
 
   useEffect(() => {
@@ -46,8 +46,22 @@ export function BookViewForm(properties: BookFormProperties) {
     }
   }, [state])
 
+  const coverError = state.success
+    ? undefined
+    : state.errors.find((error) => error.path[0] === 'cover')?.message
+
+  async function submit(formData: FormData) {
+    const cover = formData.get('cover')
+
+    if (cover instanceof File && cover.size > 0) {
+      formData.set('cover', await shrinkImage(cover))
+    }
+
+    action(formData)
+  }
+
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form action={submit} className="flex flex-col gap-4" noValidate>
       <input name="id" type="hidden" value={state.data.id} />
       <InputForm
         defaultValue={state.data.title}
@@ -64,14 +78,27 @@ export function BookViewForm(properties: BookFormProperties) {
         name="authors"
         state={state}
       />
-      <InputForm
-        defaultValue={state.data.image}
-        description="Introduzca la URL de la portada del libro"
-        isRequired
-        label="Imagen"
-        name="image"
-        state={state}
-      />
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium" htmlFor="cover">
+          Portada
+        </label>
+        <input
+          accept="image/*"
+          aria-invalid={!!coverError}
+          className="text-sm"
+          id="cover"
+          name="cover"
+          type="file"
+        />
+        <span className="text-xs text-muted">
+          {book
+            ? 'Elija una foto o un archivo para cambiar la portada actual'
+            : 'Haga una foto o elija un archivo (opcional)'}
+        </span>
+        {coverError && (
+          <span className="text-sm text-danger">{coverError}</span>
+        )}
+      </div>
       <Separator className="col-span-1 md:col-span-2" />
       <div className="flex flex-row-reverse">
         <SubmitButton />

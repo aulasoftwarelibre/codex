@@ -67,12 +67,20 @@ model Book {
   id           String         @id @default(cuid())
   version      Int            @default(0)
   authors      String[]
-  image        String
   title        String
   state        BookState      @default(AVAILABLE)
   loan         Loan?
   loanRegistry LoanRegistry[]
   Review       Review[]
+  cover        BookCover?
+}
+
+model BookCover {
+  bookId      String   @id
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  contentType String
+  data        Bytes
+  updatedAt   DateTime @default(now()) @updatedAt
 }
 
 model Loan {

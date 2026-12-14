@@ -11,6 +11,7 @@ export class FindBookQuery {
     try {
       const book = await this.prisma.book.findUniqueOrThrow({
         include: {
+          cover: { select: { updatedAt: true } },
           loan: {
             include: {
               user: true,

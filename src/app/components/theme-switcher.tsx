@@ -10,19 +10,23 @@ export function ThemeSwitcher() {
 
   if (!mounted) return
 
+  const ThemeIcon = theme === 'light' ? SunIcon : MoonIcon
+
   return (
     <Switch
       aria-label="Cambiar tema"
       data-testid="theme-switcher"
       isSelected={theme === 'light'}
       onChange={(isSelected) => setTheme(isSelected ? 'light' : 'dark')}
-      size="md"
+      size="lg"
     >
       <Switch.Content>
-        <Switch.Control className="flex items-center gap-1">
-          <SunIcon height={16} width={16} />
-          <Switch.Thumb />
-          <MoonIcon height={16} width={16} />
+        <Switch.Control>
+          <Switch.Thumb className="w-5 [--switch-thumb-offset:calc(100%-1.5rem)]">
+            <Switch.Icon>
+              <ThemeIcon height={14} width={14} />
+            </Switch.Icon>
+          </Switch.Thumb>
         </Switch.Control>
       </Switch.Content>
     </Switch>

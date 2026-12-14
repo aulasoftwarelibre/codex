@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gestión de usuarios</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lib.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="lib {{ th }}" style="min-height: 1416px; display: flex; flex-direction: column">
+<header class="hd"><div class="hd-in">
+<a href="CatalogMovil.dc.html" class="logo">Codex<i>.</i></a>
+<nav class="nv" aria-label="Principal"><a href="CatalogMovil.dc.html">Catálogo</a><a href="AdminBooksMovil.dc.html" class="on">Gestión</a></nav>
+<label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Busca por título, autor o ISBN" aria-label="Buscar en el catálogo"></label>
+<a class="btn alt scanb" href="ScanMovil.dc.html" aria-label="Escanear un libro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg><span class="hide-m">Escanear</span></a><button class="ib" onClick="{{ toggleTheme }}" aria-label="Cambiar entre tema claro y oscuro"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></sc-if></button>
+<div class="um"><button class="av" onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" aria-label="Menú de usuario">MC</button>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div class="menu" role="menu" aria-label="Menú de usuario">
+<div class="menu-h"><span class="av">MC</span><div style="min-width: 0"><b>Marta Cabello</b><p class="hint" style="overflow: hidden; text-overflow: ellipsis">marta.cabello@example.org</p><div class="row" style="gap: 4px; margin-top: 6px"><span class="st plain">Socio</span><span class="st plain ok">Administrador</span></div></div></div>
+<hr>
+<a role="menuitem" href="PerfilMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg>Mi perfil</a>
+<a role="menuitem" href="PerfilMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos<small>2</small></a>
+<a role="menuitem" href="ScanMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear</a><hr>
+<span class="menu-l">Administración</span>
+<a role="menuitem" href="AdminBooksMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Libros</a>
+<a role="menuitem" href="AdminUsersMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 1 3.2 3 3.5 6"/></svg>Usuarios</a>
+<a role="menuitem" href="AdminLoansMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Préstamos</a>
+<hr>
+<button class="mi" role="menuitem" onClick="{{ toggleTheme }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw {{ swCls }}" style="margin-left: auto" aria-hidden="true"></span></button>
+<a role="menuitem" class="danger" href="SignInMovil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión</a>
+</div></sc-if></div>
+</div></header>
+<div style="flex: 1">
+<div class="pg">
+<div class="row" style="justify-content: space-between; align-items: flex-end; gap: 16px 24px"><div><h1 class="h1">Gestión</h1><p class="mut" style="margin-top: 8px">86 usuarios, 54 socios y 3 administradores</p></div><div class="row"><button class="btn" onClick="{{ openPanel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir usuario</button></div></div>
+<nav class="seg" aria-label="Secciones de gestión"><a class="fo" href="AdminBooksMovil.dc.html">Libros</a><a class="fo on" href="AdminUsersMovil.dc.html">Usuarios</a><a class="fo" href="AdminLoansMovil.dc.html">Préstamos</a></nav>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div class="col" style="flex: 999 1 560px; min-width: 0">
+<div class="row" style="justify-content: space-between"><div class="seg" role="group" aria-label="Rol"><button class="fo on">Todos<small>86</small></button><button class="fo">Socios<small>54</small></button><button class="fo">Administradores<small>3</small></button><button class="fo">Sin rol<small>31</small></button></div><input class="fi" style="flex: 1 1 200px; max-width: 280px" placeholder="Nombre o correo" aria-label="Buscar usuarios"></div>
+<div class="ml only-m"><div class="mi-c"><div class="who"><span class="av s">ÁP</span><div style="flex: 1; min-width: 0"><b>Álvaro Pineda</b><small style="overflow: hidden; text-overflow: ellipsis">alvaro.pineda@example.org</small><small>1 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="st plain">Socio</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Álvaro Pineda"></button></label></div></div><div class="mi-c"><div class="who"><span class="av s">ÍS</span><div style="flex: 1; min-width: 0"><b>Íñigo Serrano</b><small style="overflow: hidden; text-overflow: ellipsis">inigo.serrano@example.org</small><small>0 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="st plain">Socio</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Íñigo Serrano"></button></label></div></div><div class="mi-c"><div class="who"><span class="av s">LR</span><div style="flex: 1; min-width: 0"><b>Lucía Romero</b><small style="overflow: hidden; text-overflow: ellipsis">lucia.romero@example.org</small><small>2 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="st plain">Socio</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Lucía Romero"></button></label></div></div><div class="mi-c"><div class="who"><span class="av s">MC</span><div style="flex: 1; min-width: 0"><b>Marta Cabello</b><small style="overflow: hidden; text-overflow: ellipsis">marta.cabello@example.org</small><small>2 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="st plain">Socio</span> <span class="st plain ok">Administrador</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Marta Cabello"></button></label></div></div><div class="mi-c"><div class="who"><span class="av s">NV</span><div style="flex: 1; min-width: 0"><b>Noelia Vargas</b><small style="overflow: hidden; text-overflow: ellipsis">noelia.vargas@example.org</small><small>0 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="mut" style="font-size: 13px">Sin rol</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw" role="switch" aria-checked="false" aria-label="Socio: Noelia Vargas"></button></label></div></div><div class="mi-c"><div class="who"><span class="av s">RM</span><div style="flex: 1; min-width: 0"><b>Rubén Molina</b><small style="overflow: hidden; text-overflow: ellipsis">ruben.molina@example.org</small><small>0 préstamos abiertos</small></div><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div><div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: nowrap"><div class="row" style="gap: 4px; flex-wrap: nowrap; min-width: 0"><span class="st plain ok">Administrador</span></div><label class="row" style="gap: 8px; font-size: 13px; font-weight: 600; flex-wrap: nowrap; flex: none">Socio<button class="sw" role="switch" aria-checked="false" aria-label="Socio: Rubén Molina"></button></label></div></div></div>
+<div class="card scroll hide-m">
+<table class="t" style="min-width: 860px">
+<thead><tr><th scope="col" style="width: 34%">Usuario</th><th scope="col" style="width: 24%">Roles</th><th scope="col" style="width: 11%">Préstamos</th><th scope="col" style="width: 13%">Alta</th><th scope="col" style="width: 8%">Socio</th><th scope="col" style="width: 10%; text-align: right">Acciones</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row"><div class="who"><span class="av s">ÁP</span><div><b>Álvaro Pineda</b><small>alvaro.pineda@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="st plain">Socio</span></div></td>
+<td>1</td>
+<td style="white-space: nowrap">12 sep 2025</td>
+<td><button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Álvaro Pineda"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+<tr>
+<th scope="row"><div class="who"><span class="av s">ÍS</span><div><b>Íñigo Serrano</b><small>inigo.serrano@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="st plain">Socio</span></div></td>
+<td>0</td>
+<td style="white-space: nowrap">3 oct 2025</td>
+<td><button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Íñigo Serrano"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+<tr>
+<th scope="row"><div class="who"><span class="av s">LR</span><div><b>Lucía Romero</b><small>lucia.romero@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="st plain">Socio</span></div></td>
+<td>2</td>
+<td style="white-space: nowrap">20 sep 2024</td>
+<td><button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Lucía Romero"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+<tr>
+<th scope="row"><div class="who"><span class="av s">MC</span><div><b>Marta Cabello</b><small>marta.cabello@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="st plain">Socio</span> <span class="st plain ok">Administrador</span></div></td>
+<td>2</td>
+<td style="white-space: nowrap">1 sep 2023</td>
+<td><button class="sw on" role="switch" aria-checked="true" aria-label="Socio: Marta Cabello"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+<tr>
+<th scope="row"><div class="who"><span class="av s">NV</span><div><b>Noelia Vargas</b><small>noelia.vargas@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="mut">Sin rol</span></div></td>
+<td>0</td>
+<td style="white-space: nowrap">9 dic 2026</td>
+<td><button class="sw" role="switch" aria-checked="false" aria-label="Socio: Noelia Vargas"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+<tr>
+<th scope="row"><div class="who"><span class="av s">RM</span><div><b>Rubén Molina</b><small>ruben.molina@example.org</small></div></div></th>
+<td><div class="row" style="gap: 4px; flex-wrap: nowrap"><span class="st plain ok">Administrador</span></div></td>
+<td>0</td>
+<td style="white-space: nowrap">14 feb 2024</td>
+<td><button class="sw" role="switch" aria-checked="false" aria-label="Socio: Rubén Molina"></button></td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{ openPanel }}">Editar</button></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="row mut" style="justify-content: space-between; font-size: 13px"><span>1 a 6 de 86</span><div class="row" style="gap: 8px"><button class="btn sm alt">Anterior</button><button class="btn sm alt">Siguiente</button></div></div>
+</div>
+<div class="pn {{ pnCls }}"><form class="card col pn-f" aria-label="Editar usuario">
+<button type="button" class="ib pn-x" onClick="{{ closePanel }}" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="row" style="flex-wrap: nowrap; gap: 14px"><span class="av">ÁP</span><div><h2 class="h2">Álvaro Pineda</h2><p class="hint">Alta el 12 de septiembre de 2025</p></div></div>
+<div class="fld"><label class="lbl" for="nombre">Nombre</label><input id="nombre" class="fi" value="Álvaro Pineda"></div>
+<div class="fld"><label class="lbl" for="correo">Correo</label><input id="correo" class="fi" value="alvaro.pineda@example.org"></div>
+<div class="row" style="justify-content: space-between; flex-wrap: nowrap"><div><b>Socio</b><p class="hint">Puede pedir libros prestados</p></div><button type="button" class="sw on" role="switch" aria-checked="true" aria-label="Socio"></button></div>
+<div class="row" style="justify-content: space-between; flex-wrap: nowrap"><div><b>Administrador</b><p class="hint">Gestiona catálogo, usuarios y préstamos</p></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Administrador"></button></div>
+<p class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></svg><span>Tiene 1 préstamo abierto. Si deja de ser socio, sigue siendo el prestatario hasta que devuelva el libro.</span></p>
+<div class="row pn-act" style="justify-content: space-between; gap: 8px"><a class="btn sm bad" href="Dialogs.dc.html">Eliminar</a><button type="button" class="btn sm alt" onClick="{{ closePanel }}">Cancelar</button><button type="button" class="btn sm">Guardar</button></div>
+</form></div>
+</div>
+</div>
+</div>
+<nav class="tabbar" aria-label="Navegación"><a href="CatalogMovil.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Catálogo</a><a href="PerfilMovil.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos</a><a href="AdminBooksMovil.dc.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Gestión</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","default":"Claro","options":["Claro","Oscuro"]},"panel":{"editor":"enum","default":"Cerrado","options":["Cerrado","Abierto"]},"$preview":{"width":390,"height":1416}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const dark = s.dark === undefined ? (this.props.tema ?? 'Claro') === 'Oscuro' : s.dark;
+const v = { th: dark ? 'th-dark' : 'th-light', isDark: dark, isLight: !dark, swCls: dark ? 'on' : '', toggleTheme: () => this.setState({ dark: !dark }), menu: !!s.menu, menuOpen: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }) };
+const open = s.panel === undefined ? (this.props.panel ?? 'Cerrado') === 'Abierto' : s.panel;
+v.pnCls = open ? 'open' : ''; v.openPanel = () => this.setState({ panel: true }); v.closePanel = () => this.setState({ panel: false });
+return v;
+}
+}
+</script>
+</body>
+</html>

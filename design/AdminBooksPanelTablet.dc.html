@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editar libro</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lib.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="lib {{ th }}" style="height: 1112px; overflow: hidden; display: flex; flex-direction: column">
+<header class="hd"><div class="hd-in">
+<a href="CatalogTablet.dc.html" class="logo">Codex<i>.</i></a>
+<nav class="nv" aria-label="Principal"><a href="CatalogTablet.dc.html">Catálogo</a><a href="AdminBooksTablet.dc.html" class="on">Gestión</a></nav>
+<label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Busca por título, autor o ISBN" aria-label="Buscar en el catálogo"></label>
+<a class="btn alt scanb" href="ScanTablet.dc.html" aria-label="Escanear un libro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg><span class="hide-m">Escanear</span></a><button class="ib" onClick="{{ toggleTheme }}" aria-label="Cambiar entre tema claro y oscuro"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></sc-if></button>
+<div class="um"><button class="av" onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" aria-label="Menú de usuario">MC</button>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div class="menu" role="menu" aria-label="Menú de usuario">
+<div class="menu-h"><span class="av">MC</span><div style="min-width: 0"><b>Marta Cabello</b><p class="hint" style="overflow: hidden; text-overflow: ellipsis">marta.cabello@example.org</p><div class="row" style="gap: 4px; margin-top: 6px"><span class="st plain">Socio</span><span class="st plain ok">Administrador</span></div></div></div>
+<hr>
+<a role="menuitem" href="PerfilTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg>Mi perfil</a>
+<a role="menuitem" href="PerfilTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos<small>2</small></a>
+<a role="menuitem" href="ScanTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear</a><hr>
+<span class="menu-l">Administración</span>
+<a role="menuitem" href="AdminBooksTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Libros</a>
+<a role="menuitem" href="AdminUsersTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 1 3.2 3 3.5 6"/></svg>Usuarios</a>
+<a role="menuitem" href="AdminLoansTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Préstamos</a>
+<hr>
+<button class="mi" role="menuitem" onClick="{{ toggleTheme }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw {{ swCls }}" style="margin-left: auto" aria-hidden="true"></span></button>
+<a role="menuitem" class="danger" href="SignInTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión</a>
+</div></sc-if></div>
+</div></header>
+<div style="flex: 1">
+<div class="pg">
+<div class="row" style="justify-content: space-between; align-items: flex-end; gap: 16px 24px"><div><h1 class="h1">Gestión</h1><p class="mut" style="margin-top: 8px">512 libros, 31 prestados y 4 dados de baja</p></div><div class="row"><a class="btn alt" href="ScanTablet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear ISBN</a><button class="btn" onClick="{{ openPanel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir libro</button></div></div>
+<nav class="seg" aria-label="Secciones de gestión"><a class="fo on" href="AdminBooksTablet.dc.html">Libros</a><a class="fo" href="AdminUsersTablet.dc.html">Usuarios</a><a class="fo" href="AdminLoansTablet.dc.html">Préstamos</a></nav>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div class="col" style="flex: 999 1 560px; min-width: 0">
+<div class="row" style="justify-content: space-between"><div class="seg" role="group" aria-label="Estado"><button class="fo on">Todos<small>512</small></button><button class="fo">Disponibles<small>477</small></button><button class="fo">Prestados<small>31</small></button><button class="fo">De baja<small>4</small></button></div><input class="fi" style="flex: 1 1 200px; max-width: 280px" placeholder="Título, autor o ISBN" aria-label="Buscar libros"></div>
+<div class="ml only-m"><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #1f3a5f"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">Clean Code</b><small>Robert C. Martin</small><small>978-0-13-235088-4</small></div></div><div class="row" style="gap: 8px"><span class="st ok">Disponible</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #b3261e"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">Domain-Driven Design</b><small>Eric Evans</small><small>978-0-321-12521-7</small></div></div><div class="row" style="gap: 8px"><span class="st ok">Disponible</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #234d3c"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">Free Software, Free Society</b><small>Richard M. Stallman</small><small>978-0-9831592-0-9</small></div></div><div class="row" style="gap: 8px"><span class="st out">Prestado</span><span class="mut" style="font-size: 13px">Lo tiene Lucía Romero</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #f2c14e"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">Just for Fun</b><small>Linus Torvalds, David Diamond</small><small>978-0-06-662073-2</small></div></div><div class="row" style="gap: 8px"><span class="st ok">Disponible</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #868d89"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">Apuntes de Compiladores (2009)</b><small>Aula de Software Libre</small><small>Sin ISBN</small></div></div><div class="row" style="gap: 8px"><span class="st ">De baja</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt">Restaurar</button></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #3b2a4f"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">The C Programming Language</b><small>B. W. Kernighan, D. M. Ritchie</small><small>978-0-13-110362-7</small></div></div><div class="row" style="gap: 8px"><span class="st out">Prestado</span><span class="mut" style="font-size: 13px">Lo tiene Álvaro Pineda</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div><div class="mi-c"><div class="who" style="align-items: flex-start"><span class="mini" style="background: #0e7c86"></span><div style="flex: 1; min-width: 0"><b class="serif" style="font-size: 16px">The Cathedral &amp; the Bazaar</b><small>Eric S. Raymond</small><small>978-0-596-00108-7</small></div></div><div class="row" style="gap: 8px"><span class="st ok">Disponible</span></div><div class="row" style="gap: 8px; flex-wrap: nowrap"><button class="btn sm alt" style="flex: 1" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" style="flex: 1" href="Dialogs.dc.html">Dar de baja</a></div></div></div>
+<div class="card scroll hide-m">
+<table class="t" style="min-width: 920px">
+<thead><tr><th scope="col" style="width: 4%"><input type="checkbox" aria-label="Seleccionar todos"></th><th scope="col" style="width: 34%">Libro</th><th scope="col" style="width: 16%">ISBN</th><th scope="col" style="width: 11%">Estado</th><th scope="col" style="width: 13%">Prestatario</th><th scope="col" style="width: 9%">Valoración</th><th scope="col" style="width: 13%; text-align: right">Acciones</th></tr></thead>
+<tbody>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar Clean Code"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #1f3a5f"></span><div><b class="serif" style="font-size: 16px">Clean Code</b><small>Robert C. Martin</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-13-235088-4</td>
+<td><span class="st ok">Disponible</span></td>
+<td>—</td>
+<td style="white-space: nowrap">4,3 (6)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar Domain-Driven Design"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #b3261e"></span><div><b class="serif" style="font-size: 16px">Domain-Driven Design</b><small>Eric Evans</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-321-12521-7</td>
+<td><span class="st ok">Disponible</span></td>
+<td>—</td>
+<td style="white-space: nowrap">4,8 (12)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar Free Software, Free Society"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #234d3c"></span><div><b class="serif" style="font-size: 16px">Free Software, Free Society</b><small>Richard M. Stallman</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-9831592-0-9</td>
+<td><span class="st out">Prestado</span></td>
+<td>Lucía Romero</td>
+<td style="white-space: nowrap">4,5 (12)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar Just for Fun"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #f2c14e"></span><div><b class="serif" style="font-size: 16px">Just for Fun</b><small>Linus Torvalds, David Diamond</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-06-662073-2</td>
+<td><span class="st ok">Disponible</span></td>
+<td>—</td>
+<td style="white-space: nowrap">4,0 (4)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar Apuntes de Compiladores (2009)"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #868d89"></span><div><b class="serif" style="font-size: 16px">Apuntes de Compiladores (2009)</b><small>Aula de Software Libre</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">Sin ISBN</td>
+<td><span class="st ">De baja</span></td>
+<td>—</td>
+<td style="white-space: nowrap">—</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt">Restaurar</button></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar The C Programming Language"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #3b2a4f"></span><div><b class="serif" style="font-size: 16px">The C Programming Language</b><small>B. W. Kernighan, D. M. Ritchie</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-13-110362-7</td>
+<td><span class="st out">Prestado</span></td>
+<td>Álvaro Pineda</td>
+<td style="white-space: nowrap">4,9 (9)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Seleccionar The Cathedral &amp; the Bazaar"></td>
+<th scope="row"><div class="who"><span class="mini" style="background: #0e7c86"></span><div><b class="serif" style="font-size: 16px">The Cathedral &amp; the Bazaar</b><small>Eric S. Raymond</small></div></div></th>
+<td style="font-variant-numeric: tabular-nums; white-space: nowrap">978-0-596-00108-7</td>
+<td><span class="st ok">Disponible</span></td>
+<td>—</td>
+<td style="white-space: nowrap">4,4 (7)</td>
+<td><div class="row" style="justify-content: flex-end; gap: 6px; flex-wrap: nowrap"><button class="btn sm alt" onClick="{{{{ openPanel }}}}">Editar</button><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja</a></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="row mut" style="justify-content: space-between; font-size: 13px"><span>1 a 7 de 512</span><div class="row" style="gap: 8px"><button class="btn sm alt">Anterior</button><button class="btn sm alt">Siguiente</button></div></div>
+</div>
+<div class="pn {{ pnCls }}"><form class="card col pn-f" aria-label="Editar libro">
+<button type="button" class="ib pn-x" onClick="{{ closePanel }}" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<h2 class="h2">Editar libro</h2>
+<div class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><div class="cv k3" style="background: #1f3a5f; color: #f3e9d2; width: 96px; flex: none"><span class="cv-in"><span class="cv-t">Clean Code</span><span class="cv-a">Robert C. Martin</span></span></div><div class="col" style="gap: 8px; align-items: flex-start"><span class="lbl">Portada</span><button type="button" class="btn sm alt">Cambiar</button><span class="hint">JPEG, PNG o WebP, o una foto hecha con el móvil</span></div></div>
+<div class="fld"><label class="lbl" for="e-isbn">ISBN</label><div class="row" style="flex-wrap: nowrap; gap: 8px"><input class="fi" id="e-isbn" value="978-0-13-235088-4"><button type="button" class="btn sm alt">Buscar datos</button></div></div>
+<div class="fld"><label class="lbl" for="título">Título</label><input id="título" class="fi" value="Clean Code"></div>
+<div class="fld"><label class="lbl" for="autores">Autores</label><input id="autores" class="fi" value="Robert C. Martin"><span class="hint">Separados por comas</span></div>
+<div class="row pn-act" style="justify-content: flex-end; gap: 8px"><button type="button" class="btn sm alt" onClick="{{ closePanel }}">Cancelar</button><button type="button" class="btn sm">Guardar</button></div>
+<div class="col" style="border-top: 1px solid var(--line); padding-top: 16px; gap: 8px; align-items: flex-start"><b>Dar de baja</b><p class="hint">Sale del catálogo, conserva préstamos y reseñas, y se puede restaurar. Si está prestado, antes se registra la devolución.</p><a class="btn sm bad" href="Dialogs.dc.html">Dar de baja este libro</a></div>
+</form></div>
+</div>
+</div>
+</div>
+<nav class="tabbar" aria-label="Navegación"><a href="CatalogTablet.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Catálogo</a><a href="PerfilTablet.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos</a><a href="AdminBooksTablet.dc.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Gestión</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","default":"Oscuro","options":["Claro","Oscuro"]},"panel":{"editor":"enum","default":"Abierto","options":["Cerrado","Abierto"]},"$preview":{"width":834,"height":1112}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const dark = s.dark === undefined ? (this.props.tema ?? 'Oscuro') === 'Oscuro' : s.dark;
+const v = { th: dark ? 'th-dark' : 'th-light', isDark: dark, isLight: !dark, swCls: dark ? 'on' : '', toggleTheme: () => this.setState({ dark: !dark }), menu: !!s.menu, menuOpen: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }) };
+const open = s.panel === undefined ? (this.props.panel ?? 'Abierto') === 'Abierto' : s.panel;
+v.pnCls = open ? 'open' : ''; v.openPanel = () => this.setState({ panel: true }); v.closePanel = () => this.setState({ panel: false });
+return v;
+}
+}
+</script>
+</body>
+</html>

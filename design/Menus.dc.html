@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menús de usuario</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lib.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="lib {{ th }}" style="min-height: 767px; display: flex; flex-direction: column">
+
+<div style="flex: 1">
+<div class="pg"><div><h1 class="h1">Menú de usuario</h1><p class="mut" style="margin-top: 8px">Se abre desde el avatar. Cambia según el rol de quien ha iniciado sesión.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start"><div class="col" style="gap: 12px; width: 290px"><p class="lbl">Visitante</p><div class="menu still" role="menu" aria-label="Menú de visitante">
+<div class="menu-h"><span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg></span><div><b>No has iniciado sesión</b><p class="hint">Puedes ver el catálogo y las reseñas</p></div></div>
+<a class="btn" role="menuitem" href="SignIn.dc.html" style="margin: 0 2px 6px; color: var(--acc-ink); justify-content: center">Iniciar sesión</a>
+<hr>
+<button class="mi" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw" style="margin-left: auto" aria-hidden="true"></span></button>
+</div></div><div class="col" style="gap: 12px; width: 290px"><p class="lbl">Socio</p><div class="menu still" role="menu" aria-label="Menú de usuario">
+<div class="menu-h"><span class="av">LR</span><div style="min-width: 0"><b>Lucía Romero</b><p class="hint" style="overflow: hidden; text-overflow: ellipsis">lucia.romero@example.org</p><div class="row" style="gap: 4px; margin-top: 6px"><span class="st plain">Socio</span></div></div></div>
+<hr>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg>Mi perfil</a>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos<small>2</small></a>
+<a role="menuitem" href="Scan.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear</a>
+<hr>
+<button class="mi" role="menuitem" onClick="{{ toggleTheme }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw {{ swCls }}" style="margin-left: auto" aria-hidden="true"></span></button>
+<a role="menuitem" class="danger" href="SignIn.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión</a>
+</div></div><div class="col" style="gap: 12px; width: 290px"><p class="lbl">Socio y administrador</p><div class="menu still" role="menu" aria-label="Menú de usuario">
+<div class="menu-h"><span class="av">MC</span><div style="min-width: 0"><b>Marta Cabello</b><p class="hint" style="overflow: hidden; text-overflow: ellipsis">marta.cabello@example.org</p><div class="row" style="gap: 4px; margin-top: 6px"><span class="st plain">Socio</span><span class="st plain ok">Administrador</span></div></div></div>
+<hr>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg>Mi perfil</a>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos<small>2</small></a>
+<a role="menuitem" href="Scan.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear</a><hr>
+<span class="menu-l">Administración</span>
+<a role="menuitem" href="AdminBooks.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Libros</a>
+<a role="menuitem" href="AdminUsers.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 1 3.2 3 3.5 6"/></svg>Usuarios</a>
+<a role="menuitem" href="AdminLoans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Préstamos</a>
+<hr>
+<button class="mi" role="menuitem" onClick="{{ toggleTheme }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw {{ swCls }}" style="margin-left: auto" aria-hidden="true"></span></button>
+<a role="menuitem" class="danger" href="SignIn.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión</a>
+</div></div></div></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","default":"Claro","options":["Claro","Oscuro"]},"$preview":{"width":1100,"height":767}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const dark = s.dark === undefined ? (this.props.tema ?? 'Claro') === 'Oscuro' : s.dark;
+const v = { th: dark ? 'th-dark' : 'th-light', isDark: dark, isLight: !dark, swCls: dark ? 'on' : '', toggleTheme: () => this.setState({ dark: !dark }), menu: !!s.menu, menuOpen: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }) };
+
+return v;
+}
+}
+</script>
+</body>
+</html>

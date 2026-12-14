@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escanear</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lib.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="lib {{ th }}" style="min-height: 970px; display: flex; flex-direction: column">
+<header class="hd"><div class="hd-in">
+<a href="Catalog.dc.html" class="logo">Codex<i>.</i></a>
+<nav class="nv" aria-label="Principal"><a href="Catalog.dc.html">Catálogo</a><a href="AdminBooks.dc.html">Gestión</a></nav>
+<label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Busca por título, autor o ISBN" aria-label="Buscar en el catálogo"></label>
+<a class="btn alt scanb" href="Scan.dc.html" aria-label="Escanear un libro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg><span class="hide-m">Escanear</span></a><button class="ib" onClick="{{ toggleTheme }}" aria-label="Cambiar entre tema claro y oscuro"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></sc-if></button>
+<div class="um"><button class="av" onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" aria-label="Menú de usuario">MC</button>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div class="menu" role="menu" aria-label="Menú de usuario">
+<div class="menu-h"><span class="av">MC</span><div style="min-width: 0"><b>Marta Cabello</b><p class="hint" style="overflow: hidden; text-overflow: ellipsis">marta.cabello@example.org</p><div class="row" style="gap: 4px; margin-top: 6px"><span class="st plain">Socio</span><span class="st plain ok">Administrador</span></div></div></div>
+<hr>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.4 2.5 8 7"/></svg>Mi perfil</a>
+<a role="menuitem" href="Perfil.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos<small>2</small></a>
+<a role="menuitem" href="Scan.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Escanear</a><hr>
+<span class="menu-l">Administración</span>
+<a role="menuitem" href="AdminBooks.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Libros</a>
+<a role="menuitem" href="AdminUsers.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 1 3.2 3 3.5 6"/></svg>Usuarios</a>
+<a role="menuitem" href="AdminLoans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Préstamos</a>
+<hr>
+<button class="mi" role="menuitem" onClick="{{ toggleTheme }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Tema oscuro<span class="sw {{ swCls }}" style="margin-left: auto" aria-hidden="true"></span></button>
+<a role="menuitem" class="danger" href="SignIn.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión</a>
+</div></sc-if></div>
+</div></header>
+<div style="flex: 1">
+<div class="pg">
+<div class="hide-m"><h1 class="h1">Escanear</h1><p class="mut" style="margin-top: 8px; max-width: 60ch">Apunta al código de barras de la contraportada para pedir, devolver o añadir un libro. En el ordenador se usa la webcam.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start">
+<section class="col" style="flex: 999 1 380px; min-width: 0">
+<div class="cam {{ camCls }}" role="img" aria-label="Imagen de la cámara con un código de barras en el recuadro">
+<div class="cam-book"><div class="bars"></div><span>9 780132 350884</span></div>
+<div class="cam-fr"><div class="cam-ln"></div></div>
+<div class="cam-top"><span class="cam-pill"><i></i>Cámara activa</span><button class="cam-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Cambiar cámara</button></div>
+<p class="cam-tip">Centra el código de barras en el recuadro</p>
+</div>
+<div class="row hide-m" style="gap: 12px"><label class="lbl" for="camara">Cámara</label><select class="fi" id="camara" style="flex: 1 1 220px; width: auto"><option>Cámara integrada</option><option>Cámara USB</option></select></div>
+</section>
+<aside class="col" style="flex: 1 1 340px; min-width: 0" aria-live="polite">
+<sc-if value="{{ isWait }}" hint-placeholder-val="{{ false }}">
+<div class="card col" style="padding: 24px"><h2 class="h2">Esperando un código…</h2><p class="mut">Al leerlo, Codex busca el libro y te ofrece lo que toca:</p>
+<ul style="padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px"><li class="row" style="flex-wrap: nowrap"><span class="st ok">Disponible</span>pedirlo prestado</li><li class="row" style="flex-wrap: nowrap"><span class="st out">Prestado</span>devolverlo</li><li class="row" style="flex-wrap: nowrap"><span class="st">Nuevo</span>añadirlo al catálogo</li></ul></div>
+</sc-if>
+<sc-if value="{{ isFree }}" hint-placeholder-val="{{ true }}">
+<div class="card col" style="padding: 24px"><span class="st ok" style="align-self: flex-start">Disponible</span>
+<div class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><div class="cv k3" style="background: #1f3a5f; color: #f3e9d2; width: 96px; flex: none"><span class="cv-in"><span class="cv-t">Clean Code</span><span class="cv-a">Robert C. Martin</span></span></div><div><h2 class="h2">Clean Code</h2><p class="mut">Robert C. Martin</p><div class="row" style="gap: 6px; margin-top: 8px"><span class="rate" role="img" aria-label="4 de 5"><span style="color: var(--star); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></span><span style="color: var(--star); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></span><span style="color: var(--star); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></span><span style="color: var(--star); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></span><span style="color: var(--edge); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></span></span><b>4,3</b><span class="mut">(6)</span></div></div></div>
+<button class="btn w">Pedir prestado</button><div class="row"><a class="btn alt" style="flex: 1" href="Ficha.dc.html">Ver ficha</a><button class="btn alt" style="flex: 1">Escanear otro</button></div></div>
+</sc-if>
+<sc-if value="{{ isLent }}" hint-placeholder-val="{{ false }}">
+<div class="card col" style="padding: 24px"><span class="st out" style="align-self: flex-start">Prestado</span>
+<div class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><div class="cv k1" style="background: #234d3c; color: #e9f5ec; width: 96px; flex: none"><span class="cv-in"><span class="cv-t">Free Software, Free Society</span><span class="cv-a">Richard M. Stallman</span></span></div><div><h2 class="h2">Free Software, Free Society</h2><p class="mut">Richard M. Stallman</p></div></div>
+<p class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></svg><span>Este libro lo tiene Lucía Romero. Vas a devolverlo en su nombre.</span></p>
+<button class="btn w">Devolver en su nombre</button><button class="btn alt w">Escanear otro</button></div>
+</sc-if>
+<sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+<form class="card col" style="padding: 24px"><span class="st" style="align-self: flex-start">No está en el catálogo</span>
+<h2 class="h2">Añadir este libro</h2><p class="mut">Hemos encontrado estos datos con el ISBN. Revísalos antes de guardar.</p>
+<div class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><div class="cv k2" style="background: #3b2a4f; color: #f1e6ff; width: 96px; flex: none"><span class="cv-in"><span class="cv-t">Fluent Python</span><span class="cv-a">Luciano Ramalho</span></span></div><div class="col" style="flex: 1; gap: 12px"><div class="fld"><label class="lbl" for="título">Título</label><input id="título" class="fi" value="Fluent Python"></div><div class="fld"><label class="lbl" for="autores">Autores</label><input id="autores" class="fi" value="Luciano Ramalho"><span class="hint">Separados por comas</span></div></div></div>
+<button type="button" class="btn w">Añadir al catálogo</button><button type="button" class="btn alt w">Descartar y escanear otro</button><p class="hint">Solo los administradores pueden añadir libros.</p></form>
+</sc-if>
+<form class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<label class="lbl" for="isbn">¿No lo lee? Escribe el ISBN</label>
+<div class="row" style="flex-wrap: nowrap; gap: 8px"><input class="fi" id="isbn" inputmode="numeric" placeholder="978…" value="{{ isbn }}" aria-invalid="{{ badAttr }}"><button type="button" class="btn">Buscar</button></div>
+<sc-if value="{{ isBad }}" hint-placeholder-val="{{ false }}"><p role="alert" style="color: var(--bad); font-weight: 600; font-size: 13px">El ISBN no es válido. Revisa que tenga 10 o 13 cifras.</p></sc-if>
+</form>
+</aside>
+</div>
+</div>
+</div>
+<nav class="tabbar" aria-label="Navegación"><a href="Catalog.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5zM9 4v16"/></svg>Catálogo</a><a href="Perfil.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mis préstamos</a><a href="AdminBooks.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Gestión</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","default":"Claro","options":["Claro","Oscuro"]},"estado":{"editor":"enum","default":"Escaneando","options":["Escaneando","Disponible","Prestado","Nuevo","ISBN no válido"]},"$preview":{"width":1440,"height":970}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const dark = s.dark === undefined ? (this.props.tema ?? 'Claro') === 'Oscuro' : s.dark;
+const v = { th: dark ? 'th-dark' : 'th-light', isDark: dark, isLight: !dark, swCls: dark ? 'on' : '', toggleTheme: () => this.setState({ dark: !dark }), menu: !!s.menu, menuOpen: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }) };
+const e = this.props.estado ?? 'Escaneando';
+v.isWait = e === 'Escaneando' || e === 'ISBN no válido'; v.isFree = e === 'Disponible'; v.isLent = e === 'Prestado'; v.isNew = e === 'Nuevo';
+v.camCls = v.isWait ? '' : 'res'; v.isBad = e === 'ISBN no válido'; v.badAttr = v.isBad ? 'true' : 'false'; v.isbn = v.isBad ? '978013235' : '';
+return v;
+}
+}
+</script>
+</body>
+</html>

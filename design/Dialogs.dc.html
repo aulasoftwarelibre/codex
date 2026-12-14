@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diálogos de confirmación</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lib.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="lib {{ th }}" style="min-height: 547px; display: flex; flex-direction: column">
+
+<div style="flex: 1">
+<div class="veil" style="min-height: 100%">
+<div class="col" style="gap: 12px; max-width: 100%"><p style="color: #fff; font-weight: 600; font-size: 13px">Dar de baja un libro disponible</p><div class="card dlg" role="dialog" aria-modal="true"><h2 class="h2">¿Dar de baja «Clean Code»?</h2>
+<p>Dejará de verse en el catálogo. Se conservan su histórico de préstamos y sus reseñas, y podrás restaurarlo desde Gestión, en «De baja».</p>
+<div class="fld"><label class="lbl" for="motivo">Motivo</label><select class="fi" id="motivo"><option>Perdido</option><option>Deteriorado</option><option>Donado o retirado</option><option>Otro</option></select></div>
+<div class="fld"><label class="lbl" for="nota">Nota</label><textarea class="fi" id="nota" rows="2" placeholder="Opcional"></textarea></div>
+<div class="row" style="justify-content: flex-end; gap: 8px"><button class="btn alt">Cancelar</button><button class="btn danger">Dar de baja</button></div></div></div>
+<div class="col" style="gap: 12px; max-width: 100%"><p style="color: #fff; font-weight: 600; font-size: 13px">Libro con préstamo abierto</p><div class="card dlg" role="dialog" aria-modal="true"><h2 class="h2">Este libro está prestado</h2>
+<p>Para dar de baja «Free Software, Free Society» antes hay que registrar su devolución.</p>
+<div class="who" style="padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px"><span class="av s">LR</span><div><b>Lucía Romero</b><small>Desde el 3 de noviembre de 2026, hace 41 días</small></div></div>
+<p class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></svg><span>Si se ha perdido, devuélvelo y dalo de baja con el motivo «Perdido». El préstamo queda en el histórico.</span></p>
+<div class="row" style="justify-content: flex-end; gap: 8px"><button class="btn alt">Cancelar</button><button class="btn danger">Devolver y dar de baja</button></div></div></div>
+<div class="col" style="gap: 12px; max-width: 100%"><p style="color: #fff; font-weight: 600; font-size: 13px">Eliminar un usuario</p><div class="card dlg" role="dialog" aria-modal="true"><h2 class="h2">¿Eliminar a Noelia Vargas?</h2>
+<p>Se borra su cuenta y no podrá iniciar sesión. Sus reseñas se eliminan y su histórico de préstamos se conserva sin nombre.</p>
+<p>No se puede deshacer. Si solo quieres que deje de pedir libros, quítale el rol de socio.</p>
+<div class="fld"><label class="lbl" for="confirma">Escribe su correo para confirmar</label><input class="fi" id="confirma" placeholder="noelia.vargas@example.org"></div>
+<div class="row" style="justify-content: flex-end; gap: 8px"><button class="btn alt">Cancelar</button><button class="btn danger" disabled>Eliminar usuario</button></div></div></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","default":"Claro","options":["Claro","Oscuro"]},"$preview":{"width":1440,"height":547}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const dark = s.dark === undefined ? (this.props.tema ?? 'Claro') === 'Oscuro' : s.dark;
+const v = { th: dark ? 'th-dark' : 'th-light', isDark: dark, isLight: !dark, swCls: dark ? 'on' : '', toggleTheme: () => this.setState({ dark: !dark }), menu: !!s.menu, menuOpen: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }) };
+
+return v;
+}
+}
+</script>
+</body>
+</html>

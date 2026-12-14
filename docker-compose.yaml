@@ -16,22 +16,5 @@ services:
     ports:
       - 5432:5432
 
-  codex:
-    profiles:
-      - production
-    build:
-      dockerfile: ./Dockerfile
-    depends_on:
-      - smtp
-      - db
-    env_file:
-      - .env
-      - .env.local
-    environment:
-      - DATABASE_URL=postgres://postgres@db/codex
-      - MAILER_DSN=smtp://smtp:1025
-    ports:
-      - 3000:3000
-
 volumes:
   pg16_data:

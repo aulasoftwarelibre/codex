@@ -62,6 +62,24 @@ describe('auth', () => {
     expect(await roles()).toEqual(['ROLE_USER', 'ROLE_ADMIN'])
   })
 
+  it('should keep what the mailer answers out of the logs', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) =>
+        Response.json({ rejected: init.body }, { status: 502 }),
+      ),
+    )
+
+    await post('/sign-in/magic-link', { callbackURL: '/', email: EMAIL })
+
+    const logged = log.mock.calls.flat().map(String).join('\n')
+    log.mockRestore()
+    expect(logged).toContain('502')
+    expect(logged).not.toContain(EMAIL)
+    expect(logged).not.toContain('token=')
+  })
+
   it('should only accept profile fields on update', async () => {
     const cookie = await signIn()
 

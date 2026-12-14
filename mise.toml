@@ -1,3 +1,40 @@
 [tools]
+dotenvx = "2.38.2"
 node = "26.15.0"
 pnpm = "12.29.0"
+
+# Production settings: docs/instalacion.md
+
+[tasks."settings:create"]
+description = "Create the encrypted production settings, with fresh secrets"
+run = "node src/lib/settings/cli.ts create"
+
+[tasks."settings:set"]
+description = "Set one value: NAME [VALUE]. Without VALUE, it asks for it"
+raw = true
+run = "node src/lib/settings/cli.ts set"
+
+[tasks."settings:names"]
+description = "List the names of the production settings"
+run = "node src/lib/settings/cli.ts names"
+
+[tasks."settings:show"]
+description = "Show the decrypted production settings"
+run = "node src/lib/settings/cli.ts show"
+
+[tasks."settings:check"]
+description = "Check that no production setting is missing or in plain text"
+run = "node src/lib/settings/cli.ts check"
+
+[tasks."settings:key"]
+description = "Print the private key of the production settings"
+run = "node src/lib/settings/cli.ts key"
+
+[tasks."settings:rotate"]
+description = "Encrypt the production settings with a new key"
+run = "node src/lib/settings/cli.ts rotate"
+
+[tasks."settings:run"]
+description = "Run a command with the production settings: -- COMMAND"
+raw = true
+run = "node src/lib/settings/cli.ts run"

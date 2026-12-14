@@ -7,6 +7,7 @@ import {
 } from 'testcontainers'
 
 const DATABASE_NAME = 'codex_test'
+const ROLE_NAME = 'codex'
 
 const execAsync = promisify(exec)
 
@@ -46,16 +47,37 @@ export class PostgreSqlTestContainer {
     const postgreSqlContainer = new GenericContainer('postgres:16')
       .withExposedPorts(5432)
       .withEnvironment({
-        POSTGRES_DB: DATABASE_NAME,
         POSTGRES_HOST_AUTH_METHOD: 'trust',
       })
       .withName(`testcontainer-db-${process.pid}`)
       .withWaitStrategy(
-        Wait.forLogMessage(/database system is ready to accept connections/),
+        // The first time is the temporary server that initializes the image
+        Wait.forLogMessage(/database system is ready to accept connections/, 2),
       )
 
     this.container = await postgreSqlContainer.start()
+    await this.createDatabase(this.container)
     this.configureDatabaseConnectionUrl(this.container)
+  }
+
+  /** As in production (docs/instalacion.md): the role only owns its database. */
+  private async createDatabase(container: StartedTestContainer) {
+    const { exitCode, output } = await container.exec([
+      'psql',
+      '-U',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      ...[
+        `CREATE ROLE ${ROLE_NAME} LOGIN`,
+        `CREATE DATABASE ${DATABASE_NAME} OWNER ${ROLE_NAME} ENCODING 'UTF8' TEMPLATE template0`,
+        `REVOKE ALL ON DATABASE ${DATABASE_NAME} FROM PUBLIC`,
+      ].flatMap((sql) => ['-c', sql]),
+    ])
+
+    if (exitCode !== 0) {
+      throw new Error(`Error during creating database: ${output}`)
+    }
   }
 
   private async initializeSchema(): Promise<void> {
@@ -71,6 +93,6 @@ export class PostgreSqlTestContainer {
   private configureDatabaseConnectionUrl(container: StartedTestContainer) {
     const host = container.getHost()
     const port = container.getMappedPort(5432)
-    process.env.DATABASE_URL = `postgres://postgres@${host}:${port}/${DATABASE_NAME}`
+    process.env.DATABASE_URL = `postgres://${ROLE_NAME}@${host}:${port}/${DATABASE_NAME}`
   }
 }

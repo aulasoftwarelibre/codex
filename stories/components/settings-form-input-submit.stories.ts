@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 import { SettingsFormInputSubmit } from '@/app/settings/components/settings-form-input-submit'
 

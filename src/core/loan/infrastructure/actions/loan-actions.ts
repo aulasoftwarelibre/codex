@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { z } from 'zod'
 
 import { LoanBookRequest } from '@/core/book/dto/requests/loan-book.request'
@@ -71,7 +71,7 @@ async function loanBookAction(
         userId,
       }),
     )
-    revalidateTag('books')
+    updateTag('books')
     return FormResponse.success(
       previousState.data,
       'Libro marcado como prestado.',
@@ -93,7 +93,7 @@ async function returnBookAction(
   try {
     await container.returnBook.with(ReturnBookRequest.with({ bookId }))
 
-    revalidateTag('books')
+    updateTag('books')
     return FormResponse.success(
       previousState.data,
       'Libro marcado como devuelto.',

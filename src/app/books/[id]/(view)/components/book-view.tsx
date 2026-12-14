@@ -1,6 +1,4 @@
-'use client'
-
-import { Button } from '@heroui/button'
+import { buttonVariants } from '@heroui/styles'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import Link from 'next/link'
@@ -25,23 +23,23 @@ export function BookView(properties: BookPageProperties) {
         <div className="flex flex-col gap-4">
           <h1
             aria-label="Título"
-            className="text-4xl font-bold text-default-800"
+            className="text-4xl font-bold text-foreground"
           >
             {book.title}
           </h1>
           <section aria-label="Autores" className="line-clamp-1 text-xl">
             {book.authors.join(', ')}
           </section>
-          <div className="flex-grow">
+          <div className="grow">
             {user?.roles.includes('ROLE_ADMIN') ? (
-              <Button
-                as={Link}
+              <Link
+                className={buttonVariants({
+                  variant: 'ghost',
+                })}
                 href={`/books/${book.id}/edit`}
-                prefetch
-                variant="ghost"
               >
                 Editar
-              </Button>
+              </Link>
             ) : null}
           </div>
           <LoanBy book={book} />

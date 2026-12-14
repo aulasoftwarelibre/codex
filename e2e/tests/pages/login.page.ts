@@ -15,7 +15,7 @@ export class LoginPage {
       .click()
 
     // Open WebMail
-    await this.page.getByRole('button', { name: 'Abrir UCOWebMail' }).click()
+    await this.page.getByRole('link', { name: 'Abrir UCOWebMail' }).click()
     const webMailPage = await this.page.waitForEvent('popup')
     await webMailPage
       .getByRole('cell', { name: '<aulasoftwarelibre@uco.es>' })

@@ -33,7 +33,7 @@ export default async function Page(properties: PageProperties) {
   return (
     <main className="flex flex-col gap-4">
       <h1 className="text-2xl font-extrabold">
-        {message}:<span className="ml-2 text-default-700">{query}</span>
+        {message}:<span className="ml-2 text-foreground">{query}</span>
       </h1>
       <BookCardGrid books={books} me={user} />
     </main>

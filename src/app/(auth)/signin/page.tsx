@@ -1,4 +1,4 @@
-import { Kbd } from '@heroui/kbd'
+import { Kbd } from '@heroui/react'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'

@@ -1,6 +1,6 @@
 'use client'
 
-import { HeroUIProvider } from '@heroui/system'
+import { RouterProvider } from '@heroui/react'
 import { useRouter } from 'next/navigation'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import type { ReactNode } from 'react'
@@ -10,7 +10,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter()
 
   return (
-    <HeroUIProvider navigate={router.push}>
+    <RouterProvider navigate={router.push}>
       <NextThemesProvider attribute="class" defaultTheme="dark">
         <Toaster
           toastOptions={{
@@ -22,6 +22,6 @@ export function Providers({ children }: { children: ReactNode }) {
         />
         {children}
       </NextThemesProvider>
-    </HeroUIProvider>
+    </RouterProvider>
   )
 }

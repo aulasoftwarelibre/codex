@@ -1,4 +1,4 @@
-import { Card } from '@heroui/card'
+import { Card } from '@heroui/react'
 import type { ReactNode } from 'react'
 
 interface BookReviewStatsProperties {
@@ -6,5 +6,5 @@ interface BookReviewStatsProperties {
 }
 
 export function BookReviewStats({ children }: BookReviewStatsProperties) {
-  return <Card shadow="sm">{children}</Card>
+  return <Card>{children}</Card>
 }

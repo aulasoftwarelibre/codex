@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { z } from 'zod'
 import { UpdateUserRequest } from '@/core/user/dto/requests/update-user.request'
@@ -46,7 +46,7 @@ export async function updateUser(
   await container.updateUser.with(
     UpdateUserRequest.with({ email, image: gravatar(email), name }),
   )
-  revalidateTag(`role-for-${email}`)
+  updateTag(`role-for-${email}`)
 
   return FormResponse.success(result.data, 'Perfil actualizado.')
 }

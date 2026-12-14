@@ -1,5 +1,4 @@
-import { CardBody } from '@heroui/card'
-import { Progress } from '@heroui/progress'
+import { Card, Label, ProgressBar } from '@heroui/react'
 
 import type { ReviewStatsResponse } from '@/core/review/dto/responses/review-stats.response'
 import { pluralize } from '@/lib/utils/pluralize'
@@ -14,17 +13,23 @@ export function BookReviewStatsBody({
   const totalReviews = countReviews(reviewsStats)
 
   const progressBars = reviewsStats.map((reviewStats) => (
-    <Progress
+    <ProgressBar
       color="warning"
       key={reviewStats.score}
-      label={`${pluralize(reviewStats.score, 'estrella', 'estrellas')}`}
       maxValue={totalReviews > 0 ? totalReviews : 100}
-      showValueLabel
       value={reviewStats.reviews}
-    />
+    >
+      <Label>{pluralize(reviewStats.score, 'estrella', 'estrellas')}</Label>
+      <ProgressBar.Output />
+      <ProgressBar.Track>
+        <ProgressBar.Fill />
+      </ProgressBar.Track>
+    </ProgressBar>
   ))
 
-  return <CardBody className="flex flex-col gap-2">{progressBars}</CardBody>
+  return (
+    <Card.Content className="flex flex-col gap-2">{progressBars}</Card.Content>
+  )
 }
 
 function countReviews(reviewsStats: Readonly<ReviewStatsResponse[]>) {

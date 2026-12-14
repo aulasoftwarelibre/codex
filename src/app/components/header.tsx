@@ -1,11 +1,10 @@
 'use client'
 
-import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from '@heroui/navbar'
 import Link from 'next/link'
-
 import { HeaderAuthenticatedMenu } from '@/app/components/header-authenticated-menu'
 import { HeaderSearchInput } from '@/app/components/header-search-input'
 import { HeaderUnauthenticatedMenu } from '@/app/components/header-unauthenticated-menu'
+import { Navbar } from '@/app/components/navbar'
 import { ThemeSwitcher } from '@/app/components/theme-switcher'
 import { Logo } from '@/components/image/logo'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
@@ -25,21 +24,21 @@ export function Header(properties: HeaderProperties) {
 
   return (
     <Navbar position="static">
-      <NavbarBrand>
+      <Navbar.Brand>
         <Logo className="mr-1 h-8 w-8 fill-slate-500 stroke-2" />
         <Link className="text-2xl font-extrabold text-inherit" href="/books">
           Codex
         </Link>
-      </NavbarBrand>
-      <NavbarContent justify="end">
-        <NavbarItem>
+      </Navbar.Brand>
+      <Navbar.Content justify="end">
+        <Navbar.Item>
           <HeaderSearchInput />
-        </NavbarItem>
-        <NavbarItem>
+        </Navbar.Item>
+        <Navbar.Item>
           <ThemeSwitcher />
-        </NavbarItem>
-        <NavbarItem>{AuthNavbarItem}</NavbarItem>
-      </NavbarContent>
+        </Navbar.Item>
+        <Navbar.Item>{AuthNavbarItem}</Navbar.Item>
+      </Navbar.Content>
     </Navbar>
   )
 }

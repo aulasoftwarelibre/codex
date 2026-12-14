@@ -1,10 +1,7 @@
 'use client'
 
-import { Input } from '@heroui/input'
-import { Kbd } from '@heroui/kbd'
-import { Modal, ModalBody, ModalContent } from '@heroui/modal'
+import { InputGroup, Kbd, Modal, TextField } from '@heroui/react'
 import { SearchIcon } from '@heroui/shared-icons'
-import { useDisclosure } from '@heroui/use-disclosure'
 import {
   usePathname,
   useSearchParams,
@@ -12,12 +9,10 @@ import {
 import { useRouter } from 'next/navigation'
 import { Suspense } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
-
 import { SearchResult } from '@/app/@modal/(.)search/components/search-result'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 
 export function useController() {
-  const { onOpen, onOpenChange } = useDisclosure()
   const router = useRouter()
   const pathname = usePathname()
   const searchParameters = useSearchParams()
@@ -45,7 +40,7 @@ export function useController() {
 
   return {
     handleSearch,
-    modal: { onClose, onOpen, onOpenChange, onSelectedBook },
+    modal: { onClose, onSelectedBook },
     query: searchParameters.get('query')?.toString(),
   }
 }
@@ -53,39 +48,46 @@ export function useController() {
 export function SearchModal() {
   const {
     handleSearch,
-    modal: { onClose, onOpenChange, onSelectedBook },
+    modal: { onClose, onSelectedBook },
     query,
   } = useController()
 
   return (
     <div>
-      <Modal
-        hideCloseButton
-        isOpen={true}
-        onClose={onClose}
-        onOpenChange={onOpenChange}
-        placement="top"
-        size="3xl"
-      >
-        <ModalContent>
-          {() => (
-            <>
-              <ModalBody className="w-full p-0">
-                <Input
-                  autoFocus
-                  defaultValue={query}
-                  endContent={<Kbd keys={'escape'}></Kbd>}
-                  onValueChange={handleSearch}
-                  placeholder="Buscar libro"
-                  startContent={<SearchIcon />}
-                />
-                <Suspense fallback={<>Loading...</>}>
-                  <SearchResult onSelectedBook={onSelectedBook} query={query} />
-                </Suspense>
-              </ModalBody>
-            </>
-          )}
-        </ModalContent>
+      <Modal>
+        <Modal.Backdrop isOpen onOpenChange={(isOpen) => !isOpen && onClose()}>
+          <Modal.Container placement="top" size="lg">
+            <Modal.Dialog aria-label="Buscar libro">
+              {() => (
+                <Modal.Body className="w-full p-0">
+                  <TextField aria-label="Buscar libro" defaultValue={query}>
+                    <InputGroup>
+                      <InputGroup.Prefix>
+                        <SearchIcon />
+                      </InputGroup.Prefix>
+                      <InputGroup.Input
+                        autoFocus
+                        onChange={(e) => handleSearch(e.target.value)}
+                        placeholder="Buscar libro"
+                      />
+                      <InputGroup.Suffix>
+                        <Kbd>
+                          <Kbd.Abbr keyValue="escape" />
+                        </Kbd>
+                      </InputGroup.Suffix>
+                    </InputGroup>
+                  </TextField>
+                  <Suspense fallback={<>Loading...</>}>
+                    <SearchResult
+                      onSelectedBook={onSelectedBook}
+                      query={query}
+                    />
+                  </Suspense>
+                </Modal.Body>
+              )}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       </Modal>
     </div>
   )

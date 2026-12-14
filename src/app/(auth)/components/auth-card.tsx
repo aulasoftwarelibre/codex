@@ -1,4 +1,4 @@
-import { Card, CardHeader } from '@heroui/card'
+import { Card } from '@heroui/react'
 import type { ReactNode } from 'react'
 
 import { ThemeImage } from '@/components/image/theme-image'
@@ -12,7 +12,7 @@ export function AuthCard(properties: AuthModalProperties) {
   return (
     <div className="flex h-[calc(100vh-6rem)] items-center justify-center">
       <Card className="w-[650px] max-w-[650px]">
-        <CardHeader>
+        <Card.Header>
           <ThemeImage
             alt="Logo del Aula de Software Libre"
             className="mx-auto block"
@@ -21,7 +21,7 @@ export function AuthCard(properties: AuthModalProperties) {
             srcLight="/images/logoasl.png"
             width={130}
           />
-        </CardHeader>
+        </Card.Header>
         {children}
       </Card>
     </div>

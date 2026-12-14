@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { z } from 'zod'
 
 import { UpdateSettingRequest } from '@/core/user/dto/requests/update-setting.request'
@@ -66,7 +66,7 @@ export async function updateSetting(
     UpdateSettingRequest.with({ email, field, value }),
   )
 
-  revalidateTag(`role-for-${email}`)
+  updateTag(`role-for-${email}`)
 
   return FormResponse.success<UpdateSettingForm>(
     result.data as UpdateSettingForm,

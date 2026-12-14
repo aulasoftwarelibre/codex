@@ -1,25 +1,32 @@
 'use client'
 
-import { Button } from '@heroui/button'
+import { Button, cn, Spinner } from '@heroui/react'
 import type React from 'react'
 import { useFormStatus } from 'react-dom'
 
-export type SubmitButtonProperties = React.ComponentProps<typeof Button>
+export type SubmitButtonProperties = Omit<
+  React.ComponentProps<typeof Button>,
+  'className'
+> & { className?: string }
 
 export function SubmitButton(properties: SubmitButtonProperties) {
   const { pending } = useFormStatus()
-  const { children = 'Enviar' } = properties
+  const { children = 'Enviar', className, ...rest } = properties
 
   return (
     <Button
-      aria-disabled={pending}
-      color="primary"
-      isLoading={pending}
-      radius="none"
+      isPending={pending}
       type="submit"
-      {...properties}
+      variant="primary"
+      {...rest}
+      className={cn('rounded-none', className)}
     >
-      {children}
+      {({ isPending }) => (
+        <>
+          {isPending && <Spinner color="current" size="sm" />}
+          {children}
+        </>
+      )}
     </Button>
   )
 }

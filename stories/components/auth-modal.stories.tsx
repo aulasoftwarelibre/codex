@@ -1,5 +1,5 @@
-import { Kbd } from '@heroui/kbd'
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import { Kbd } from '@heroui/react'
+import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'

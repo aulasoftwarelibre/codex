@@ -1,6 +1,6 @@
 'use client'
 
-import { Switch } from '@heroui/switch'
+import { Label, Switch } from '@heroui/react'
 
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { enableUser } from '@/core/user/infrastructure/actions/enable-user'
@@ -23,8 +23,13 @@ export function UsersTableCellAction(
   }
 
   return (
-    <Switch defaultSelected={enabled} onValueChange={selectHandler}>
-      Activar
+    <Switch defaultSelected={enabled} onChange={selectHandler}>
+      <Switch.Control>
+        <Switch.Thumb />
+      </Switch.Control>
+      <Switch.Content>
+        <Label>Activar</Label>
+      </Switch.Content>
     </Switch>
   )
 }

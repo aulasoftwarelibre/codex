@@ -1,4 +1,4 @@
-import { Button } from '@heroui/button'
+import { buttonVariants } from '@heroui/styles'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
@@ -29,15 +29,17 @@ export default async function Page() {
     <AuthCard>
       <AuthCardHeader title="Iniciar sesión en">
         <p className="text-center text-3xl font-black">Verifica tu correo</p>
-        <Button
-          as={Link}
+        <Link
+          className={buttonVariants({
+            className: 'w-full rounded-none',
+            size: 'lg',
+            variant: 'primary',
+          })}
           href={WEBMAIL_URL}
-          radius="none"
-          size="lg"
           target="_blank"
         >
           Abrir UCOWebMail
-        </Button>
+        </Link>
       </AuthCardHeader>
       <AuthCardFooter>
         Se ha enviado un enlace de inicio de sesión a la dirección de correo

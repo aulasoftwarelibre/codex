@@ -1,6 +1,5 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { Input } from '@heroui/input'
-import { Kbd } from '@heroui/kbd'
+import { InputGroup, Kbd, TextField } from '@heroui/react'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -31,22 +30,28 @@ export function HeaderSearchInput() {
   const { onDoSearch } = useController()
 
   return (
-    <Input
-      classNames={{
-        base: 'max-w-full sm:max-w-[14rem] h-10 hidden md:flex',
-        input: 'text-small',
-        inputWrapper:
-          'h-full font-normal text-default-500 bg-default-400/20 dark:bg-default-500/20',
-        mainWrapper: 'h-full',
-      }}
-      endContent={<Kbd keys={['command']}>K</Kbd>}
+    <TextField
+      aria-label="Búsqueda rápida"
+      className="max-w-full sm:max-w-[14rem] h-10 hidden md:flex"
+      isReadOnly
       onClick={() => onDoSearch()}
-      placeholder="Búsqueda rápida..."
-      radius="full"
-      readOnly
-      size="sm"
-      startContent={<MagnifyingGlassIcon height={25} width={24} />}
-      type="search"
-    />
+    >
+      <InputGroup className="h-full font-normal text-muted rounded-full overflow-hidden">
+        <InputGroup.Prefix className="pl-3 flex items-center">
+          <MagnifyingGlassIcon height={25} width={24} />
+        </InputGroup.Prefix>
+        <InputGroup.Input
+          className="text-sm"
+          placeholder="Búsqueda rápida..."
+          type="search"
+        />
+        <InputGroup.Suffix className="pr-3 flex items-center">
+          <Kbd>
+            <Kbd.Abbr keyValue="command" />
+            <Kbd.Content>K</Kbd.Content>
+          </Kbd>
+        </InputGroup.Suffix>
+      </InputGroup>
+    </TextField>
   )
 }

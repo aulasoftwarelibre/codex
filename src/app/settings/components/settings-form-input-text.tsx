@@ -17,7 +17,7 @@ import { FormResponse } from '@/lib/zod/form-response'
 
 interface SettingsFormInputTextProperties {
   field: UpdatableFields
-  inputProperties: Omit<FormInputProperties, 'state'>
+  inputProperties: Omit<FormInputProperties, 'state' | 'name' | 'onChange'>
   status: string
   user: UserResponse
 }
@@ -56,11 +56,11 @@ export function SettingsFormInputText(
   return (
     <form action={action} className="flex flex-col gap-y-4">
       <InputForm
+        {...inputProperties}
         defaultValue={state.data.value}
         name="value"
         onChange={() => setIsMutated(true)}
         state={state}
-        {...inputProperties}
         aria-label={field}
       />
       <input name="field" type="hidden" value={field} />

@@ -4,14 +4,8 @@ import {
   PlusIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
-import { Avatar } from '@heroui/avatar'
-import {
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-} from '@heroui/dropdown'
-import { User } from '@heroui/user'
+import { Avatar, Dropdown, Label } from '@heroui/react'
+import { User } from '@/app/components/user'
 
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
@@ -38,53 +32,46 @@ export function HeaderAuthenticatedMenu(
   ).map((option) => option.key)
 
   return (
-    <Dropdown placement="bottom-end">
-      <DropdownTrigger>
-        <Avatar
-          as="button"
-          className="transition-transform"
-          fallback={<UserIcon height={24} width={24} />}
-          showFallback
-          size="md"
-          src={image || undefined}
-        />
-      </DropdownTrigger>
-      <DropdownMenu
-        aria-label="Profile actions"
-        disabledKeys={disabledKeys}
-        variant="flat"
-      >
-        <DropdownItem href="/settings/profile" key="profile">
-          <User
-            avatarProps={{
-              src: image || undefined,
-            }}
-            description={email}
-            name={name || 'Bienvenido'}
-          />
-        </DropdownItem>
-        <DropdownItem
-          href="/books/new"
-          key="add_book"
-          startContent={<PlusIcon height={24} width={24} />}
-        >
-          Añadir libro
-        </DropdownItem>
-        <DropdownItem
-          href="/admin/users"
-          key="admin"
-          startContent={<AdjustmentsHorizontalIcon height={24} width={24} />}
-        >
-          Administrar
-        </DropdownItem>
-        <DropdownItem
-          href="/signout"
-          key="signout"
-          startContent={<ArrowLeftEndOnRectangleIcon height={24} width={24} />}
-        >
-          Cerrar sesión
-        </DropdownItem>
-      </DropdownMenu>
+    <Dropdown>
+      <Dropdown.Trigger aria-label="Menú de usuario">
+        <Avatar size="md">
+          {image && <Avatar.Image src={image} />}
+          <Avatar.Fallback>
+            <UserIcon height={24} width={24} />
+          </Avatar.Fallback>
+        </Avatar>
+      </Dropdown.Trigger>
+      <Dropdown.Popover placement="bottom end">
+        <Dropdown.Menu aria-label="Profile actions" disabledKeys={disabledKeys}>
+          <Dropdown.Item
+            href="/settings/profile"
+            id="profile"
+            textValue="Perfil"
+          >
+            <User
+              avatarSrc={image || undefined}
+              description={email}
+              name={name || 'Bienvenido'}
+            />
+          </Dropdown.Item>
+          <Dropdown.Item
+            href="/books/new"
+            id="add_book"
+            textValue="Añadir libro"
+          >
+            <PlusIcon height={24} width={24} />
+            <Label>Añadir libro</Label>
+          </Dropdown.Item>
+          <Dropdown.Item href="/admin/users" id="admin" textValue="Administrar">
+            <AdjustmentsHorizontalIcon height={24} width={24} />
+            <Label>Administrar</Label>
+          </Dropdown.Item>
+          <Dropdown.Item href="/signout" id="signout" textValue="Cerrar sesión">
+            <ArrowLeftEndOnRectangleIcon height={24} width={24} />
+            <Label>Cerrar sesión</Label>
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
     </Dropdown>
   )
 }

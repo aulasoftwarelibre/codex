@@ -9,7 +9,7 @@ import { container } from '@/lib/container'
 export async function searchBooks(
   request?: SearchBookRequest,
 ): Promise<BookResponse[]> {
-  if (!request || !request.terms) {
+  if (!request?.terms) {
     return []
   }
 

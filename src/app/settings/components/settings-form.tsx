@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader } from '@heroui/card'
+import { Card } from '@heroui/react'
 import type { ReactNode } from 'react'
 
 interface SettingsFormProperties {
@@ -11,11 +11,13 @@ export function SettingsForm(properties: SettingsFormProperties) {
 
   return (
     <section aria-label={title}>
-      <Card className="border-1 border-default-200 p-4" radius="sm">
-        <CardHeader className="text-2xl font-bold">
+      <Card className="border-1 border-border p-4">
+        <Card.Header className="text-2xl font-bold">
           <h2>{title}</h2>
-        </CardHeader>
-        <CardBody className="flex flex-col gap-y-4">{children}</CardBody>
+        </Card.Header>
+        <Card.Content className="flex flex-col gap-y-4">
+          {children}
+        </Card.Content>
       </Card>
     </section>
   )

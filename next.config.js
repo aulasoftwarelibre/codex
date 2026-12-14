@@ -26,9 +26,6 @@ const nextConfig = {
     ],
   },
   output: 'standalone',
-  eslint: {
-    ignoreDuringBuilds: process.env.NODE_ENV === 'test',
-  },
   typescript: {
     ignoreBuildErrors: process.env.NODE_ENV === 'test',
   },

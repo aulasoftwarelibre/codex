@@ -42,7 +42,7 @@ export default async function RootLayout({
           <Header user={user} />
           <div className="mt-4 flex min-h-[calc(100vh-185px)] flex-col">
             <UnauthorizedAlert user={user} />
-            <div className="container mx-auto flex-grow py-5">{children}</div>
+            <div className="container mx-auto grow py-5">{children}</div>
           </div>
           <Footer />
         </Providers>

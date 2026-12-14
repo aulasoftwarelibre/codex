@@ -1,8 +1,6 @@
 'use client'
 
-import { Card, CardBody, CardHeader } from '@heroui/card'
-import { Tab, Tabs } from '@heroui/tabs'
-import NextLink from 'next/link'
+import { Card, Tabs } from '@heroui/react'
 import type { ReactNode } from 'react'
 
 interface SettingTab {
@@ -20,31 +18,29 @@ export function SettingsTemplate(properties: SettingsTemplateProperties) {
   const { children, pathname, tabs } = properties
   return (
     <Card className="flex w-full flex-col gap-2 p-1">
-      <CardHeader>
+      <Card.Header>
         <div className="h1 text-2xl font-bold">Ajustes de usuario</div>
-      </CardHeader>
-      <CardBody className="overflow-hidden">
-        <Tabs
-          aria-label="Options"
-          classNames={{
-            tab: 'max-w-fit',
-            tabList: 'w-full',
-          }}
-          items={tabs}
-          selectedKey={pathname}
-          size="lg"
-        >
-          {({ target, title }) => (
-            <Tab
-              as={NextLink}
-              href={`/settings/${target}`}
-              key={`/settings/${target}`}
-              title={title}
-            />
-          )}
+      </Card.Header>
+      <Card.Content className="overflow-hidden">
+        <Tabs selectedKey={pathname}>
+          <Tabs.ListContainer className="w-full">
+            <Tabs.List aria-label="Options">
+              {tabs.map(({ target, title }) => (
+                <Tabs.Tab
+                  className="max-w-fit"
+                  href={`/settings/${target}`}
+                  id={`/settings/${target}`}
+                  key={target}
+                >
+                  {title}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
         </Tabs>
         <div className="mt-4">{children}</div>
-      </CardBody>
+      </Card.Content>
     </Card>
   )
 }

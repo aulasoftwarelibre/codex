@@ -1,4 +1,4 @@
-import { Card, CardBody } from '@heroui/card'
+import { Card } from '@heroui/react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -34,37 +34,39 @@ export function BookCard(properties: BookCardProperties) {
   return (
     <>
       <ScrollUp />
-      <li aria-label={book.title} className="list-none">
-        <Card
-          as={Link}
-          className={`group max-w-[320px] space-y-4 border-t-4 p-4 ${cardColor}`}
+      <li
+        aria-label={book.title}
+        className="group relative w-full max-w-[320px] list-none"
+      >
+        <Link
           href={`/books/${book.id}/reviews`}
-          isHoverable
           prefetch
-          radius="none"
+          className={`block border-t-4 ${cardColor}`}
         >
-          <div className="relative">
-            <Image
-              alt={book.title}
-              className="h-[297px] w-[320px] object-cover"
-              height={387}
-              priority={true}
-              src={book.image}
-              width={297}
-            />
-            <BookAvatar book={book} />
-            <BookCardForm book={book} me={me} />
-          </div>
+          <Card className="space-y-4 rounded-none p-4">
+            <div className="relative">
+              <Image
+                alt={book.title}
+                className="h-[297px] w-[320px] object-cover"
+                height={387}
+                priority={true}
+                src={book.image}
+                width={297}
+              />
+              <BookAvatar book={book} />
+            </div>
 
-          <CardBody className="p-0">
-            <div className="line-clamp-1 hyphens-auto font-bold" lang="en">
-              {book.title}
-            </div>
-            <div className="line-clamp-1 text-sm font-extralight">
-              {book.authors.join(', ')}
-            </div>
-          </CardBody>
-        </Card>
+            <Card.Content className="p-0">
+              <div className="line-clamp-1 hyphens-auto font-bold" lang="en">
+                {book.title}
+              </div>
+              <div className="line-clamp-1 text-sm font-extralight">
+                {book.authors.join(', ')}
+              </div>
+            </Card.Content>
+          </Card>
+        </Link>
+        <BookCardForm book={book} me={me} />
       </li>
     </>
   )

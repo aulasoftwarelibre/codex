@@ -1,10 +1,7 @@
 'use client'
 
 import { PencilIcon } from '@heroicons/react/20/solid'
-import { Button } from '@heroui/button'
-import { CardFooter } from '@heroui/card'
-import { Modal, ModalContent } from '@heroui/modal'
-import { useDisclosure } from '@heroui/use-disclosure'
+import { Button, Card, Modal, useOverlayState } from '@heroui/react'
 
 import { BookReviewForm } from '@/app/books/[id]/(view)/reviews/components/book-review-form'
 
@@ -15,33 +12,29 @@ interface BookReviewStatsFooterProperties {
 export function BookReviewStatsFooter({
   bookId,
 }: BookReviewStatsFooterProperties) {
-  const { isOpen, onOpen, onOpenChange } = useDisclosure()
+  const state = useOverlayState()
 
   return (
     <>
-      <CardFooter className="flex w-full flex-col items-start gap-4">
-        <Button
-          fullWidth
-          onClick={onOpen}
-          radius="full"
-          startContent={<PencilIcon className="h-4 w-4" />}
-          variant="bordered"
-        >
+      <Card.Footer className="flex w-full flex-col items-start gap-4">
+        <Button className="w-full" onClick={state.open} variant="secondary">
+          <PencilIcon className="h-4 w-4" />
           Escribir una reseña
         </Button>
-        <p className="px-2 text-default-500 text-small">
+        <p className="px-2 text-muted text-sm">
           Comparte tu opinión sobre este libro.
         </p>
-      </CardFooter>
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        placement="center"
-        size="xl"
-      >
-        <ModalContent>
-          {(onClose) => <BookReviewForm bookId={bookId} onClose={onClose} />}
-        </ModalContent>
+      </Card.Footer>
+      <Modal>
+        <Modal.Backdrop isOpen={state.isOpen} onOpenChange={state.setOpen}>
+          <Modal.Container placement="center" size="lg">
+            <Modal.Dialog>
+              {({ close }) => (
+                <BookReviewForm bookId={bookId} onClose={close} />
+              )}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       </Modal>
     </>
   )

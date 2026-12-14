@@ -1,7 +1,7 @@
 'use client'
 
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
-import { Button } from '@heroui/button'
+import { Button } from '@heroui/react'
 import { useActionState } from 'react'
 import { signInAction } from '@/app/(auth)/actions/sign-in-action'
 import { InputForm } from '@/components/form/input-form'
@@ -22,7 +22,7 @@ export function SignInEmailForm() {
         defaultValue={state.data.email}
         endContent={
           <EnvelopeIcon
-            className="pointer-events-none flex-shrink-0 text-2xl text-default-400"
+            className="pointer-events-none shrink-0 text-2xl text-muted"
             height={24}
             width={24}
           />
@@ -32,15 +32,14 @@ export function SignInEmailForm() {
         placeholder="Introduce tu email"
         state={state}
         type="email"
-        variant="bordered"
       />
       <Button
-        className={`w-full`}
-        radius="none"
+        className="w-full rounded-none"
         size="lg"
-        startContent={<EnvelopeIcon height={24} width={24} />}
         type="submit"
+        variant="primary"
       >
+        <EnvelopeIcon height={24} width={24} />
         <span className="font-bold">Continuar con el email</span>
       </Button>
     </form>

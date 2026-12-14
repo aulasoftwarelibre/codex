@@ -1,5 +1,4 @@
-import { Avatar } from '@heroui/avatar'
-import { Link } from '@heroui/link'
+import { Avatar, Link } from '@heroui/react'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { SettingsForm } from '@/app/settings/components/settings-form'
@@ -33,7 +32,17 @@ export default async function Page() {
               mismo correo con el que has iniciado sesión.
             </p>
           </div>
-          <Avatar size="lg" src={user.image || gravatar(user.email)} />
+          <Avatar size="lg">
+            <Avatar.Image src={user.image || gravatar(user.email)} />
+            <Avatar.Fallback>
+              {user.name
+                .split(' ')
+                .map((n) => n[0])
+                .join('')
+                .toUpperCase()
+                .slice(0, 2)}
+            </Avatar.Fallback>
+          </Avatar>
         </div>
       </SettingsForm>
 

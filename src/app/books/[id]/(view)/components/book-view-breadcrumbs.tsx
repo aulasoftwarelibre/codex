@@ -1,23 +1,20 @@
 'use client'
 
-import { BreadcrumbItem, Breadcrumbs } from '@heroui/breadcrumbs'
-import { useRouter } from 'next/navigation'
+import { Breadcrumbs, BreadcrumbsItem } from '@heroui/react'
 
 interface BookBreadcrumbsProperties {
   title: string
 }
 
 export function BookViewBreadcrumbs(properties: BookBreadcrumbsProperties) {
-  const router = useRouter()
-
   const { title } = properties
 
   return (
     <Breadcrumbs>
-      <BreadcrumbItem onClick={() => router.push('/')}>Inicio</BreadcrumbItem>
-      <BreadcrumbItem className="overflow-hidden text-ellipsis" isLast>
+      <BreadcrumbsItem href="/">Inicio</BreadcrumbsItem>
+      <BreadcrumbsItem className="overflow-hidden text-ellipsis">
         {title}
-      </BreadcrumbItem>
+      </BreadcrumbsItem>
     </Breadcrumbs>
   )
 }

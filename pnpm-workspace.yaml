@@ -9,5 +9,9 @@ allowBuilds:
   lefthook: true
   prisma: true
   protobufjs: true
+  sharp: true
   ssh2: false
   unrs-resolver: true
+
+packages:
+  - '.'

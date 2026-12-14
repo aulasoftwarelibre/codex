@@ -1,4 +1,4 @@
-import { Divider } from '@heroui/divider'
+import { Separator } from '@heroui/react'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -30,7 +30,7 @@ export default async function Page(props: {
   return (
     <div className="flex flex-col gap-4">
       <BookView book={book} user={user} />
-      <Divider />
+      <Separator />
       <BookViewTabs id={params.id}>{children}</BookViewTabs>
     </div>
   )

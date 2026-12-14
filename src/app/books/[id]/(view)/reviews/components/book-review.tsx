@@ -1,8 +1,8 @@
 'use client'
 
-import { User } from '@heroui/user'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { User } from '@/app/components/user'
 
 import { StarIcon } from '@/components/image/star-icon'
 
@@ -28,9 +28,7 @@ export function BookReview({
     <div className="flex flex-col">
       <div className="flex items-center justify-between">
         <User
-          avatarProps={{
-            src: user.image,
-          }}
+          avatarSrc={user.image}
           description={format(createdAt, "dd 'de' MMMM yyyy", { locale: es })}
           name={user.name}
         />
@@ -43,8 +41,8 @@ export function BookReview({
         </div>
       </div>
       <div className="mt-4 w-full">
-        <p className="font-medium text-default-900">{title}</p>
-        <p className="mt-2 text-default-500">{description}</p>
+        <p className="font-medium text-foreground">{title}</p>
+        <p className="mt-2 text-muted">{description}</p>
       </div>
     </div>
   )

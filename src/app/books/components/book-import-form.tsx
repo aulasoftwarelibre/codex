@@ -1,6 +1,6 @@
 'use client'
 
-import { Divider } from '@heroui/divider'
+import { Separator } from '@heroui/react'
 import { redirect } from 'next/navigation'
 import { useActionState, useEffect } from 'react'
 
@@ -38,7 +38,7 @@ export function BookImportForm() {
         name="asin"
         state={state}
       />
-      <Divider className="col-span-1 md:col-span-2" />
+      <Separator className="col-span-1 md:col-span-2" />
       <div className="flex flex-row-reverse">
         <SubmitButton />
       </div>

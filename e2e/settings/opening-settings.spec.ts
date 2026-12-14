@@ -9,7 +9,7 @@ test.describe('open settings page', () => {
     await page.goto('/')
 
     // Act
-    await page.getByRole('button', { name: 'avatar' }).click()
+    await page.getByRole('button', { name: 'Menú de usuario' }).click()
     await page.getByText('noreply@uco.es').click()
 
     // Assert

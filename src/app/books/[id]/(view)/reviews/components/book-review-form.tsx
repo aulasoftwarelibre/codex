@@ -5,7 +5,7 @@ import { InputForm } from '@/components/form/input-form'
 import { ScoreInputForm } from '@/components/form/score-input-form'
 import { SubmitButton } from '@/components/form/submit-button'
 import { TextareaForm } from '@/components/form/textarea-form'
-import { showToast } from '@/components/form/toast'
+import { notifySuccess } from '@/components/ui/notices'
 import { createReview } from '@/core/review/infrastructure/actions/create-review'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -30,7 +30,7 @@ export function BookReviewForm({ bookId, onClose }: BookReviewFormProperties) {
 
   useEffect(() => {
     if (state?.success) {
-      showToast(state.message)
+      notifySuccess(state.message)
     }
   }, [state])
 

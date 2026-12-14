@@ -7,7 +7,7 @@ import {
   type FormInputProperties,
   InputForm,
 } from '@/components/form/input-form'
-import { showToast } from '@/components/form/toast'
+import { notifySuccess } from '@/components/ui/notices'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import {
   type UpdatableFields,
@@ -48,7 +48,7 @@ export function SettingsFormInputText(
 
   useEffect(() => {
     if (state.success) {
-      showToast('Perfil actualizado')
+      notifySuccess('Perfil actualizado')
       setIsMutated(false)
     }
   }, [state, setIsMutated])

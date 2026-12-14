@@ -31,7 +31,10 @@ vi.mock('@/core/book/infrastructure/actions/create-book', () => ({
 vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
   editBook: vi.fn(),
 }))
-vi.mock('@/components/form/toast', () => ({ showToast: vi.fn() }))
+vi.mock('@/components/ui/notices', () => ({
+  notifyError: vi.fn(),
+  notifySuccess: vi.fn(),
+}))
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 vi.mock('@/app/scan/components/barcode-scanner', () => ({
   BarcodeScanner: ({

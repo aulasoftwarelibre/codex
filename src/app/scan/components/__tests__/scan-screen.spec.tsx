@@ -1,0 +1,208 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { ScanScreen } from '@/app/scan/components/scan-screen'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
+import { scanBook } from '@/core/book/infrastructure/actions/scan-book'
+import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
+import { FormResponse } from '@/lib/zod/form-response'
+
+vi.mock('server-only', () => ({}))
+vi.mock('@/core/book/infrastructure/actions/scan-book', () => ({
+  scanBook: vi.fn(),
+}))
+vi.mock('@/core/loan/infrastructure/actions/loan-actions', () => ({
+  loanAction: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/create-book', () => ({
+  createBook: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
+  editBook: vi.fn(),
+}))
+vi.mock('@/components/form/toast', () => ({ showToast: vi.fn() }))
+vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+vi.mock('@/app/scan/components/barcode-scanner', () => ({
+  BarcodeScanner: ({ onCode }: { onCode: (isbn: string) => void }) => (
+    <button onClick={() => onCode('9780306406157')} type="button">
+      camera-reads-code
+    </button>
+  ),
+}))
+
+const book = {
+  authors: ['Jane Doe'],
+  id: 'book-id',
+  image: '/images/book.jpeg',
+  title: 'A book',
+} as BookResponse
+
+const loanedBook = {
+  ...book,
+  loan: {
+    id: 'loan-id',
+    startsAt: new Date(),
+    user: { id: 'u', image: '', name: 'Ana Borrower' },
+  },
+} as BookResponse
+
+function type(isbn: string) {
+  fireEvent.change(screen.getByPlaceholderText('ISBN'), {
+    target: { value: isbn },
+  })
+  fireEvent.submit(screen.getByTestId('scan-isbn-form'))
+}
+
+describe('ScanScreen', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(cleanup)
+
+  it('should show the book and change nothing until confirmed', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow' })
+    render(<ScanScreen />)
+
+    type('9780306406157')
+
+    await screen.findByText('A book')
+    expect(loanAction).not.toHaveBeenCalled()
+  })
+
+  it('should borrow once confirmed and show the result', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow' })
+    vi.mocked(loanAction).mockResolvedValue(
+      FormResponse.success(
+        { action: 'loan', bookId: 'book-id' },
+        'Libro marcado como prestado.',
+      ),
+    )
+    render(<ScanScreen />)
+
+    type('9780306406157')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pedir prestado' }),
+    )
+
+    await screen.findByText('Libro marcado como prestado.')
+    const data = vi.mocked(loanAction).mock.calls[0]?.[1]
+    expect(data?.get('action')).toBe('loan')
+    expect(data?.get('bookId')).toBe('book-id')
+  })
+
+  it('should return your own book', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ book: loanedBook, kind: 'return' })
+    vi.mocked(loanAction).mockResolvedValue(
+      FormResponse.success(
+        { action: 'return', bookId: 'book-id' },
+        'Libro marcado como devuelto.',
+      ),
+    )
+    render(<ScanScreen />)
+
+    type('9780306406157')
+    fireEvent.click(await screen.findByRole('button', { name: 'Devolver' }))
+
+    await screen.findByText('Libro marcado como devuelto.')
+    expect(vi.mocked(loanAction).mock.calls[0]?.[1].get('action')).toBe(
+      'return',
+    )
+  })
+
+  it('should word a return on behalf of someone else differently', async () => {
+    vi.mocked(scanBook).mockResolvedValue({
+      book: loanedBook,
+      kind: 'return-on-behalf',
+    })
+    render(<ScanScreen />)
+
+    type('9780306406157')
+
+    expect((await screen.findAllByText(/Ana Borrower/)).length).toBeGreaterThan(
+      0,
+    )
+    expect(
+      screen.getByRole('button', {
+        name: 'Devolver en nombre de su prestatario',
+      }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Devolver' })).toBeNull()
+  })
+
+  it.each([
+    ['not-in-catalog', 'no está en el catálogo'],
+    ['only-members', 'Solo los socios'],
+    ['already-loaned', 'ya está prestado'],
+  ] as const)(
+    'should show a notice for %s without actions',
+    async (kind, text) => {
+      vi.mocked(scanBook).mockResolvedValue(
+        kind === 'not-in-catalog' ? { kind } : { book, kind },
+      )
+      render(<ScanScreen />)
+
+      type('9780306406157')
+
+      await screen.findByText(new RegExp(text))
+      expect(
+        screen.queryByRole('button', { name: /Pedir|Devolver/ }),
+      ).toBeNull()
+    },
+  )
+
+  it('should open the registration form filled in for an unknown book', async () => {
+    vi.mocked(scanBook).mockResolvedValue({
+      kind: 'register',
+      prefill: {
+        authors: 'Jane Doe',
+        coverUrl: '',
+        isbn: '9780306406157',
+        title: 'Found title',
+      },
+    })
+    render(<ScanScreen />)
+
+    type('9780306406157')
+
+    await waitFor(() =>
+      expect(
+        (screen.getByPlaceholderText('Título') as HTMLInputElement).value,
+      ).toBe('Found title'),
+    )
+  })
+
+  it('should resolve a code read by the camera', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow' })
+    render(<ScanScreen />)
+
+    fireEvent.click(screen.getByText('camera-reads-code'))
+
+    await screen.findByText('A book')
+    expect(scanBook).toHaveBeenCalledWith('9780306406157')
+  })
+
+  it('should reject a typed code that is not an ISBN', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ kind: 'invalid' })
+    render(<ScanScreen />)
+
+    type('123')
+
+    await screen.findByText('El ISBN no es válido.')
+  })
+
+  it('should go back to scanning after the result', async () => {
+    vi.mocked(scanBook).mockResolvedValue({ kind: 'not-in-catalog' })
+    render(<ScanScreen />)
+
+    type('9780306406157')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Escanear otro' }),
+    )
+
+    expect(screen.getByText('camera-reads-code')).toBeTruthy()
+  })
+})

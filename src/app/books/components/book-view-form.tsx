@@ -26,6 +26,7 @@ export interface BookPrefill {
 
 interface BookFormProperties {
   book?: BookResponse
+  onSaved?: (bookId: string) => void
   prefill?: BookPrefill
 }
 
@@ -50,15 +51,20 @@ function useController(properties: BookFormProperties) {
 }
 
 export function BookViewForm(properties: BookFormProperties) {
-  const { book, formState } = useController(properties)
+  const { book, formState, onSaved } = useController(properties)
   const [state, action] = formState
 
   useEffect(() => {
     if (state?.success) {
       showToast(state.message)
-      redirect(`/books/${state.data.id}`)
+
+      if (onSaved) {
+        onSaved(state.data.id)
+      } else {
+        redirect(`/books/${state.data.id}`)
+      }
     }
-  }, [state])
+  }, [state, onSaved])
 
   const coverError = state.success
     ? undefined

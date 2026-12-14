@@ -7,3 +7,5 @@
 - Two breakpoints, both downwards: `tablet:` (900 px or less) and `phone:` (640 px or less).
 - The components in `src/components/ui/` are the only ones that import React Aria Components. Screens import neither it nor HeroUI.
 - The `bothThemes` decorator draws a story in light and dark. What opens in a portal (menus, dialogs) ignores it: use the theme switch of the toolbar.
+- Forms: `Form` with the action, fields with `state` set to its form response, and `SubmitButton`. Each field shows the errors of its own `name`, and what was typed is kept after an error.
+- What edits a list goes in a `SidePanel`, inside the `panel` of a `PanelLayout`. Give it a `key` when it changes to another item.

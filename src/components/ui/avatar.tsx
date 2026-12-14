@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Button, type ButtonProps } from 'react-aria-components'
 
 import { cx } from '@/lib/utils/cx'
 import { initials } from '@/lib/utils/initials'
@@ -57,5 +58,26 @@ export function Avatar({
         initials({ email, name })
       )}
     </span>
+  )
+}
+
+type AvatarButtonProperties = Omit<
+  ButtonProps,
+  'aria-label' | 'children' | 'className' | 'name' | 'render' | 'style'
+> &
+  Omit<AvatarProperties, 'className'> & { label: string }
+
+export function AvatarButton({
+  email,
+  image,
+  label,
+  name,
+  size,
+  ...rest
+}: AvatarButtonProperties) {
+  return (
+    <Button {...rest} aria-label={label} className="av-b">
+      <Avatar email={email} image={image} name={name} size={size} />
+    </Button>
   )
 }

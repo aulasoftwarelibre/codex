@@ -14,9 +14,6 @@ export function UsersTableCellAction(
 ) {
   const { user } = properties
   const enabled = user.roles.includes('ROLE_MEMBER')
-  if (user.roles.includes('ROLE_ADMIN')) {
-    return null
-  }
 
   const selectHandler = async (isSelected: boolean) => {
     await enableUser(user.email, isSelected)
@@ -28,7 +25,7 @@ export function UsersTableCellAction(
         <Switch.Control>
           <Switch.Thumb />
         </Switch.Control>
-        <Label>Activar</Label>
+        <Label>Socio</Label>
       </Switch.Content>
     </Switch>
   )

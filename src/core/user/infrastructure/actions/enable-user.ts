@@ -9,7 +9,7 @@ import { container } from '@/lib/container'
 export async function enableUser(email: string, enable: boolean) {
   const user = await me()
 
-  if (!user?.roles.includes('ROLE_ADMIN') || user.email === email) {
+  if (!user?.roles.includes('ROLE_ADMIN')) {
     return
   }
 

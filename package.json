@@ -23,8 +23,8 @@
     "build-storybook": "storybook build",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
-    "cli:user:admin": "pnpm dlx tsx src/core/user/infrastructure/cli/add-user.cli.ts admin",
-    "cli:user:member": "pnpm dlx tsx src/core/user/infrastructure/cli/add-user.cli.ts member"
+    "cli:user:admin": "tsx src/core/user/infrastructure/cli/add-user.cli.ts admin",
+    "cli:user:member": "tsx src/core/user/infrastructure/cli/add-user.cli.ts member"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

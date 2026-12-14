@@ -10,7 +10,7 @@ test.describe('Editing a book', () => {
     index = await bookPage.addBook(
       'A old book',
       ['Jenny Doe'],
-      'http://localhost:3000/images/book.jpeg',
+      'http://localhost:3100/images/book.jpeg',
     )
   })
 

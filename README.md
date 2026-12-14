@@ -38,6 +38,7 @@ Codex is a library management system designed for the Free Software Club of the 
    Update the following keys in your `.env.local` file:
 
     - `AUTH_SECRET`: A secret key for authentication.
+    - `ADMIN_EMAILS`: Comma-separated emails that become admins when they sign in.
     - `DATABASE_URL`: URL for your PostgreSQL database.
     - `MAILER_DSN`: SMTP server details.
     - `MAIL_FROM`: The email address to send mails from.

@@ -11,7 +11,7 @@ test.describe('Adding a book', () => {
     await bookPage.fillForm(
       'A new book',
       ['Jenny Doe'],
-      'http://localhost:3000/images/book.jpeg',
+      'http://localhost:3100/images/book.jpeg',
     )
     await bookPage.submit()
     // Assert
@@ -26,7 +26,7 @@ test.describe('Adding a book', () => {
     await bookPage.fillForm(
       'A new book',
       ['Jenny Doe', 'John Doe'],
-      'http://localhost:3000/images/book.jpeg',
+      'http://localhost:3100/images/book.jpeg',
     )
     await bookPage.submit()
     // Assert

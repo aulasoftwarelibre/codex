@@ -13,7 +13,7 @@ test.describe('Book validation', () => {
       await bookPage.fillForm(
         '',
         ['Jenny Doe'],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       )
       await bookPage.submit()
       // Assert
@@ -33,7 +33,7 @@ test.describe('Book validation', () => {
       await bookPage.fillForm(
         'A',
         ['Jenny Doe'],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       )
       await bookPage.submit()
       // Assert
@@ -53,7 +53,7 @@ test.describe('Book validation', () => {
       await bookPage.fillForm(
         'A new book',
         [],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       )
       await bookPage.submit()
       // Assert
@@ -73,7 +73,7 @@ test.describe('Book validation', () => {
       await bookPage.fillForm(
         'A new book',
         ['A'],
-        'http://localhost:3000/images/book.jpeg',
+        'http://localhost:3100/images/book.jpeg',
       )
       await bookPage.submit()
       // Assert

@@ -1,7 +1,9 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { magicLink } from 'better-auth/plugins'
+import { revalidateTag } from 'next/cache'
 
+import { grantAdminRole } from '@/lib/auth/admin-emails'
 import { prisma } from '@/lib/prisma/prisma'
 
 export const auth = betterAuth({
@@ -13,7 +15,19 @@ export const auth = betterAuth({
       roles: {
         type: 'string[]',
         required: false,
+        input: false,
         defaultValue: ['ROLE_USER'],
+      },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        after: async ({ userId }) => {
+          if (await grantAdminRole(prisma, userId)) {
+            revalidateTag('users', { expire: 0 })
+          }
+        },
       },
     },
   },

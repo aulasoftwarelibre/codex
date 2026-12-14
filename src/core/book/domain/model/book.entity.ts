@@ -1,7 +1,6 @@
 import { AggregateRoot } from '@/core/common/domain/model/aggregate-root'
 import type { BookId } from '@/core/common/domain/value-objects/book-id'
 import type { FullNames } from '@/core/common/domain/value-objects/fullnames'
-import type { Image } from '@/core/common/domain/value-objects/image'
 import type { Title } from '@/core/common/domain/value-objects/title'
 
 export enum BookState {
@@ -14,7 +13,6 @@ export abstract class Book extends AggregateRoot {
     protected _id: BookId,
     protected _title: Title,
     protected _authors: FullNames,
-    protected _image: Image,
     protected _state: BookState = BookState.AVAILABLE,
   ) {
     super()
@@ -38,14 +36,6 @@ export abstract class Book extends AggregateRoot {
 
   set authors(authors: FullNames) {
     this._authors = authors
-  }
-
-  get image(): Image {
-    return this._image
-  }
-
-  set image(image: Image) {
-    this._image = image
   }
 
   get state(): BookState {

@@ -19,12 +19,16 @@ type BookResponse = DeepReadonly<{
   title: string
 }>
 
+const GENERIC_COVER = '/images/book.jpeg'
+
 const BookResponse = {
   fromType: (book: BookType): BookResponse => {
     return {
       authors: book.authors,
       id: book.id,
-      image: book.image,
+      image: book.cover
+        ? `/api/books/${book.id}/cover?v=${book.cover.updatedAt.getTime()}`
+        : GENERIC_COVER,
       title: book.title,
       ...(book?.loan
         ? {

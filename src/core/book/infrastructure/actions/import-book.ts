@@ -48,13 +48,12 @@ export async function importBook(
       )
     }
 
-    const { authors, main_image: image, title } = products[0] as Product
+    const { authors, title } = products[0] as Product
 
     const id = ulid()
     const book = {
       authors: authors.map((author) => author.author),
       id,
-      image,
       title,
     }
     await container.createBook.with(CreateBookRequest.with(book))

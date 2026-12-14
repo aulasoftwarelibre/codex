@@ -5,6 +5,8 @@ import { ulid } from 'ulid'
 import { z } from 'zod'
 
 import { CreateBookRequest } from '@/core/book/dto/requests/create-book.request'
+import { SetBookCoverRequest } from '@/core/book/dto/requests/set-book-cover.request'
+import { readCover } from '@/core/book/infrastructure/actions/read-cover'
 import { isAdmin } from '@/lib/auth/is-admin'
 import { container } from '@/lib/container'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -12,14 +14,12 @@ import { FormResponse } from '@/lib/zod/form-response'
 export interface CreateBookForm {
   authors: string
   id: string
-  image: string
   title: string
 }
 
 const CreateFormSchema = z.object({
   authors: z.string().min(3, 'Introduzca un nombre de autor válido.'),
   id: z.string(),
-  image: z.string().url('Se debe indicar una URL válida.'),
   title: z.string().min(3, 'Introduzca un título válido.'),
 })
 
@@ -42,6 +42,12 @@ export async function createBook(
     return FormResponse.withError(result.error, previousState.data)
   }
 
+  const cover = await readCover(formData)
+
+  if (!cover.success) {
+    return FormResponse.custom(['cover'], cover.message, previousState.data)
+  }
+
   await container.createBook.with(
     CreateBookRequest.with({
       ...result.data,
@@ -49,6 +55,12 @@ export async function createBook(
       id,
     }),
   )
+
+  if (cover.data) {
+    await container.setBookCover.with(
+      SetBookCoverRequest.with({ data: cover.data, id }),
+    )
+  }
 
   updateTag('books')
 

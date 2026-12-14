@@ -10,11 +10,7 @@ test.describe('Book validation', () => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm(
-        '',
-        ['Jenny Doe'],
-        'http://localhost:3100/images/book.jpeg',
-      )
+      await bookPage.fillForm('', ['Jenny Doe'])
       await bookPage.submit()
       // Assert
       await expect(page).toHaveURL('/books/new')
@@ -30,11 +26,7 @@ test.describe('Book validation', () => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm(
-        'A',
-        ['Jenny Doe'],
-        'http://localhost:3100/images/book.jpeg',
-      )
+      await bookPage.fillForm('A', ['Jenny Doe'])
       await bookPage.submit()
       // Assert
       await expect(page).toHaveURL('/books/new')
@@ -50,11 +42,7 @@ test.describe('Book validation', () => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm(
-        'A new book',
-        [],
-        'http://localhost:3100/images/book.jpeg',
-      )
+      await bookPage.fillForm('A new book', [])
       await bookPage.submit()
       // Assert
       await expect(page).toHaveURL('/books/new')
@@ -70,11 +58,7 @@ test.describe('Book validation', () => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm(
-        'A new book',
-        ['A'],
-        'http://localhost:3100/images/book.jpeg',
-      )
+      await bookPage.fillForm('A new book', ['A'])
       await bookPage.submit()
       // Assert
       await expect(page).toHaveURL('/books/new')
@@ -84,36 +68,30 @@ test.describe('Book validation', () => {
     })
   })
 
-  test.describe('Image validation', () => {
-    test('Trying to add a book without any image', async ({
-      bookPage,
-      page,
-    }) => {
+  test.describe('Cover validation', () => {
+    test('Adding a book without any cover', async ({ bookPage, page }) => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm('A new book', ['Jenny Doe'], '')
+      await bookPage.fillForm('A new book', ['Jenny Doe'])
       await bookPage.submit()
       // Assert
-      await expect(page).toHaveURL('/books/new')
-      await expect(
-        page.locator('[placeholder=Imagen][aria-invalid=true]'),
-      ).toBeVisible()
+      await expect(page).toHaveURL(/books\/[\dA-Z]{26}/)
     })
 
-    test('Trying to add a book with a invalid image url', async ({
+    test('Trying to add a book with a file that is not an image', async ({
       bookPage,
       page,
     }) => {
       // Arrange
       await bookPage.goto()
       // Act
-      await bookPage.fillForm('A new book', ['Jenny Doe'], 'book.jpeg')
+      await bookPage.fillForm('A new book', ['Jenny Doe'], 'package.json')
       await bookPage.submit()
       // Assert
       await expect(page).toHaveURL('/books/new')
       await expect(
-        page.getByText('Se debe indicar una URL válida.'),
+        page.getByText('La portada debe ser una imagen JPEG, PNG o WebP.'),
       ).toBeVisible()
     })
   })

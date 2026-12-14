@@ -9,7 +9,7 @@ export const BooksExamples = {
     BookDataMapper.toAvailableBook({
       authors: ['Jane Doe'],
       id: ulid(),
-      image: 'http://example.com/book.jpeg',
+      cover: null,
       loan: null,
       state: BookState.AVAILABLE,
       title: 'A book',
@@ -19,7 +19,7 @@ export const BooksExamples = {
     BookDataMapper.toLoanedBook({
       authors: ['Jane Doe'],
       id: ulid(),
-      image: 'http://example.com/book.jpeg',
+      cover: null,
       loan: {
         bookId: ulid(),
         id: ulid(),

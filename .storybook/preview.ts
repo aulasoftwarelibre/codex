@@ -1,7 +1,11 @@
 import '@/app/globals.css'
 
 import { withThemeByClassName } from '@storybook/addon-themes'
-import type { Preview } from '@storybook/nextjs'
+import type { Preview } from '@storybook/nextjs-vite'
+
+import { fontVariables } from '@/app/fonts'
+
+document.documentElement.classList.add(...fontVariables.split(' '))
 
 const preview: Preview = {
   decorators: [

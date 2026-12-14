@@ -24,7 +24,7 @@ function useController(properties: BookCardFormProperties) {
 
   const isLoaned = !!book.loan
   const isMember = !!me && me.roles.includes('ROLE_MEMBER')
-  const isOwned = isLoaned && !!me && book.loan.user.id === me.id
+  const isOwned = isLoaned && !!me && book.loan.user?.id === me.id
   const isAdmin = !!me && me.roles.includes('ROLE_ADMIN')
   const canBorrow = isMember && !isLoaned
   const canAdminReturn = isAdmin && isLoaned && !isOwned

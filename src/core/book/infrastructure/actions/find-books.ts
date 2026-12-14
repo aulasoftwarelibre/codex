@@ -2,7 +2,8 @@
 
 import { unstable_cache as cache } from 'next/cache'
 
-import type { BookResponse } from '@/core/book/dto/responses/book.response'
+import { BookResponse } from '@/core/book/dto/responses/book.response'
+import { me } from '@/core/user/infrastructure/actions/me'
 import { container } from '@/lib/container'
 
 export async function findBooks(): Promise<BookResponse[]> {
@@ -20,5 +21,7 @@ export async function findBooks(): Promise<BookResponse[]> {
     },
   )
 
-  return getCachedBooks()
+  const books = await getCachedBooks()
+
+  return (await me()) ? books : books.map(BookResponse.withoutBorrower)
 }

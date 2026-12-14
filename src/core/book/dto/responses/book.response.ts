@@ -11,7 +11,7 @@ type BookResponse = DeepReadonly<{
   loan?: {
     id: string
     startsAt: Date
-    user: {
+    user?: {
       id: string
       image: string
       name: string
@@ -46,6 +46,15 @@ const BookResponse = {
           }
         : {}),
     } as BookResponse
+  },
+  withoutBorrower: (book: BookResponse): BookResponse => {
+    if (!book.loan) {
+      return book
+    }
+
+    const { user: _user, ...loan } = book.loan
+
+    return { ...book, loan }
   },
 }
 

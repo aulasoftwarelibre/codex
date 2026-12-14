@@ -396,6 +396,92 @@
     gap: 6px 10px;
   }
 
+  /* ---------- Notices ---------- */
+
+  .ntcs {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(420px, calc(100vw - 32px));
+    outline: none;
+
+    @media (max-width: 640px) {
+      right: 12px;
+      bottom: calc(80px + env(safe-area-inset-bottom));
+      left: 12px;
+      width: auto;
+    }
+  }
+
+  .ntc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: var(--surf);
+    box-shadow: var(--sh);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+
+    &[data-kind="success"] {
+      border-color: var(--acc);
+      color: var(--ink);
+
+      > svg {
+        color: var(--acc-text);
+      }
+    }
+
+    &[data-kind="error"] {
+      border-color: var(--bad);
+
+      > svg {
+        color: var(--bad);
+      }
+    }
+
+    &[data-focus-visible] {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px;
+    }
+
+    > [slot="title"],
+    > div {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .ntc-x {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--mut);
+
+    &:hover {
+      background: var(--chip);
+      color: var(--ink);
+    }
+
+    &[data-focus-visible] {
+      outline: 2px solid var(--acc);
+    }
+  }
+
   /* ---------- Book cover ---------- */
 
   .cv {

@@ -23,6 +23,7 @@ import {
   MenuSection,
   MenuSwitch,
 } from '@/components/ui/menu'
+import { Notices, notifyError } from '@/components/ui/notices'
 import { PanelActions, SidePanel } from '@/components/ui/side-panel'
 
 const { happyDOM } = window as unknown as Pick<Window, 'happyDOM'>
@@ -366,5 +367,26 @@ describe('SidePanel', () => {
 
     expect(onWithdraw).toHaveBeenCalledOnce()
     expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('stays open when a notice over it is closed', async () => {
+    setWidth(640)
+    render(
+      <>
+        <Notices />
+        <Panel />
+      </>,
+    )
+    await userEvent.click(button('Editar'))
+    act(() => notifyError('No se ha podido guardar'))
+    const notice = screen.getByRole('alertdialog')
+    expect(notice.closest('[inert]')).toBeNull()
+
+    await userEvent.click(
+      within(notice).getByRole('button', { name: 'Cerrar' }),
+    )
+
+    expect(screen.queryByText('No se ha podido guardar')).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Editar libro' })).toBeTruthy()
   })
 })

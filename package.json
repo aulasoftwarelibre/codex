@@ -45,7 +45,6 @@
     "react-aria": "^3.54.0",
     "react-aria-components": "^1.23.0",
     "react-dom": "19.3.1",
-    "react-hot-toast": "^2.6.1",
     "server-only": "^0.0.1",
     "ts-essentials": "^10.2.1",
     "ulid": "^3.0.2",

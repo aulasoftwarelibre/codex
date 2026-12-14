@@ -13,7 +13,7 @@ import { ulid } from 'ulid'
 
 import { InputForm } from '@/components/form/input-form'
 import { SubmitButton } from '@/components/form/submit-button'
-import { showToast } from '@/components/form/toast'
+import { notifySuccess } from '@/components/ui/notices'
 import { Cover } from '@/core/book/domain/model/cover'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import {
@@ -63,7 +63,7 @@ export function BookViewForm(properties: BookFormProperties) {
 
   useEffect(() => {
     if (state?.success) {
-      showToast(state.message)
+      notifySuccess(state.message)
 
       if (onSaved) {
         onSaved(state.data.id)

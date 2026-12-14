@@ -7,7 +7,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { BookViewForm } from '@/app/books/components/book-view-form'
 import { InputForm } from '@/components/form/input-form'
 import { SubmitButton } from '@/components/form/submit-button'
-import { showToast } from '@/components/form/toast'
+import { notifySuccess } from '@/components/ui/notices'
 import {
   type LookupBookForm,
   lookupBook,
@@ -24,7 +24,7 @@ export function BookRegistration() {
 
   useEffect(() => {
     if (bookId) {
-      showToast('Este libro ya está registrado.')
+      notifySuccess('Este libro ya está registrado.')
       redirect(`/books/${bookId}`)
     }
   }, [bookId])

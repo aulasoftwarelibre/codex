@@ -15,11 +15,12 @@ export class BookPage {
     await this.page.goto(`/books/${id}/edit`)
   }
 
-  async addBook(title: string, authors: string[]) {
+  async addBook(title: string, authors: string[], isbn?: string) {
     const { id } = await prisma.book.create({
       data: {
         authors,
         id: ulid(),
+        isbn,
         title,
       },
     })
@@ -46,6 +47,11 @@ export class BookPage {
   }
 
   async submit() {
+    await this.page.getByRole('button', { name: 'Enviar' }).last().click()
+  }
+
+  async lookupIsbn(isbn: string) {
+    await this.page.getByPlaceholder('ISBN').first().fill(isbn)
     await this.page.getByRole('button', { name: 'Enviar' }).first().click()
   }
 

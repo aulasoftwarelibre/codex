@@ -68,6 +68,7 @@ model Book {
   version      Int            @default(0)
   authors      String[]
   title        String
+  isbn         String?        @unique
   state        BookState      @default(AVAILABLE)
   loan         Loan?
   loanRegistry LoanRegistry[]

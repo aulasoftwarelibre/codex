@@ -7,11 +7,7 @@ test.describe('Loaning books', () => {
   let index: string
 
   test.beforeEach('Create fixtures', async ({ bookPage }) => {
-    index = await bookPage.addBook(
-      'A example book',
-      ['Jenny Doe'],
-      'http://localhost:3100/images/book.jpeg',
-    )
+    index = await bookPage.addBook('A example book', ['Jenny Doe'])
   })
 
   test.afterEach('Delete fixtures', async ({ bookPage }) => {

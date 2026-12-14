@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { ulid } from 'ulid'
 
 import { prisma } from '../helpers/prisma'
@@ -53,6 +53,15 @@ export class BookPage {
   async lookupIsbn(isbn: string) {
     await this.page.getByPlaceholder('ISBN').first().fill(isbn)
     await this.page.getByRole('button', { name: 'Enviar' }).first().click()
+  }
+
+  async expectStoredCover(title: string, id: string) {
+    await expect(
+      this.page.getByRole('main').getByRole('img', { name: title }),
+    ).toHaveAttribute(
+      'src',
+      new RegExp(encodeURIComponent(`/api/books/${id}/cover`)),
+    )
   }
 
   async remove(id: string) {

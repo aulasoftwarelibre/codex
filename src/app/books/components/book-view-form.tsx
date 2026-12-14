@@ -2,12 +2,19 @@
 
 import { Separator } from '@heroui/react'
 import { redirect } from 'next/navigation'
-import { useActionState, useEffect } from 'react'
+import {
+  type FormEvent,
+  startTransition,
+  useActionState,
+  useEffect,
+  useState,
+} from 'react'
 import { ulid } from 'ulid'
 
 import { InputForm } from '@/components/form/input-form'
 import { SubmitButton } from '@/components/form/submit-button'
 import { showToast } from '@/components/form/toast'
+import { Cover } from '@/core/book/domain/model/cover'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import {
   type CreateBookForm,
@@ -66,22 +73,51 @@ export function BookViewForm(properties: BookFormProperties) {
     }
   }, [state, onSaved])
 
-  const coverError = state.success
-    ? undefined
-    : state.errors.find((error) => error.path[0] === 'cover')?.message
+  const [uploadError, setUploadError] = useState<string>()
+  const coverError =
+    uploadError ??
+    (state.success
+      ? undefined
+      : state.errors.find((error) => error.path[0] === 'cover')?.message)
 
   async function submit(formData: FormData) {
     const cover = formData.get('cover')
 
     if (cover instanceof File && cover.size > 0) {
-      formData.set('cover', await shrinkImage(cover))
+      const image = await shrinkImage(cover)
+
+      if (image.size > Cover.MAX_BYTES) {
+        startTransition(() =>
+          setUploadError(
+            'La portada es demasiado grande o no se puede leer. Elija una imagen JPEG, PNG o WebP.',
+          ),
+        )
+        return
+      }
+
+      formData.set('cover', image)
     }
 
-    action(formData)
+    startTransition(() => {
+      setUploadError(undefined)
+      action(formData)
+    })
+  }
+
+  // Form actions reset the fields when they end, which would lose the typed data
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    startTransition(() => submit(formData))
   }
 
   return (
-    <form action={submit} className="flex flex-col gap-4" noValidate>
+    <form
+      action={submit}
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <input name="id" type="hidden" value={state.data.id} />
       {!book && (
         <>

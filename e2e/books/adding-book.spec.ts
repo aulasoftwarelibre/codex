@@ -41,6 +41,8 @@ test.describe('Adding a book', () => {
     await bookPage.submit()
     // Assert
     await expect(page).toHaveURL(/books\/[\dA-Z]{26}/)
+    const id = /books\/([\dA-Z]{26})/.exec(page.url())![1]!
+    await bookPage.expectStoredCover('A new book', id)
   })
 
   test('Typing the ISBN of a registered book leads to it', async ({
@@ -57,7 +59,7 @@ test.describe('Adding a book', () => {
     // Act
     await bookPage.lookupIsbn('978-0-306-40615-7')
     // Assert
-    await expect(page).toHaveURL(`/books/${id}`)
+    await expect(page).toHaveURL(new RegExp(`/books/${id}/reviews`))
     await bookPage.remove(id)
   })
 

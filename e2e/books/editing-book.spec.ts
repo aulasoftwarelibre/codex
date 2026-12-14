@@ -41,6 +41,7 @@ test.describe('Editing a book', () => {
     await bookPage.editCover('public/images/book.jpeg')
     await bookPage.submit()
     // Assert
-    await expect(page).toHaveURL(`/books/${index}`)
+    await expect(page).toHaveURL(new RegExp(`/books/${index}/reviews`))
+    await bookPage.expectStoredCover('A old book', index)
   })
 })

@@ -2,7 +2,7 @@
 
 import { Card, Separator } from '@heroui/react'
 import { redirect } from 'next/navigation'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 
 import { BookViewForm } from '@/app/books/components/book-view-form'
 import { InputForm } from '@/components/form/input-form'
@@ -29,7 +29,10 @@ export function BookRegistration() {
     }
   }, [bookId])
 
-  const found = state.success && !bookId ? state.data : undefined
+  // A failed lookup must not reset the registration form
+  const [found, setFound] = useState<LookupBookForm>()
+
+  if (state.success && !bookId && state.data !== found) setFound(state.data)
 
   return (
     <>

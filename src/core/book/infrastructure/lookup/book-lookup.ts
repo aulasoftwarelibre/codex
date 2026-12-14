@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { Cover } from '@/core/book/domain/model/cover'
 import type { BookData } from '@/core/book/infrastructure/lookup/book-data'
 import {
@@ -20,6 +22,10 @@ const COVER_HOSTS = [
 
 // Amazon answers a missing cover with a 43-byte GIF
 const MIN_COVER_BYTES = 1024
+
+// Google Books answers a missing cover with an "image not available" PNG
+const GOOGLE_NO_COVER_SHA256 =
+  'e3f8c414b288cbdf4e6d1e00eb6d3826157d10a5b5628b9318f726ea490eca12'
 
 interface BookLookupOptions {
   fetch?: typeof globalThis.fetch
@@ -82,7 +88,7 @@ export class BookLookup {
       if (!response.ok) return undefined
 
       const data = new Uint8Array(await response.arrayBuffer())
-      if (data.byteLength < MIN_COVER_BYTES) return undefined
+      if (isPlaceholder(data)) return undefined
 
       Cover.create(data)
 
@@ -91,6 +97,13 @@ export class BookLookup {
       return undefined
     }
   }
+}
+
+function isPlaceholder(data: Uint8Array): boolean {
+  return (
+    data.byteLength < MIN_COVER_BYTES ||
+    createHash('sha256').update(data).digest('hex') === GOOGLE_NO_COVER_SHA256
+  )
 }
 
 function isCoverUrl(url: string): boolean {

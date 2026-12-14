@@ -65,6 +65,34 @@ describe('BookRegistration', () => {
     expect(redirect).not.toHaveBeenCalled()
   })
 
+  it('should keep the registration form when a later lookup fails', async () => {
+    vi.mocked(lookupBook)
+      .mockResolvedValueOnce(
+        FormResponse.success({
+          authors: 'Jane Doe',
+          coverUrl: '',
+          isbn: '9780306406157',
+          title: 'A book',
+        }),
+      )
+      .mockResolvedValueOnce(
+        FormResponse.custom(['isbn'], 'El ISBN no es válido.', {
+          isbn: '9780306406157',
+        }),
+      )
+    render(<BookRegistration />)
+    search('9780306406157')
+    await screen.findByDisplayValue('A book')
+    fireEvent.change(screen.getByPlaceholderText('Título'), {
+      target: { value: 'A corrected title' },
+    })
+
+    search('123')
+
+    await screen.findByText('El ISBN no es válido.')
+    expect(screen.getByDisplayValue('A corrected title')).toBeTruthy()
+  })
+
   it('should go to the book when the ISBN is already registered', async () => {
     vi.mocked(lookupBook).mockResolvedValue(
       FormResponse.success({ bookId: 'book-id', isbn: '9780306406157' }),

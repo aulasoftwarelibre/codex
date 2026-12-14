@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Card } from '@heroui/react'
-import { useCallback, useState, useTransition } from 'react'
+import { useCallback, useRef, useState, useTransition } from 'react'
 
 import { BarcodeScanner } from '@/app/scan/components/barcode-scanner'
 import { ScanResult } from '@/app/scan/components/scan-result'
@@ -12,20 +12,43 @@ import {
 } from '@/core/book/infrastructure/actions/scan-book'
 import { FormResponse } from '@/lib/zod/form-response'
 
+function resultKey(resolution: ScanResolution) {
+  if ('book' in resolution) return resolution.book.id
+  if ('prefill' in resolution) return resolution.prefill.isbn
+  return resolution.kind
+}
+
 export function ScanScreen() {
   const [resolution, setResolution] = useState<ScanResolution>()
   const [isPending, startTransition] = useTransition()
 
-  const restart = useCallback(() => setResolution(undefined), [])
+  // Held until the person restarts, so no other code can replace the result
+  const isLocked = useRef(false)
+
+  const restart = useCallback(() => {
+    isLocked.current = false
+    setResolution(undefined)
+  }, [])
 
   function resolve(code: string) {
+    if (isLocked.current) return
+    isLocked.current = true
+
     startTransition(async () => {
-      setResolution(await scanBook(code))
+      const next = await scanBook(code)
+      if (next.kind === 'invalid') isLocked.current = false
+      setResolution(next)
     })
   }
 
   if (resolution && resolution.kind !== 'invalid') {
-    return <ScanResult onRestart={restart} resolution={resolution} />
+    return (
+      <ScanResult
+        key={resultKey(resolution)}
+        onRestart={restart}
+        resolution={resolution}
+      />
+    )
   }
 
   const state =

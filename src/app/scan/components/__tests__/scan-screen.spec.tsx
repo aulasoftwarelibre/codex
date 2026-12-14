@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,7 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ScanScreen } from '@/app/scan/components/scan-screen'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
-import { scanBook } from '@/core/book/infrastructure/actions/scan-book'
+import { createBook } from '@/core/book/infrastructure/actions/create-book'
+import {
+  type ScanResolution,
+  scanBook,
+} from '@/core/book/infrastructure/actions/scan-book'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -57,6 +62,17 @@ function type(isbn: string) {
     target: { value: isbn },
   })
   fireEvent.submit(screen.getByTestId('scan-isbn-form'))
+}
+
+const otherBook = { ...book, id: 'other-id', title: 'Other book' }
+
+function pendingScans() {
+  const answers: ((resolution: ScanResolution) => void)[] = []
+  vi.mocked(scanBook).mockImplementation(
+    () => new Promise((resolve) => answers.push(resolve)),
+  )
+  return async (index: number, resolution: ScanResolution) =>
+    act(async () => answers[index]?.(resolution))
 }
 
 describe('ScanScreen', () => {
@@ -204,5 +220,78 @@ describe('ScanScreen', () => {
     )
 
     expect(screen.getByText('camera-reads-code')).toBeTruthy()
+  })
+
+  it('should keep the first book when the camera reads another meanwhile', async () => {
+    const answer = pendingScans()
+    render(<ScanScreen />)
+
+    type('9791032300039')
+    fireEvent.click(screen.getByText('camera-reads-code'))
+    await answer(0, { book, kind: 'borrow' })
+    await answer(1, { book: otherBook, kind: 'borrow' })
+
+    expect(screen.getByText('A book')).toBeTruthy()
+    expect(screen.queryByText('Other book')).toBeNull()
+  })
+
+  it('should not show another book as borrowed', async () => {
+    const answer = pendingScans()
+    vi.mocked(loanAction).mockResolvedValue(
+      FormResponse.success(
+        { action: 'loan', bookId: 'book-id' },
+        'Libro marcado como prestado.',
+      ),
+    )
+    render(<ScanScreen />)
+
+    type('9791032300039')
+    fireEvent.click(screen.getByText('camera-reads-code'))
+    await answer(0, { book, kind: 'borrow' })
+    fireEvent.click(screen.getByRole('button', { name: 'Pedir prestado' }))
+    await screen.findByText('Libro marcado como prestado.')
+    await answer(1, { book: otherBook, kind: 'borrow' })
+
+    expect(screen.getByText('A book')).toBeTruthy()
+    expect(screen.queryByText('Other book')).toBeNull()
+  })
+
+  it('should accept the camera again after an invalid typed code', async () => {
+    vi.mocked(scanBook)
+      .mockResolvedValueOnce({ kind: 'invalid' })
+      .mockResolvedValueOnce({ book, kind: 'borrow' })
+    render(<ScanScreen />)
+
+    type('123')
+    await screen.findByText('El ISBN no es válido.')
+    fireEvent.click(screen.getByText('camera-reads-code'))
+
+    await screen.findByText('A book')
+  })
+
+  it('should reopen the camera after registering and scan the next book', async () => {
+    vi.mocked(scanBook)
+      .mockResolvedValueOnce({
+        kind: 'register',
+        prefill: {
+          authors: 'Jane Doe',
+          coverUrl: '',
+          isbn: '9780306406157',
+          title: 'Found title',
+        },
+      })
+      .mockResolvedValueOnce({ book, kind: 'borrow' })
+    vi.mocked(createBook).mockImplementation(async (previous) =>
+      FormResponse.success(previous.data, 'Libro creado'),
+    )
+    render(<ScanScreen />)
+
+    fireEvent.click(screen.getByText('camera-reads-code'))
+    await screen.findByDisplayValue('Found title')
+    expect(screen.queryByText('camera-reads-code')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+
+    fireEvent.click(await screen.findByText('camera-reads-code'))
+    await screen.findByText('A book')
   })
 })

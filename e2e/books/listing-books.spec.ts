@@ -8,16 +8,8 @@ test.describe('Listing books', () => {
 
   test.beforeEach('Create fixtures', async ({ bookPage }) => {
     index.push(
-      await bookPage.addBook(
-        'A listed book',
-        ['Jenny Doe'],
-        'http://localhost:3100/images/book.jpeg',
-      ),
-      await bookPage.addBook(
-        'A listed book',
-        ['Jenny Doe'],
-        'http://localhost:3100/images/book.jpeg',
-      ),
+      await bookPage.addBook('A listed book', ['Jenny Doe']),
+      await bookPage.addBook('A listed book', ['Jenny Doe']),
     )
   })
 

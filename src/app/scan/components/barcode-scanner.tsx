@@ -45,13 +45,10 @@ export function BarcodeScanner({ onCode }: BarcodeScannerProperties) {
       .decodeFromConstraints(
         { video: { facingMode: 'environment' } },
         element,
-        (result, _error, controls) => {
+        (result) => {
           const isbn = result && toIsbn(result.getText())
 
-          if (isbn) {
-            controls.stop()
-            callback.current(isbn)
-          }
+          if (isbn && !cancelled) callback.current(isbn)
         },
       )
       .then((controls) => {

@@ -1,0 +1,106 @@
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { BarcodeScanner } from '@/app/scan/components/barcode-scanner'
+
+const decodeFromConstraints = vi.hoisted(() => vi.fn())
+vi.mock('@zxing/browser', () => ({
+  BrowserMultiFormatReader: class {
+    decodeFromConstraints = decodeFromConstraints
+  },
+}))
+
+const controls = { stop: vi.fn() }
+
+function stubCamera(mediaDevices: unknown) {
+  vi.stubGlobal('navigator', { mediaDevices })
+}
+
+function read(text: string) {
+  const onResult = decodeFromConstraints.mock.calls[0]?.[2]
+  act(() => onResult({ getText: () => text }, undefined, controls))
+}
+
+describe('BarcodeScanner', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    stubCamera({ getUserMedia: vi.fn() })
+    decodeFromConstraints.mockResolvedValue(controls)
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('should report an ISBN', async () => {
+    const onCode = vi.fn()
+    await act(async () => render(<BarcodeScanner onCode={onCode} />))
+
+    read('9780306406157')
+
+    expect(onCode).toHaveBeenCalledWith('9780306406157')
+  })
+
+  it.each([
+    ['a price add-on', '51299'],
+    ['another product', '8410076472885'],
+    ['a wrong check digit', '9780306406158'],
+  ])('should ignore %s', async (_name, code) => {
+    const onCode = vi.fn()
+    await act(async () => render(<BarcodeScanner onCode={onCode} />))
+
+    read(code)
+
+    expect(onCode).not.toHaveBeenCalled()
+  })
+
+  it('should keep the camera on until it is unmounted', async () => {
+    let unmount = () => {}
+    await act(async () => {
+      unmount = render(<BarcodeScanner onCode={vi.fn()} />).unmount
+    })
+
+    read('9780306406157')
+    expect(controls.stop).not.toHaveBeenCalled()
+
+    unmount()
+    expect(controls.stop).toHaveBeenCalledOnce()
+  })
+
+  it('should stop a camera that opens after unmounting', async () => {
+    let open: (value: typeof controls) => void = () => {}
+    decodeFromConstraints.mockReturnValue(
+      new Promise((resolve) => {
+        open = resolve
+      }),
+    )
+    const onCode = vi.fn()
+    render(<BarcodeScanner onCode={onCode} />).unmount()
+
+    await act(async () => open(controls))
+    read('9780306406157')
+
+    expect(controls.stop).toHaveBeenCalled()
+    expect(onCode).not.toHaveBeenCalled()
+  })
+
+  it('should ask to type the ISBN without a camera', () => {
+    stubCamera(undefined)
+
+    render(<BarcodeScanner onCode={vi.fn()} />)
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'La cámara no está disponible. Escriba el ISBN.',
+    )
+  })
+
+  it('should ask to type the ISBN when the camera is denied', async () => {
+    decodeFromConstraints.mockRejectedValue(new Error('NotAllowedError'))
+
+    render(<BarcodeScanner onCode={vi.fn()} />)
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'No se pudo acceder a la cámara. Escriba el ISBN.',
+    )
+  })
+})

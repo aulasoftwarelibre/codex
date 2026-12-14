@@ -20,6 +20,10 @@ const placeholderGif = new Uint8Array([
   0x44, 1, 0, 0x3b,
 ])
 
+const googleNoCover = new Uint8Array(
+  readFileSync(join(import.meta.dirname, 'fixtures/google-books-no-cover.png')),
+)
+
 const ISBN = Isbn.create('9780140328721')
 const ISBN_979 = Isbn.create('9791032300039')
 
@@ -223,6 +227,20 @@ describe('BookLookup', () => {
     const book = await lookup(fetch, 'key').find(ISBN)
 
     expect(book.coverUrl).toBe(GOOGLE_COVER)
+  })
+
+  it('should keep looking when Google Books answers "image not available"', async () => {
+    const fetch = network({
+      [OPEN_LIBRARY]: text(fixture('open-library-no-cover.json')),
+      [GOOGLE]: text(fixture('google-books-found.json')),
+      'books.google.com': image(googleNoCover),
+      [AMAZON]: text(fixture('amazon-product.html')),
+      'media-amazon.com': image(jpeg()),
+    })
+
+    const book = await lookup(fetch, 'key').find(ISBN)
+
+    expect(book.coverUrl).toBe(AMAZON_COVER)
   })
 
   it('should find nothing when no source knows the book', async () => {

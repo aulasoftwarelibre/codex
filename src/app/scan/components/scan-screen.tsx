@@ -1,7 +1,13 @@
 'use client'
 
 import { Button, Card } from '@heroui/react'
-import { useCallback, useRef, useState, useTransition } from 'react'
+import {
+  useCallback,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 
 import { BarcodeScanner } from '@/app/scan/components/barcode-scanner'
 import { ScanResult } from '@/app/scan/components/scan-result'
@@ -21,6 +27,7 @@ function resultKey(resolution: ScanResolution) {
 export function ScanScreen() {
   const [resolution, setResolution] = useState<ScanResolution>()
   const [isPending, startTransition] = useTransition()
+  const [searching, setSearching] = useOptimistic<string | undefined>(undefined)
 
   // Held until the person restarts, so no other code can replace the result
   const isLocked = useRef(false)
@@ -35,10 +42,17 @@ export function ScanScreen() {
     isLocked.current = true
 
     startTransition(async () => {
+      setSearching(code)
       const next = await scanBook(code)
       if (next.kind === 'invalid') isLocked.current = false
       setResolution(next)
     })
+  }
+
+  function scan(code: string) {
+    // iOS has no vibration API
+    if (!isLocked.current) navigator.vibrate?.(100)
+    resolve(code)
   }
 
   if (resolution && resolution.kind !== 'invalid') {
@@ -62,7 +76,7 @@ export function ScanScreen() {
         <h1 className="text-2xl font-extrabold">Escanear un libro</h1>
       </Card.Header>
       <Card.Content className="flex flex-col gap-4">
-        <BarcodeScanner onCode={resolve} />
+        <BarcodeScanner onCode={scan} searching={searching} />
         <form
           action={(formData) => resolve(String(formData.get('isbn') ?? ''))}
           className="flex flex-col gap-4"

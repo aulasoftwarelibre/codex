@@ -1,5 +1,6 @@
 'use client'
 
+import { Spinner } from '@heroui/react'
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { BarcodeFormat, DecodeHintType } from '@zxing/library'
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +9,7 @@ import { Isbn } from '@/core/common/domain/value-objects/isbn'
 
 interface BarcodeScannerProperties {
   onCode: (isbn: string) => void
+  searching?: string
 }
 
 const HINTS = new Map([
@@ -24,7 +26,10 @@ function toIsbn(text: string): string | undefined {
   }
 }
 
-export function BarcodeScanner({ onCode }: BarcodeScannerProperties) {
+export function BarcodeScanner({
+  onCode,
+  searching,
+}: BarcodeScannerProperties) {
   const video = useRef<HTMLVideoElement>(null)
   const callback = useRef(onCode)
   const [error, setError] = useState<string>()
@@ -73,15 +78,44 @@ export function BarcodeScanner({ onCode }: BarcodeScannerProperties) {
     }
   }, [])
 
+  useEffect(() => {
+    const element = video.current
+    if (!element?.srcObject) return
+
+    if (searching) element.pause()
+    else element.play().catch(() => {})
+  }, [searching])
+
   return (
     <div className="flex flex-col gap-2">
-      <video
-        aria-label="Cámara"
-        className="aspect-video w-full bg-black object-cover"
-        muted
-        playsInline
-        ref={video}
-      />
+      <div className="relative overflow-hidden rounded-xl">
+        <video
+          aria-label="Cámara"
+          className="aspect-4/3 w-full bg-black object-cover sm:aspect-video"
+          muted
+          playsInline
+          ref={video}
+        />
+        {!error && (
+          <div
+            aria-hidden="true"
+            className={`absolute inset-x-[10%] inset-y-1/4 rounded-xl border-4 transition-colors ${searching ? 'border-success' : 'border-white/70'}`}
+          >
+            {!searching && (
+              <div className="absolute inset-x-2 top-1/2 h-0.5 animate-[scan_2s_ease-in-out_infinite_alternate] bg-danger motion-reduce:animate-none" />
+            )}
+          </div>
+        )}
+        {searching && (
+          <p
+            className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/70 p-2 text-sm text-white"
+            role="status"
+          >
+            <Spinner aria-hidden="true" color="current" size="sm" />
+            Buscando {searching}…
+          </p>
+        )}
+      </div>
       {error && (
         <p className="text-sm text-danger" role="alert">
           {error}

@@ -102,6 +102,32 @@ describe('BarcodeScanner', () => {
     expect(controls.stop).not.toHaveBeenCalled()
   })
 
+  it('should freeze the picture only while searching', async () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    pause.mockReturnValue()
+    play.mockResolvedValue()
+    const onCode = vi.fn()
+    const { rerender } = render(<BarcodeScanner onCode={onCode} />)
+    Object.defineProperty(screen.getByLabelText('Cámara'), 'srcObject', {
+      value: {},
+    })
+
+    rerender(<BarcodeScanner onCode={onCode} searching="9780306406157" />)
+    expect(screen.getByRole('status').textContent).toContain(
+      'Buscando 9780306406157…',
+    )
+    expect(pause).toHaveBeenCalledOnce()
+    expect(play).not.toHaveBeenCalled()
+
+    rerender(<BarcodeScanner onCode={onCode} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(play).toHaveBeenCalledOnce()
+
+    pause.mockRestore()
+    play.mockRestore()
+  })
+
   it('should ask to type the ISBN without a camera', () => {
     stubCamera(undefined)
 

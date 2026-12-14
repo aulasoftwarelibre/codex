@@ -34,10 +34,19 @@ vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
 vi.mock('@/components/form/toast', () => ({ showToast: vi.fn() }))
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 vi.mock('@/app/scan/components/barcode-scanner', () => ({
-  BarcodeScanner: ({ onCode }: { onCode: (isbn: string) => void }) => (
-    <button onClick={() => onCode('9780306406157')} type="button">
-      camera-reads-code
-    </button>
+  BarcodeScanner: ({
+    onCode,
+    searching,
+  }: {
+    onCode: (isbn: string) => void
+    searching?: string
+  }) => (
+    <>
+      <button onClick={() => onCode('9780306406157')} type="button">
+        camera-reads-code
+      </button>
+      {searching && <p>searching-{searching}</p>}
+    </>
   ),
 }))
 
@@ -87,6 +96,26 @@ describe('ScanScreen', () => {
 
     await screen.findByText('A book')
     expect(loanAction).not.toHaveBeenCalled()
+  })
+
+  it('should vibrate once and show the code while searching', async () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: vibrate,
+    })
+    const answer = pendingScans()
+    render(<ScanScreen />)
+
+    fireEvent.click(screen.getByText('camera-reads-code'))
+    fireEvent.click(screen.getByText('camera-reads-code'))
+
+    await screen.findByText('searching-9780306406157')
+    expect(vibrate).toHaveBeenCalledOnce()
+
+    await answer(0, { kind: 'invalid' })
+    expect(screen.queryByText('searching-9780306406157')).toBeNull()
+    Reflect.deleteProperty(navigator, 'vibrate')
   })
 
   it('should borrow once confirmed and show the result', async () => {

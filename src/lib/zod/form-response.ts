@@ -47,4 +47,19 @@ const FormResponse = {
   }),
 }
 
+/** What the response says is wrong with one field, if anything. */
+export function fieldError(
+  state: FormResponse<unknown> | undefined,
+  name: string | undefined,
+) {
+  if (!state || state.success || !name) return undefined
+
+  return (
+    state.errors
+      .filter((error) => error.path[0] === name)
+      .map((error) => error.message)
+      .join(', ') || undefined
+  )
+}
+
 export { FormResponse }

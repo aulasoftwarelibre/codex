@@ -11,6 +11,7 @@ const icons = {
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  down: <path d="m6 9 6 6 6-6" />,
   loans: <path d="M4 8h14l-4-4M20 16H6l4 4" />,
   mail: <path d="M3 6h18v12H3zM3 7l9 7 9-7" />,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,

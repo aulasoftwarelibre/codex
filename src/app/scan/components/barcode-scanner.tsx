@@ -41,23 +41,31 @@ export function BarcodeScanner({ onCode }: BarcodeScannerProperties) {
       return
     }
 
-    new BrowserMultiFormatReader(HINTS)
-      .decodeFromConstraints(
-        { video: { facingMode: 'environment' } },
-        element,
-        (result) => {
-          const isbn = result && toIsbn(result.getText())
+    async function start(element: HTMLVideoElement) {
+      // Strict Mode remounts on the same <video>: skip the start it discards
+      await Promise.resolve()
+      if (cancelled) return
 
-          if (isbn && !cancelled) callback.current(isbn)
-        },
-      )
-      .then((controls) => {
+      try {
+        const controls = await new BrowserMultiFormatReader(
+          HINTS,
+        ).decodeFromConstraints(
+          { video: { facingMode: 'environment' } },
+          element,
+          (result) => {
+            const isbn = result && toIsbn(result.getText())
+
+            if (isbn && !cancelled) callback.current(isbn)
+          },
+        )
         if (cancelled) controls.stop()
         else stop = () => controls.stop()
-      })
-      .catch(() => {
+      } catch {
         setError('No se pudo acceder a la cámara. Escriba el ISBN.')
-      })
+      }
+    }
+
+    start(element)
 
     return () => {
       cancelled = true

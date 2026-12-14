@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BarcodeScanner } from '@/app/scan/components/barcode-scanner'
@@ -75,13 +76,30 @@ describe('BarcodeScanner', () => {
       }),
     )
     const onCode = vi.fn()
-    render(<BarcodeScanner onCode={onCode} />).unmount()
+    let unmount = () => {}
+    await act(async () => {
+      unmount = render(<BarcodeScanner onCode={onCode} />).unmount
+    })
+    unmount()
 
     await act(async () => open(controls))
     read('9780306406157')
 
     expect(controls.stop).toHaveBeenCalled()
     expect(onCode).not.toHaveBeenCalled()
+  })
+
+  it('should open the camera once in Strict Mode', async () => {
+    await act(async () =>
+      render(
+        <StrictMode>
+          <BarcodeScanner onCode={vi.fn()} />
+        </StrictMode>,
+      ),
+    )
+
+    expect(decodeFromConstraints).toHaveBeenCalledOnce()
+    expect(controls.stop).not.toHaveBeenCalled()
   })
 
   it('should ask to type the ISBN without a camera', () => {

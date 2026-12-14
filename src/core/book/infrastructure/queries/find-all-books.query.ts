@@ -10,6 +10,7 @@ export class FindAllBooksQuery {
   async with(request?: SearchBookRequest): Promise<BookResponse[]> {
     const books = await this.prisma.book.findMany({
       include: {
+        cover: { select: { updatedAt: true } },
         loan: {
           include: {
             user: true,

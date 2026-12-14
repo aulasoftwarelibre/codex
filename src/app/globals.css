@@ -1,2 +1,11 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+
+@keyframes scan {
+  from {
+    top: 5%;
+  }
+  to {
+    top: 95%;
+  }
+}

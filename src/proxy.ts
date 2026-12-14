@@ -14,6 +14,7 @@ export async function proxy(request: NextRequest) {
     { path: /^\/books\/?$/, roles: ['PUBLIC_ACCESS'] },
     { path: /^\/books\/new/, roles: ['ROLE_ADMIN'] },
     { path: /^\/books\/\w+\/edit/, roles: ['ROLE_ADMIN'] },
+    { path: /^\/scan/, roles: ['IS_AUTHENTICATED'] },
     { path: /^\/settings/, roles: ['IS_AUTHENTICATED'] },
     { path: /^\//, roles: ['PUBLIC_ACCESS'] },
   ]

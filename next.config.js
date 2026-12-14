@@ -7,11 +7,11 @@ const nextConfig = {
     },
   },
   images: {
+    localPatterns: [
+      { pathname: '/api/books/*/cover' },
+      { pathname: '/images/**' },
+    ],
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'm.media-amazon.com',
-      },
       {
         protocol: 'https',
         hostname: 'gravatar.com',

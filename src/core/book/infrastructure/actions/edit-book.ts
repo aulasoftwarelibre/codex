@@ -4,6 +4,8 @@ import { updateTag } from 'next/cache'
 import { z } from 'zod'
 
 import { EditBookRequest } from '@/core/book/dto/requests/edit-book.request'
+import { SetBookCoverRequest } from '@/core/book/dto/requests/set-book-cover.request'
+import { readCover } from '@/core/book/infrastructure/actions/read-cover'
 import { isAdmin } from '@/lib/auth/is-admin'
 import { container } from '@/lib/container'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -11,14 +13,12 @@ import { FormResponse } from '@/lib/zod/form-response'
 export interface EditBookForm {
   authors: string
   id: string
-  image: string
   title: string
 }
 
 const EditFormSchema = z.object({
   authors: z.string().min(3, 'Introduzca un nombre de autor válido.'),
   id: z.string().min(1, 'Falta el identificar'),
-  image: z.string().url('Se debe indicar una URL válida.'),
   title: z.string().min(3, 'Introduzca un título válido.'),
 })
 
@@ -40,12 +40,24 @@ export async function editBook(
     return FormResponse.withError(result.error, previousState.data)
   }
 
+  const cover = await readCover(formData)
+
+  if (!cover.success) {
+    return FormResponse.custom(['cover'], cover.message, previousState.data)
+  }
+
   await container.editBook.with(
     EditBookRequest.with({
       ...result.data,
       authors: result.data.authors.split(', '),
     }),
   )
+
+  if (cover.data) {
+    await container.setBookCover.with(
+      SetBookCoverRequest.with({ data: cover.data, id: result.data.id }),
+    )
+  }
 
   updateTag('books')
   updateTag(`book-${previousState.data.id}`)

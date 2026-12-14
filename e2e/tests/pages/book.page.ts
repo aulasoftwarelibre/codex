@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { ulid } from 'ulid'
 
 import { prisma } from '../helpers/prisma'
@@ -15,12 +15,12 @@ export class BookPage {
     await this.page.goto(`/books/${id}/edit`)
   }
 
-  async addBook(title: string, authors: string[], image: string) {
+  async addBook(title: string, authors: string[], isbn?: string) {
     const { id } = await prisma.book.create({
       data: {
         authors,
         id: ulid(),
-        image,
+        isbn,
         title,
       },
     })
@@ -28,14 +28,14 @@ export class BookPage {
     return id
   }
 
-  async fillForm(title: string, authors: string[], image: string) {
+  async fillForm(title: string, authors: string[], cover?: string) {
     await this.editTitle(title)
     await this.editAuthors(authors)
-    await this.editImage(image)
+    if (cover) await this.editCover(cover)
   }
 
-  async editImage(image: string) {
-    await this.page.getByPlaceholder('Imagen').fill(image)
+  async editCover(path: string) {
+    await this.page.getByLabel('Portada').setInputFiles(path)
   }
 
   async editAuthors(authors: string[]) {
@@ -47,7 +47,21 @@ export class BookPage {
   }
 
   async submit() {
+    await this.page.getByRole('button', { name: 'Enviar' }).last().click()
+  }
+
+  async lookupIsbn(isbn: string) {
+    await this.page.getByPlaceholder('ISBN').first().fill(isbn)
     await this.page.getByRole('button', { name: 'Enviar' }).first().click()
+  }
+
+  async expectStoredCover(title: string, id: string) {
+    await expect(
+      this.page.getByRole('main').getByRole('img', { name: title }),
+    ).toHaveAttribute(
+      'src',
+      new RegExp(encodeURIComponent(`/api/books/${id}/cover`)),
+    )
   }
 
   async remove(id: string) {

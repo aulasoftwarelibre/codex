@@ -2,6 +2,7 @@ import {
   AdjustmentsHorizontalIcon,
   ArrowLeftEndOnRectangleIcon,
   PlusIcon,
+  QrCodeIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
 import { Avatar, Dropdown, Label } from '@heroui/react'
@@ -15,6 +16,7 @@ interface HeaderAuthenticatedMenuProperties {
 
 const OPTIONS = [
   { key: 'profile', roles: ['ROLE_USER'], url: '/settings/profile' },
+  { key: 'scan', roles: ['ROLE_USER'], url: '/scan' },
   { key: 'add_book', roles: ['ROLE_ADMIN'], url: '/books/new' },
   { key: 'admin', roles: ['ROLE_ADMIN'], url: '/admin/users' },
   { key: 'signout', roles: ['ROLE_USER'], url: '/signout' },
@@ -53,6 +55,10 @@ export function HeaderAuthenticatedMenu(
               description={email}
               name={name || 'Bienvenido'}
             />
+          </Dropdown.Item>
+          <Dropdown.Item href="/scan" id="scan" textValue="Escanear">
+            <QrCodeIcon height={24} width={24} />
+            <Label>Escanear</Label>
           </Dropdown.Item>
           <Dropdown.Item
             href="/books/new"

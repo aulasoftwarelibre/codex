@@ -38,4 +38,44 @@ describe('CreateBookUseCase', () => {
     // Assert
     expect(result).rejects.toThrowError(ApplicationError)
   })
+
+  it('should store the ISBN as ISBN-13', async () => {
+    // Arrange
+    const command = { ...bookRequestExamples.create(), isbn: '0306406152' }
+
+    // Act
+    await container.createBook.with(command)
+
+    // Assert
+    const savedBook = await prisma.book.findFirst({
+      where: { id: command.id },
+    })
+    expect(savedBook?.isbn).toEqual('9780306406157')
+  })
+
+  it('should reject a second book with the same ISBN', async () => {
+    // Arrange
+    const isbn = '9780306406157'
+    await container.createBook.with({
+      ...bookRequestExamples.create(),
+      isbn,
+    })
+
+    // Act
+    const result = container.createBook.with({
+      ...bookRequestExamples.create(),
+      isbn,
+    })
+
+    // Assert
+    await expect(result).rejects.toThrowError(ApplicationError)
+  })
+
+  it('should allow several books without ISBN', async () => {
+    await container.createBook.with(bookRequestExamples.create())
+
+    await expect(
+      container.createBook.with(bookRequestExamples.create()),
+    ).resolves.toBeUndefined()
+  })
 })

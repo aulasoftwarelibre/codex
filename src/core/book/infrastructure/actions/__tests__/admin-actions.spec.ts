@@ -1,9 +1,9 @@
-import amazon from 'amazon-buddy'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { Cover } from '@/core/book/domain/model/cover'
 import { createBook } from '@/core/book/infrastructure/actions/create-book'
 import { editBook } from '@/core/book/infrastructure/actions/edit-book'
-import { importBook } from '@/core/book/infrastructure/actions/import-book'
+import { lookupBook } from '@/core/book/infrastructure/actions/lookup-book'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { container } from '@/lib/container'
@@ -11,21 +11,24 @@ import { FormResponse } from '@/lib/zod/form-response'
 
 vi.mock('server-only', () => ({}))
 vi.mock('next/cache', () => ({ updateTag: vi.fn() }))
-vi.mock('amazon-buddy', () => ({ default: { asin: vi.fn() } }))
 vi.mock('@/core/user/infrastructure/actions/me', () => ({ me: vi.fn() }))
 vi.mock('@/lib/container', () => ({
-  container: { createBook: { with: vi.fn() }, editBook: { with: vi.fn() } },
+  container: {
+    bookLookup: { fetchCover: vi.fn(), find: vi.fn() },
+    createBook: { with: vi.fn() },
+    editBook: { with: vi.fn() },
+    findBookIdByIsbn: { with: vi.fn() },
+    setBookCover: { with: vi.fn() },
+  },
 }))
 
 const book = {
   authors: 'Jane Doe',
   id: 'book-id',
-  image: 'https://example.com/book.jpg',
   title: 'A book',
 }
-const asin = { asin: 'B000000000' }
 
-function formData(values: Record<string, string>) {
+function formData(values: Record<string, string | Blob>) {
   const data = new FormData()
   for (const [key, value] of Object.entries(values)) data.append(key, value)
   return data
@@ -42,11 +45,6 @@ const actions = [
     run: () => editBook(FormResponse.initialState(book), formData(book)),
     useCase: container.editBook,
   },
-  {
-    name: 'importBook',
-    run: () => importBook(FormResponse.initialState(asin), formData(asin)),
-    useCase: container.createBook,
-  },
 ]
 
 const withRoles = (roles: string[]) =>
@@ -55,15 +53,6 @@ const withRoles = (roles: string[]) =>
 describe.each(actions)('$name', ({ run, useCase }) => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(amazon.asin).mockResolvedValue({
-      result: [
-        {
-          authors: [{ author: 'Jane Doe' }],
-          main_image: book.image,
-          title: book.title,
-        },
-      ],
-    } as never)
   })
 
   it('should reject anonymous users', async () => {
@@ -85,5 +74,243 @@ describe.each(actions)('$name', ({ run, useCase }) => {
 
     expect((await run()).success).toBe(true)
     expect(useCase.with).toHaveBeenCalledOnce()
+  })
+})
+
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1])
+const withCover = (data: BlobPart) => ({
+  ...book,
+  cover: new File([data], 'cover.png'),
+})
+const coverActions = [
+  { name: 'createBook', run: createBook },
+  { name: 'editBook', run: editBook },
+]
+
+describe.each(coverActions)('$name with a cover', ({ run }) => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+  })
+
+  it('should store the cover', async () => {
+    const result = await run(
+      FormResponse.initialState(book),
+      formData(withCover(png)),
+    )
+
+    expect(result.success).toBe(true)
+    expect(container.setBookCover.with).toHaveBeenCalledOnce()
+  })
+
+  it('should keep the cover when no file is chosen', async () => {
+    const result = await run(
+      FormResponse.initialState(book),
+      formData({ ...book, cover: new File([], '') }),
+    )
+
+    expect(result.success).toBe(true)
+    expect(container.setBookCover.with).not.toHaveBeenCalled()
+  })
+
+  it('should reject files that are not images', async () => {
+    const result = await run(
+      FormResponse.initialState(book),
+      formData(withCover('<html></html>')),
+    )
+
+    expect(result.success).toBe(false)
+    expect(!result.success && result.errors[0]?.message).toBe(
+      'La portada debe ser una imagen JPEG, PNG o WebP.',
+    )
+    expect(container.createBook.with).not.toHaveBeenCalled()
+    expect(container.editBook.with).not.toHaveBeenCalled()
+    expect(container.setBookCover.with).not.toHaveBeenCalled()
+  })
+
+  it('should reject images that are too large', async () => {
+    const big = new Uint8Array(Cover.MAX_BYTES + 1)
+    big.set(png)
+
+    const result = await run(
+      FormResponse.initialState(book),
+      formData(withCover(big)),
+    )
+
+    expect(!result.success && result.errors[0]?.message).toBe(
+      'La portada es demasiado grande.',
+    )
+    expect(container.setBookCover.with).not.toHaveBeenCalled()
+  })
+
+  it('should not let members upload covers', async () => {
+    withRoles(['ROLE_USER', 'ROLE_MEMBER'])
+
+    const result = await run(
+      FormResponse.initialState(book),
+      formData(withCover(png)),
+    )
+
+    expect(result.success).toBe(false)
+    expect(container.setBookCover.with).not.toHaveBeenCalled()
+  })
+})
+
+const ISBN = '9780306406157'
+const lookupState = FormResponse.initialState({ isbn: '' })
+const typed = (isbn: string) => formData({ isbn })
+
+describe('lookupBook', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+  })
+
+  it.each([
+    ['anonymous users', undefined],
+    ['members', ['ROLE_USER', 'ROLE_MEMBER']],
+  ])('should reject %s', async (_name, roles) => {
+    vi.mocked(me).mockResolvedValue(
+      roles ? ({ roles } as unknown as UserResponse) : undefined,
+    )
+
+    const result = await lookupBook(lookupState, typed(ISBN))
+
+    expect(result.success).toBe(false)
+    expect(container.bookLookup.find).not.toHaveBeenCalled()
+  })
+
+  it('should reject an invalid ISBN', async () => {
+    const result = await lookupBook(lookupState, typed('9780306406158'))
+
+    expect(result.success).toBe(false)
+    expect(container.bookLookup.find).not.toHaveBeenCalled()
+  })
+
+  it('should lead to the book when the ISBN is already registered', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('book-id')
+
+    const result = await lookupBook(lookupState, typed('0306406152'))
+
+    expect(result.success && result.data.bookId).toBe('book-id')
+    expect(container.findBookIdByIsbn.with).toHaveBeenCalledWith(ISBN)
+    expect(container.bookLookup.find).not.toHaveBeenCalled()
+  })
+
+  it('should return what was found for a new ISBN', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(undefined)
+    vi.mocked(container.bookLookup.find).mockResolvedValue({
+      authors: ['Jane Doe', 'John Doe'],
+      coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
+      title: 'A book',
+    })
+
+    const result = await lookupBook(lookupState, typed('978-0-306-40615-7'))
+
+    expect(result.success && result.data).toEqual({
+      authors: 'Jane Doe, John Doe',
+      coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
+      isbn: ISBN,
+      title: 'A book',
+    })
+  })
+
+  it('should return just the ISBN when nothing is found', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(undefined)
+    vi.mocked(container.bookLookup.find).mockResolvedValue({})
+
+    const result = await lookupBook(lookupState, typed(ISBN))
+
+    expect(result.success && result.data).toEqual({
+      authors: '',
+      coverUrl: '',
+      isbn: ISBN,
+      title: '',
+    })
+  })
+})
+
+describe('createBook with an ISBN', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(undefined)
+  })
+
+  const create = (values: Record<string, string | Blob>) =>
+    createBook(
+      FormResponse.initialState(book),
+      formData({ ...book, ...values }),
+    )
+
+  it('should register the book with the normalised ISBN', async () => {
+    const result = await create({ isbn: '0306406152' })
+
+    expect(result.success).toBe(true)
+    expect(container.createBook.with).toHaveBeenCalledWith(
+      expect.objectContaining({ isbn: ISBN }),
+    )
+  })
+
+  it('should register a book without ISBN', async () => {
+    const result = await create({ isbn: '' })
+
+    expect(result.success).toBe(true)
+    expect(container.createBook.with).toHaveBeenCalledWith(
+      expect.objectContaining({ isbn: undefined }),
+    )
+  })
+
+  it('should reject an invalid ISBN', async () => {
+    const result = await create({ isbn: '123' })
+
+    expect(result.success).toBe(false)
+    expect(container.createBook.with).not.toHaveBeenCalled()
+  })
+
+  it('should reject an ISBN that is already registered', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('other')
+
+    const result = await create({ isbn: ISBN })
+
+    expect(result.success).toBe(false)
+    expect(container.createBook.with).not.toHaveBeenCalled()
+  })
+
+  it('should store the cover found online', async () => {
+    const url = 'https://covers.openlibrary.org/b/id/1-L.jpg'
+    vi.mocked(container.bookLookup.fetchCover).mockResolvedValue(png)
+
+    const result = await create({ coverUrl: url, isbn: ISBN })
+
+    expect(result.success).toBe(true)
+    expect(container.bookLookup.fetchCover).toHaveBeenCalledWith(url)
+    expect(container.setBookCover.with).toHaveBeenCalledWith(
+      expect.objectContaining({ data: png }),
+    )
+  })
+
+  it('should register the book even if the online cover cannot be fetched', async () => {
+    vi.mocked(container.bookLookup.fetchCover).mockResolvedValue(undefined)
+
+    const result = await create({
+      coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
+      isbn: ISBN,
+    })
+
+    expect(result.success).toBe(true)
+    expect(container.setBookCover.with).not.toHaveBeenCalled()
+  })
+
+  it('should prefer an uploaded file to the online cover', async () => {
+    const result = await create({
+      coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
+      cover: new File([png], 'cover.png'),
+      isbn: ISBN,
+    })
+
+    expect(result.success).toBe(true)
+    expect(container.bookLookup.fetchCover).not.toHaveBeenCalled()
+    expect(container.setBookCover.with).toHaveBeenCalledOnce()
   })
 })

@@ -34,7 +34,7 @@ function BookSummary({ book }: { book: BookResponse }) {
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-bold">{book.title}</h2>
         <p className="text-sm text-muted">{book.authors.join(', ')}</p>
-        {book.loan && (
+        {book.loan?.user && (
           <p className="text-sm">Prestado a {book.loan.user.name}</p>
         )}
       </div>
@@ -79,7 +79,7 @@ function LoanForm({
       <input name="action" type="hidden" value={action} />
       {onBehalf && (
         <p className="text-sm text-danger" role="note">
-          Este libro lo tiene {book.loan?.user.name}. Va a devolverlo en su
+          Este libro lo tiene {book.loan?.user?.name}. Va a devolverlo en su
           nombre.
         </p>
       )}

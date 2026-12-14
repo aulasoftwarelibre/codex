@@ -6,6 +6,7 @@ import { ulid } from 'ulid'
 import { z } from 'zod'
 
 import { CreateBookRequest } from '@/core/book/dto/requests/create-book.request'
+import { isAdmin } from '@/lib/auth/is-admin'
 import { container } from '@/lib/container'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -22,6 +23,14 @@ export async function importBook(
   previousState: FormResponse<ImportBookForm>,
   formData: FormData,
 ): Promise<FormResponse<ImportBookForm>> {
+  if (!(await isAdmin())) {
+    return FormResponse.custom(
+      ['general'],
+      'No tienes permisos para realizar esta acción.',
+      previousState.data,
+    )
+  }
+
   const result = ImportBookSchema.safeParse(Object.fromEntries(formData))
 
   if (!result.success) {

@@ -1,5 +1,3 @@
-import { Theme } from '@auth/core/types'
-
 /**
  * Email HTML body
  * Insert invisible space into domains from being turned into a hyperlink by email
@@ -8,7 +6,7 @@ import { Theme } from '@auth/core/types'
  *
  * @note We don't add the email address to avoid needing to escape it, if you do, remember to sanitize it!
  */
-export function html(parameters: { host: string; theme: Theme; url: string }) {
+export function html(parameters: { host: string; url: string }) {
   const { url } = parameters
 
   return `

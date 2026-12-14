@@ -1,8 +1,8 @@
 'use client'
 
-import { Switch } from '@nextui-org/switch'
+import { Label, Switch } from '@heroui/react'
 
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { enableUser } from '@/core/user/infrastructure/actions/enable-user'
 
 interface UsersTableCellActionProperties {
@@ -23,8 +23,13 @@ export function UsersTableCellAction(
   }
 
   return (
-    <Switch defaultSelected={enabled} onValueChange={selectHandler}>
-      Activar
+    <Switch defaultSelected={enabled} onChange={selectHandler}>
+      <Switch.Content>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+        <Label>Activar</Label>
+      </Switch.Content>
     </Switch>
   )
 }

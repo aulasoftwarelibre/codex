@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 export class CatalogPage {
   constructor(private readonly page: Page) {}
@@ -9,7 +9,7 @@ export class CatalogPage {
 
   async loan(title: string) {
     await this.page
-      .getByRole('gridcell', { name: title })
+      .getByRole('listitem', { name: title })
       .getByLabel('Loan book')
       .click()
     await this.page
@@ -19,7 +19,7 @@ export class CatalogPage {
 
   async return(title: string) {
     await this.page
-      .getByRole('gridcell', { name: title })
+      .getByRole('listitem', { name: title })
       .getByLabel('Return book')
       .click()
     await this.page

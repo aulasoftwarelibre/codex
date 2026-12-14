@@ -1,7 +1,7 @@
 import { AggregateRoot } from '@/core/common/domain/model/aggregate-root'
-import { BookId } from '@/core/common/domain/value-objects/book-id'
-import { LoanId } from '@/core/common/domain/value-objects/loan-id'
-import { UserId } from '@/core/common/domain/value-objects/user-id'
+import type { BookId } from '@/core/common/domain/value-objects/book-id'
+import type { LoanId } from '@/core/common/domain/value-objects/loan-id'
+import type { UserId } from '@/core/common/domain/value-objects/user-id'
 
 export class Loan extends AggregateRoot {
   constructor(

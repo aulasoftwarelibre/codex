@@ -1,9 +1,8 @@
 'use client'
 
-import { Tab, Tabs } from '@nextui-org/tabs'
-import NextLink from 'next/link'
+import { Tabs } from '@heroui/react'
 import { usePathname } from 'next/navigation'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 const TABS = [
   {
@@ -31,23 +30,22 @@ export function BookViewTabs({ children, id }: ViewTabsProperties) {
 
   return (
     <>
-      <Tabs
-        aria-label="Opciones"
-        classNames={{
-          tab: 'max-w-fit',
-          tabList: 'w-full',
-        }}
-        items={TABS}
-        selectedKey={pathname}
-      >
-        {({ target, title }) => (
-          <Tab
-            as={NextLink}
-            href={`/books/${id}/${target}`}
-            key={`/books/${id}/${target}`}
-            title={title}
-          />
-        )}
+      <Tabs selectedKey={pathname}>
+        <Tabs.ListContainer className="w-full">
+          <Tabs.List aria-label="Opciones">
+            {TABS.map(({ target, title }) => (
+              <Tabs.Tab
+                className="max-w-fit"
+                href={`/books/${id}/${target}`}
+                id={`/books/${id}/${target}`}
+                key={target}
+              >
+                {title}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
       </Tabs>
       <div className="mt-4">{children}</div>
     </>

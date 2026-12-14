@@ -1,8 +1,8 @@
 import { ulid } from 'ulid'
 
-import { Book } from '@/core/book/domain/model/book.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
 import { LoanDataMapper } from '@/core/loan/infrastructure/persistence/loan.data-mapper'
-import { User } from '@/core/user/domain/model/user.entity'
+import type { User } from '@/core/user/domain/model/user.entity'
 
 export const LoansExamples = {
   ofBookAndUser: (book: Book, user: User) =>

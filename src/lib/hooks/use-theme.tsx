@@ -7,7 +7,7 @@ export function useTheme() {
 
   useEffect(() => {
     setMounted(true)
-  }, [setMounted])
+  }, [])
 
   return { mounted, setTheme, theme }
 }

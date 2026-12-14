@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader } from '@nextui-org/card'
+import { Card } from '@heroui/react'
 import { notFound } from 'next/navigation'
 
 import { BookViewForm } from '@/app/books/components/book-view-form'
@@ -8,7 +8,8 @@ interface PageParameters {
   id: string
 }
 
-export default async function Page({ params }: { params: PageParameters }) {
+export default async function Page(props: { params: Promise<PageParameters> }) {
+  const params = await props.params
   const book = await findBook(params.id)
 
   if (!book) {
@@ -18,12 +19,12 @@ export default async function Page({ params }: { params: PageParameters }) {
   return (
     <main>
       <Card className="grid grid-cols-1 items-start p-4 lg:grid-cols-3 xl:grid-cols-4">
-        <CardHeader>
+        <Card.Header>
           <h1 className="text-2xl font-extrabold">Editar libro</h1>
-        </CardHeader>
-        <CardBody className="col-span-1 lg:col-span-2 xl:col-span-3">
+        </Card.Header>
+        <Card.Content className="col-span-1 lg:col-span-2 xl:col-span-3">
           <BookViewForm book={book} />
-        </CardBody>
+        </Card.Content>
       </Card>
     </main>
   )

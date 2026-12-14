@@ -1,18 +1,10 @@
 'use client'
 
-import {
-  SortDescriptor,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from '@nextui-org/table'
+import { type SortDescriptor, Table } from '@heroui/react'
 import { useCallback, useState } from 'react'
 
 import { UsersTableCell } from '@/app/admin/users/components/users-table-cell'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 const COLUMNS = [
   { name: 'Email', uid: 'email' },
@@ -28,32 +20,39 @@ export function UsersTable(properties: UsersTableProperties) {
   const { sortDescriptor, sortHandle, users } = useController(properties)
 
   return (
-    <>
-      <Table
-        aria-label="Lista de usuarios"
-        onSortChange={sortHandle}
-        sortDescriptor={sortDescriptor}
-      >
-        <TableHeader columns={COLUMNS}>
-          {(column) => (
-            <TableColumn allowsSorting key={column.uid}>
-              {column.name}
-            </TableColumn>
-          )}
-        </TableHeader>
-        <TableBody items={users}>
-          {(item) => (
-            <TableRow key={item.id}>
-              {(columnKey) => (
-                <TableCell>
-                  <UsersTableCell columnKey={columnKey} user={item} />
-                </TableCell>
-              )}
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </>
+    <Table>
+      <Table.ScrollContainer>
+        <Table.Content
+          aria-label="Lista de usuarios"
+          onSortChange={sortHandle}
+          sortDescriptor={sortDescriptor}
+        >
+          <Table.Header columns={COLUMNS}>
+            {(column) => (
+              <Table.Column
+                allowsSorting
+                id={column.uid}
+                isRowHeader={column.uid === 'email'}
+                key={column.uid}
+              >
+                {column.name}
+              </Table.Column>
+            )}
+          </Table.Header>
+          <Table.Body items={users}>
+            {(item) => (
+              <Table.Row id={item.id}>
+                {COLUMNS.map((column) => (
+                  <Table.Cell key={column.uid}>
+                    <UsersTableCell columnKey={column.uid} user={item} />
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            )}
+          </Table.Body>
+        </Table.Content>
+      </Table.ScrollContainer>
+    </Table>
   )
 }
 

@@ -1,18 +1,63 @@
 'use client'
 
-import { Input, InputProps } from '@nextui-org/input'
+import {
+  Description,
+  FieldError,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+} from '@heroui/react'
+import type { ReactNode } from 'react'
 
-import { FormResponse } from '@/lib/zod/form-response'
+import type { FormResponse } from '@/lib/zod/form-response'
 
-export type FormInputProperties = InputProps & {
+export type FormInputProperties = {
+  'aria-label'?: string
   label?: string
+  name: string
+  placeholder?: string
+  description?: ReactNode
+  startContent?: ReactNode
+  endContent?: ReactNode
   state: FormResponse<unknown>
+  defaultValue?: string
+  type?: string
+  autoFocus?: boolean
+  isRequired?: boolean
+  isDisabled?: boolean
+  isReadOnly?: boolean
+  autoComplete?: string
+  min?: string | number
+  max?: string | number
+  step?: string | number
+  onChange?: (value: string) => void
 }
 
 export function InputForm(properties: FormInputProperties) {
-  const { label, name, state, ...rest } = properties
+  const {
+    'aria-label': ariaLabel,
+    label,
+    name,
+    state,
+    placeholder = label,
+    description,
+    startContent,
+    endContent,
+    defaultValue,
+    type,
+    autoFocus,
+    isRequired,
+    isDisabled,
+    isReadOnly,
+    autoComplete,
+    min,
+    max,
+    step,
+    onChange,
+  } = properties
 
-  const errors = state.success ? [] : state.errors
+  const errors = state?.success === false ? state.errors : []
 
   const errorMessage = errors
     .filter((error) => error.path[0] === name)
@@ -20,18 +65,50 @@ export function InputForm(properties: FormInputProperties) {
     .join(', ')
 
   return (
-    <>
-      <Input
-        errorMessage={errorMessage}
-        isInvalid={!!errorMessage}
-        label={label}
-        labelPlacement="outside"
-        name={name}
-        placeholder={label}
-        radius="none"
-        size="lg"
-        {...rest}
-      />
-    </>
+    <TextField
+      aria-label={ariaLabel}
+      defaultValue={defaultValue}
+      isDisabled={isDisabled}
+      isInvalid={!!errorMessage}
+      isReadOnly={isReadOnly}
+      isRequired={isRequired}
+      name={name}
+      onChange={onChange}
+      type={type}
+      variant="secondary"
+      className="rounded-none"
+    >
+      {label && <Label>{label}</Label>}
+      {description && <Description>{description}</Description>}
+
+      {startContent || endContent ? (
+        <InputGroup>
+          {startContent && (
+            <InputGroup.Prefix>{startContent}</InputGroup.Prefix>
+          )}
+          <InputGroup.Input
+            autoComplete={autoComplete}
+            autoFocus={autoFocus}
+            max={max}
+            min={min}
+            placeholder={placeholder}
+            step={step}
+            className="rounded-none w-full"
+          />
+          {endContent && <InputGroup.Suffix>{endContent}</InputGroup.Suffix>}
+        </InputGroup>
+      ) : (
+        <Input
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
+          max={max}
+          min={min}
+          placeholder={placeholder}
+          step={step}
+        />
+      )}
+
+      {errorMessage && <FieldError>{errorMessage}</FieldError>}
+    </TextField>
   )
 }

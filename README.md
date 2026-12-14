@@ -15,7 +15,7 @@ Codex is a library management system designed for the Free Software Club of the 
 ### Prerequisites
 
 - Docker and Docker Compose
-- Node.js
+- [mise](https://mise.jdx.dev) (installs Node.js and pnpm)
 - A PostgreSQL server (can be set up using Docker)
 
 ### Setup
@@ -63,6 +63,7 @@ Codex is a library management system designed for the Free Software Club of the 
    After setting up the environment, start the Codex application:
 
    ```bash
+   mise install
    pnpm install
    pnpm run dev
    ```

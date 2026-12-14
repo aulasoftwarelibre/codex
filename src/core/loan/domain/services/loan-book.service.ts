@@ -1,8 +1,8 @@
-import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
+import type { AvailableBook } from '@/core/book/domain/model/available-book.entity'
 import { LoanId } from '@/core/common/domain/value-objects/loan-id'
-import { UserId } from '@/core/common/domain/value-objects/user-id'
+import type { UserId } from '@/core/common/domain/value-objects/user-id'
 import { LoanFactory } from '@/core/loan/domain/model/loan.factory'
-import { Loans } from '@/core/loan/domain/services/loans.repository'
+import type { Loans } from '@/core/loan/domain/services/loans.repository'
 
 export class LoanBookService {
   constructor(private readonly loans: Loans) {}

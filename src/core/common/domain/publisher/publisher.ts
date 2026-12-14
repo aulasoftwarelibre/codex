@@ -1,5 +1,5 @@
 import { InvalidVersionError } from '@/core/common/domain/errors/application/invalid-version-error'
-import { AggregateRoot } from '@/core/common/domain/model/aggregate-root'
+import type { AggregateRoot } from '@/core/common/domain/model/aggregate-root'
 
 export abstract class Publisher<T extends AggregateRoot> {
   protected abstract create(instance: T): Promise<void>

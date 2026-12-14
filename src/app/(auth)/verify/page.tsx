@@ -1,12 +1,12 @@
-import { Button } from '@nextui-org/button'
-import { Metadata } from 'next'
+import { buttonVariants } from '@heroui/styles'
+import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import React from 'react'
-
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardFooter } from '@/app/(auth)/components/auth-card-footer'
 import { AuthCardHeader } from '@/app/(auth)/components/auth-card-header'
+
 import { auth } from '@/lib/auth/auth'
 
 export const metadata: Metadata = {
@@ -17,35 +17,37 @@ export const metadata: Metadata = {
 const WEBMAIL_URL = process.env.WEBMAIL_URL as string
 
 export default async function Page() {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   if (session) {
     return redirect('/')
   }
 
   return (
-    <>
-      <AuthCard>
-        <AuthCardHeader title="Iniciar sesión en">
-          <p className="text-center text-3xl font-black">Verifica tu correo</p>
-          <Button
-            as={Link}
-            href={WEBMAIL_URL}
-            radius="none"
-            size="lg"
-            target="_blank"
-          >
-            Abrir UCOWebMail
-          </Button>
-        </AuthCardHeader>
-        <AuthCardFooter>
-          Se ha enviado un enlace de inicio de sesión a la dirección de correo
-          electrónico que proporcionaste. Este enlace te permitirá acceder al
-          proceso de inicio de sesión. Por favor, revisa tu bandeja de entrada y
-          posiblemente también la carpeta de spam, en caso de que no encuentres
-          el correo electrónico en la bandeja principal.
-        </AuthCardFooter>
-      </AuthCard>
-    </>
+    <AuthCard>
+      <AuthCardHeader title="Iniciar sesión en">
+        <p className="text-center text-3xl font-black">Verifica tu correo</p>
+        <Link
+          className={buttonVariants({
+            className: 'w-full rounded-none',
+            size: 'lg',
+            variant: 'primary',
+          })}
+          href={WEBMAIL_URL}
+          target="_blank"
+        >
+          Abrir UCOWebMail
+        </Link>
+      </AuthCardHeader>
+      <AuthCardFooter>
+        Se ha enviado un enlace de inicio de sesión a la dirección de correo
+        electrónico que proporcionaste. Este enlace te permitirá acceder al
+        proceso de inicio de sesión. Por favor, revisa tu bandeja de entrada y
+        posiblemente también la carpeta de spam, en caso de que no encuentres el
+        correo electrónico en la bandeja principal.
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

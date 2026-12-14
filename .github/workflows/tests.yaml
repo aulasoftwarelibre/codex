@@ -6,22 +6,12 @@ on:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [ 20.x ]
-    name: Run tests on Node ${{ matrix.node-version }}
+    name: Run tests
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Enable pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
+      - name: Setup node and pnpm
+        uses: jdx/mise-action@v5
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
       - name: Generate prisma

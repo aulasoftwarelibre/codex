@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { z } from 'zod'
 
 import { EditBookRequest } from '@/core/book/dto/requests/edit-book.request'
@@ -38,8 +38,8 @@ export async function editBook(
     }),
   )
 
-  revalidateTag('books')
-  revalidateTag(`book-${previousState.data.id}`)
+  updateTag('books')
+  updateTag(`book-${previousState.data.id}`)
 
   return FormResponse.success(result.data, 'El libro ha sido actualizado.')
 }

@@ -1,7 +1,7 @@
-import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
-import { Book } from '@/core/book/domain/model/book.entity'
-import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
-import { BookId } from '@/core/common/domain/value-objects/book-id'
+import type { AvailableBook } from '@/core/book/domain/model/available-book.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
+import type { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import type { BookId } from '@/core/common/domain/value-objects/book-id'
 
 export interface Books {
   findAvailable(id: BookId): Promise<AvailableBook>

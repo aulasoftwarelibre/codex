@@ -10,11 +10,9 @@ export function SettingsFormInputSubmit(
 ) {
   const { isDisabled, status } = properties
   return (
-    <>
-      <div className="flex flex-col items-center gap-y-4 sm:flex-row sm:items-baseline sm:justify-between">
-        <span>{status}</span>
-        <SubmitButton isDisabled={isDisabled}>Guardar</SubmitButton>
-      </div>
-    </>
+    <div className="flex flex-col items-center gap-y-4 sm:flex-row sm:items-baseline sm:justify-between">
+      <span>{status}</span>
+      <SubmitButton isDisabled={isDisabled}>Guardar</SubmitButton>
+    </div>
   )
 }

@@ -13,7 +13,7 @@ test.describe('Do login with email', () => {
     await page.goto('/')
 
     // Act
-    await page.getByRole('button', { name: 'avatar' }).click()
+    await page.getByRole('button', { name: 'Menú de usuario' }).click()
     await page.getByText('Iniciar sesión').click()
 
     // Assert
@@ -31,9 +31,7 @@ test.describe('Do login with email', () => {
     await page.getByRole('button', { name: 'Continuar con el email' }).click()
 
     // Assert
-    await expect(page).toHaveURL(
-      '/api/auth/verify-request?provider=email&type=email',
-    )
+    await expect(page).toHaveURL('/verify')
     await expect(page.locator('body')).toHaveText(/Verifica tu correo/)
 
     const response = await request.get(

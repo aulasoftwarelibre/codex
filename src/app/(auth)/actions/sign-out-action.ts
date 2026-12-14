@@ -1,10 +1,15 @@
 'use server'
 
-import { signOut } from '@/lib/auth/auth'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+import { auth } from '@/lib/auth/auth'
 
 export async function signOutAction(): Promise<void> {
   try {
-    return signOut({ redirectTo: '/' })
+    await auth.api.signOut({
+      headers: await headers(),
+    })
   } catch (error) {
     console.error(`ERROR IN SIGN OUT: ${(error as Error).toString()}`)
     if ((error as Error).message) {
@@ -13,4 +18,5 @@ export async function signOutAction(): Promise<void> {
 
     throw error
   }
+  redirect('/')
 }

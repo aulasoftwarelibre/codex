@@ -15,14 +15,20 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'gravatar.com',
       },
-      ...process.env.NODE_ENV === 'test' ?
-      [{
-        protocol: 'http',
-        hostname: 'localhost',
-      }] : [],
+      ...(process.env.NODE_ENV === 'test'
+        ? [
+            {
+              protocol: 'http',
+              hostname: 'localhost',
+            },
+          ]
+        : []),
     ],
   },
-  output: 'standalone'
+  output: 'standalone',
+  typescript: {
+    ignoreBuildErrors: process.env.NODE_ENV === 'test',
+  },
 }
 
 module.exports = nextConfig

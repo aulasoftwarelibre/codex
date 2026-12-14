@@ -1,6 +1,10 @@
-import { exec } from 'child_process'
-import { GenericContainer, StartedTestContainer, Wait } from 'testcontainers'
-import { promisify } from 'util'
+import { exec } from 'node:child_process'
+import { promisify } from 'node:util'
+import {
+  GenericContainer,
+  type StartedTestContainer,
+  Wait,
+} from 'testcontainers'
 
 const DATABASE_NAME = 'codex_test'
 
@@ -56,7 +60,7 @@ export class PostgreSqlTestContainer {
 
   private async initializeSchema(): Promise<void> {
     try {
-      await execAsync('pnpm dlx prisma migrate deploy')
+      await execAsync('pnpm exec prisma migrate deploy')
     } catch (error) {
       throw new Error('Error during creating schema', {
         cause: error,

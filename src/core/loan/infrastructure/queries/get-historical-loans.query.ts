@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
-import { LoanRegistryType } from '@/core/loan/infrastructure/persistence/loan-registry.type'
+import type { LoanRegistryType } from '@/core/loan/infrastructure/persistence/loan-registry.type'
 
 export class GetHistoricalLoansQuery {
   constructor(private readonly prisma: PrismaClient) {}

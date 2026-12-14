@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
-import { Book } from '@/core/book/domain/model/book.entity'
+import type { Book } from '@/core/book/domain/model/book.entity'
 import { BookDataMapper } from '@/core/book/infrastructure/persistence/book.data-mapper'
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'

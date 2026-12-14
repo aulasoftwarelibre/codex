@@ -1,7 +1,7 @@
 'use client'
 
 import { MoonIcon, SunIcon } from '@heroicons/react/24/solid'
-import { Switch } from '@nextui-org/switch'
+import { Switch } from '@heroui/react'
 
 import { useTheme } from '@/lib/hooks/use-theme'
 
@@ -12,13 +12,19 @@ export function ThemeSwitcher() {
 
   return (
     <Switch
-      color="secondary"
+      aria-label="Cambiar tema"
       data-testid="theme-switcher"
-      defaultSelected={theme === 'light'}
-      endContent={<MoonIcon />}
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      isSelected={theme === 'light'}
+      onChange={(isSelected) => setTheme(isSelected ? 'light' : 'dark')}
       size="md"
-      startContent={<SunIcon />}
-    />
+    >
+      <Switch.Content>
+        <Switch.Control className="flex items-center gap-1">
+          <SunIcon height={16} width={16} />
+          <Switch.Thumb />
+          <MoonIcon height={16} width={16} />
+        </Switch.Control>
+      </Switch.Content>
+    </Switch>
   )
 }

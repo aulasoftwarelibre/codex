@@ -1,8 +1,10 @@
 'use server'
 
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
-import { signIn } from '@/lib/auth/auth'
+import { auth } from '@/lib/auth/auth'
 import { FormResponse } from '@/lib/zod/form-response'
 
 export interface SignInForm {
@@ -26,7 +28,13 @@ export async function signInAction(
     return FormResponse.withError(result.error, previousState.data)
   }
 
-  await signIn('email', result.data)
+  await auth.api.signInMagicLink({
+    headers: await headers(),
+    body: {
+      email: result.data.email,
+      callbackURL: '/',
+    },
+  })
 
-  return FormResponse.success(result.data)
+  redirect('/verify')
 }

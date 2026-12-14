@@ -1,6 +1,6 @@
-import { DeepReadonly } from 'ts-essentials'
+import type { DeepReadonly } from 'ts-essentials'
 
-import { ReviewType } from '@/core/review/infrastructure/persistence/review.type'
+import type { ReviewType } from '@/core/review/infrastructure/persistence/review.type'
 
 type ReviewResponse = DeepReadonly<{
   createdAt: string

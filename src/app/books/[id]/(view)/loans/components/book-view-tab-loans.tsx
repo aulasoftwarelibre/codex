@@ -1,17 +1,10 @@
 'use client'
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from '@nextui-org/table'
+import { Table } from '@heroui/react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
-import { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
+import type { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
 
 interface BookViewTabLoansProperties {
   historicalLoans: HistoricalLoansResponse[]
@@ -23,21 +16,29 @@ export function BookViewTabLoans({
   return (
     <>
       <h2 className="mt-4 text-3xl font-bold">Histórico de préstamos</h2>
-      <Table aria-label="Listado historico" isStriped>
-        <TableHeader>
-          <TableColumn>Usuario</TableColumn>
-          <TableColumn>Fecha de préstamo</TableColumn>
-          <TableColumn>Fecha de devolución</TableColumn>
-        </TableHeader>
-        <TableBody items={historicalLoans}>
-          {(historicalLoan) => (
-            <TableRow key={historicalLoan.id}>
-              <TableCell>{historicalLoan.user.name}</TableCell>
-              <TableCell>{shortDate(historicalLoan.startsAt)}</TableCell>
-              <TableCell>{shortDate(historicalLoan.finishedAt)}</TableCell>
-            </TableRow>
-          )}
-        </TableBody>
+      <Table>
+        <Table.ScrollContainer>
+          <Table.Content aria-label="Listado historico">
+            <Table.Header>
+              <Table.Column id="user" isRowHeader>
+                Usuario
+              </Table.Column>
+              <Table.Column id="startsAt">Fecha de préstamo</Table.Column>
+              <Table.Column id="finishedAt">Fecha de devolución</Table.Column>
+            </Table.Header>
+            <Table.Body items={historicalLoans}>
+              {(historicalLoan) => (
+                <Table.Row id={historicalLoan.id}>
+                  <Table.Cell>{historicalLoan.user.name}</Table.Cell>
+                  <Table.Cell>{shortDate(historicalLoan.startsAt)}</Table.Cell>
+                  <Table.Cell>
+                    {shortDate(historicalLoan.finishedAt)}
+                  </Table.Cell>
+                </Table.Row>
+              )}
+            </Table.Body>
+          </Table.Content>
+        </Table.ScrollContainer>
       </Table>
     </>
   )

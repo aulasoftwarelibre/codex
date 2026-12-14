@@ -32,7 +32,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [ 20.x ]
         shardIndex: [ 1, 2 ]
         shardTotal: [ 2 ]
     name: Run e2e shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
@@ -42,19 +41,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Enable pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
+      - name: Setup node and pnpm
+        uses: jdx/mise-action@v5
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
       - name: Run database migrations
-        run: pnpm dlx prisma migrate reset --force
+        run: pnpm exec prisma migrate reset --force
       - name: Store Playwright's Version
         run: |
           PLAYWRIGHT_VERSION=$(pnpm ls @playwright/test | grep @playwright | sed 's/.*@//')
@@ -68,7 +60,7 @@ jobs:
           key: playwright-browsers-${{ env.PLAYWRIGHT_VERSION }}
       - name: Setup Playwright
         if: steps.cache-playwright-browsers.outputs.cache-hit != 'true'
-        run: pnpm dlx playwright install chromium --with-deps
+        run: pnpm exec playwright install chromium --with-deps
       - name: Run e2e tests
         run: pnpm test:e2e --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
       - name: Upload test report
@@ -83,10 +75,13 @@ jobs:
     if: failure()
     needs: [run-tests]
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [ 20.x ]
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup node and pnpm
+        uses: jdx/mise-action@v5
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v4
         with:
@@ -94,7 +89,7 @@ jobs:
           pattern: blob-report-*
           merge-multiple: true
       - name: Merge into HTML Report
-        run: pnpm dlx playwright merge-reports --reporter html ./all-blob-reports
+        run: pnpm exec playwright merge-reports --reporter html ./all-blob-reports
       - name: Upload HTML report
         uses: actions/upload-artifact@v4
         with:

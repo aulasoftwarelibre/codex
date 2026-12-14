@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 
@@ -57,8 +57,8 @@ export async function createReview(
     }),
   )
 
-  revalidateTag('books')
-  revalidateTag(`book-${previousState.data.bookId}`)
+  updateTag('books')
+  updateTag(`book-${previousState.data.bookId}`)
 
   return FormResponse.success(
     {

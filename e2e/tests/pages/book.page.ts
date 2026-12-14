@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { ulid } from 'ulid'
 
 import { prisma } from '../helpers/prisma'

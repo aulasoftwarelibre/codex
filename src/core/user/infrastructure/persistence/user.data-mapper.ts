@@ -5,7 +5,7 @@ import { Role } from '@/core/common/domain/value-objects/role'
 import { Roles } from '@/core/common/domain/value-objects/roles'
 import { UserId } from '@/core/common/domain/value-objects/user-id'
 import { User } from '@/core/user/domain/model/user.entity'
-import { UserType } from '@/core/user/infrastructure/persistence/user.type'
+import type { UserType } from '@/core/user/infrastructure/persistence/user.type'
 
 const UserDataMapper = {
   toModel: (user: Omit<UserType, 'emailVerified'>): User =>
@@ -24,6 +24,8 @@ const UserDataMapper = {
     name: user.name.value,
     roles: user.roles.map((role) => role.value),
     version: user.version,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   }),
 } as const
 

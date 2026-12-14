@@ -1,7 +1,7 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { UserResponse } from '@/core/user/dto/responses/user.response'
-import { UserType } from '@/core/user/infrastructure/persistence/user.type'
+import type { UserType } from '@/core/user/infrastructure/persistence/user.type'
 
 export class FindAllUsersQuery {
   constructor(private readonly prisma: PrismaClient) {}

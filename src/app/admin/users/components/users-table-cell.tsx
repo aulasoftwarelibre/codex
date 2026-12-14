@@ -1,10 +1,9 @@
 'use client'
 
-import { User } from '@nextui-org/user'
-import { Key } from 'react'
-
+import type { Key } from 'react'
 import { UsersTableCellAction } from '@/app/admin/users/components/users-table-cell-action'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import { User } from '@/app/components/user'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { gravatar } from '@/lib/utils/gravatar'
 
 interface UsersTableCellProperties {
@@ -19,12 +18,10 @@ export function UsersTableCell(properties: UsersTableCellProperties) {
     case 'email': {
       return (
         <User
-          avatarProps={{ radius: 'lg', src: gravatar(user.email) }}
+          avatarSrc={gravatar(user.email)}
           description={user.email}
           name={user.name}
-        >
-          {user.email}
-        </User>
+        />
       )
     }
     case 'roles': {

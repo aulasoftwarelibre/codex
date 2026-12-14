@@ -1,0 +1,17 @@
+allowBuilds:
+  '@heroui/shared-utils': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  core-js-pure: true
+  cpu-features: true
+  esbuild: true
+  just-pnpm: true
+  lefthook: true
+  prisma: true
+  protobufjs: true
+  sharp: true
+  ssh2: false
+  unrs-resolver: true
+
+packages:
+  - '.'

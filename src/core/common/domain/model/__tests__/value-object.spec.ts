@@ -3,17 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { ValueObject } from '@/core/common/domain/model/value-object'
 
 describe('Value Object', () => {
-  class ClassA extends ValueObject<string> {
-    constructor(value: string) {
-      super(value)
-    }
-  }
+  class ClassA extends ValueObject<string> {}
 
-  class ClassB extends ValueObject<string> {
-    constructor(value: string) {
-      super(value)
-    }
-  }
+  class ClassB extends ValueObject<string> {}
 
   describe('equals', () => {
     it('should compare two same classes and same value as true', () => {

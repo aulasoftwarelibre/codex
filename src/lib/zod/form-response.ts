@@ -1,4 +1,4 @@
-import { ZodError, ZodIssue } from 'zod'
+import type { ZodError, ZodIssue } from 'zod'
 
 type FormResponse<T> = ErrorFormResponse<T> | SuccessFormResponse<T>
 

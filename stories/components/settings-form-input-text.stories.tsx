@@ -1,8 +1,8 @@
-import { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 import { SettingsForm } from '@/app/settings/components/settings-form'
 import { SettingsFormInputText } from '@/app/settings/components/settings-form-input-text'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 const meta = {
   component: SettingsFormInputText,

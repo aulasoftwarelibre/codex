@@ -1,7 +1,7 @@
 'use server'
 
 import amazon, { type Product } from 'amazon-buddy'
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 
@@ -50,7 +50,7 @@ export async function importBook(
     }
     await container.createBook.with(CreateBookRequest.with(book))
 
-    revalidateTag('books')
+    updateTag('books')
 
     return FormResponse.success(
       { ...result.data, id },

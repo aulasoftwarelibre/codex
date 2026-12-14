@@ -1,5 +1,5 @@
-import { CardFooter } from '@nextui-org/card'
-import React, { ReactNode } from 'react'
+import { Card } from '@heroui/react'
+import type { ReactNode } from 'react'
 
 interface AuthModalFooterProperties {
   children: ReactNode
@@ -12,8 +12,8 @@ function useController(properties: AuthModalFooterProperties) {
 export function AuthCardFooter(properties: AuthModalFooterProperties) {
   const { children } = useController(properties)
   return (
-    <CardFooter>
-      <p className="text-center text-small">{children}</p>
-    </CardFooter>
+    <Card.Footer>
+      <p className="text-center text-sm">{children}</p>
+    </Card.Footer>
   )
 }

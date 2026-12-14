@@ -1,10 +1,10 @@
 'use client'
 
-import { Listbox, ListboxItem } from '@nextui-org/listbox'
-import { AddNoteBulkIcon } from '@nextui-org/shared-icons'
+import { Description, Label, ListBox } from '@heroui/react'
+import { AddNoteBulkIcon } from '@heroui/shared-icons'
 import { useEffect, useState } from 'react'
 
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { searchBooks } from '@/core/book/infrastructure/actions/search-books'
 
 export interface SearchResultProperties {
@@ -41,18 +41,22 @@ export function SearchResult(properties: SearchResultProperties) {
 
   return (
     <div>
-      <Listbox aria-label="Found books" items={searchResult}>
+      <ListBox
+        aria-label="Found books"
+        items={searchResult}
+        onAction={(key) => {
+          const book = searchResult.find((b) => b.id === key)
+          if (book) onSelectedBook(book)
+        }}
+      >
         {(book) => (
-          <ListboxItem
-            description={book.authors.join(', ')}
-            key={book.id}
-            onClick={() => onSelectedBook(book)}
-            startContent={<AddNoteBulkIcon />}
-          >
-            {book.title.slice(0, 100)}
-          </ListboxItem>
+          <ListBox.Item id={book.id} key={book.id} textValue={book.title}>
+            <AddNoteBulkIcon />
+            <Label>{book.title.slice(0, 100)}</Label>
+            <Description>{book.authors.join(', ')}</Description>
+          </ListBox.Item>
         )}
-      </Listbox>
+      </ListBox>
     </div>
   )
 }

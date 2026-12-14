@@ -1,6 +1,6 @@
-import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
-import { Loan } from '@/core/loan/domain/model/loan.entity'
-import { Loans } from '@/core/loan/domain/services/loans.repository'
+import type { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import type { Loan } from '@/core/loan/domain/model/loan.entity'
+import type { Loans } from '@/core/loan/domain/services/loans.repository'
 
 export class ReturnBookService {
   constructor(private readonly loans: Loans) {}

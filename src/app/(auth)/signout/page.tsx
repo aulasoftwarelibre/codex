@@ -1,10 +1,10 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import React from 'react'
-
 import { AuthCard } from '@/app/(auth)/components/auth-card'
 import { AuthCardHeader } from '@/app/(auth)/components/auth-card-header'
 import { SignOutForm } from '@/app/(auth)/components/sign-out-form'
+
 import { auth } from '@/lib/auth/auth'
 
 export const metadata: Metadata = {
@@ -13,19 +13,19 @@ export const metadata: Metadata = {
 }
 
 export default async function Page() {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   if (!session) {
     return redirect('/')
   }
 
   return (
-    <>
-      <AuthCard>
-        <AuthCardHeader title="Cerrar sesión en">
-          <SignOutForm />
-        </AuthCardHeader>
-      </AuthCard>
-    </>
+    <AuthCard>
+      <AuthCardHeader title="Cerrar sesión en">
+        <SignOutForm />
+      </AuthCardHeader>
+    </AuthCard>
   )
 }

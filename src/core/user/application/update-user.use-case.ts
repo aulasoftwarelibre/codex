@@ -1,8 +1,8 @@
 import { Email } from '@/core/common/domain/value-objects/email'
 import { FullName } from '@/core/common/domain/value-objects/fullname'
-import { User } from '@/core/user/domain/model/user.entity'
-import { Users } from '@/core/user/domain/services/users.repository'
-import { UpdateUserRequest } from '@/core/user/dto/requests/update-user.request'
+import type { User } from '@/core/user/domain/model/user.entity'
+import type { Users } from '@/core/user/domain/services/users.repository'
+import type { UpdateUserRequest } from '@/core/user/dto/requests/update-user.request'
 
 export class UpdateUserUseCase {
   constructor(private readonly users: Users) {}

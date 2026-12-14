@@ -1,16 +1,15 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useFormState } from 'react-dom'
+import { useActionState, useEffect } from 'react'
 
 import {
   BookCardActionLoanButton,
   BookCardActionReturnButton,
 } from '@/app/books/components/book-card-action-button'
 import { showToast } from '@/components/form/toast'
-import { BookResponse } from '@/core/book/dto/responses/book.response'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { FormResponse } from '@/lib/zod/form-response'
 
 interface BookCardFormProperties {
@@ -26,7 +25,7 @@ function useController(properties: BookCardFormProperties) {
   const isOwned = isLoaned && isMember && book.loan.user.id === me.id
   const isActive = isMember && (!isLoaned || isOwned)
 
-  const currentAction = useFormState(
+  const currentAction = useActionState(
     loanAction,
     FormResponse.initialState({ action: 'loan', bookId: book.id }),
   )
@@ -52,20 +51,10 @@ export function BookCardForm(properties: BookCardFormProperties) {
   }
 
   return (
-    <>
-      <form action={action}>
-        <input name="bookId" type="hidden" value={state.data.bookId} />
-        <input
-          name="action"
-          type="hidden"
-          value={isOwned ? 'return' : 'loan'}
-        />
-        {isOwned ? (
-          <BookCardActionReturnButton />
-        ) : (
-          <BookCardActionLoanButton />
-        )}
-      </form>
-    </>
+    <form action={action}>
+      <input name="bookId" type="hidden" value={state.data.bookId} />
+      <input name="action" type="hidden" value={isOwned ? 'return' : 'loan'} />
+      {isOwned ? <BookCardActionReturnButton /> : <BookCardActionLoanButton />}
+    </form>
   )
 }

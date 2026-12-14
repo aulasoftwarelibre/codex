@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'
-import { Review } from '@/core/review/domain/model/review.entity'
+import type { Review } from '@/core/review/domain/model/review.entity'
 import { ReviewDataMapper } from '@/core/review/infrastructure/persistence/review.data-mapper'
 
 export class ReviewPublisher extends Publisher<Review> {

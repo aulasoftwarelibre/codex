@@ -4,7 +4,7 @@ import { Image } from '@/core/common/domain/value-objects/image'
 import { Roles } from '@/core/common/domain/value-objects/roles'
 import { UserId } from '@/core/common/domain/value-objects/user-id'
 import { User } from '@/core/user/domain/model/user.entity'
-import { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 export const UserFactory = {
   create: (userResponse: UserResponse): User => {

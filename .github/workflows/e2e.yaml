@@ -18,7 +18,7 @@ jobs:
           - 1025:2500
           - 8025:9000
       db:
-        image: "postgres:12"
+        image: "postgres:16"
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: codex_test

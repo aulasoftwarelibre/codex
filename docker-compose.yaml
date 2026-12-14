@@ -6,12 +6,12 @@ services:
       - 8025:9000
 
   db:
-    image: postgres:12
+    image: postgres:16
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
       - POSTGRES_MULTIPLE_DATABASES=codex,codex_shadow,codex_test
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - pg16_data:/var/lib/postgresql/data
       - ./docker/postgres/multiple-databases.sh:/docker-entrypoint-initdb.d/multiple-databases.sh
     ports:
       - 5432:5432
@@ -34,4 +34,4 @@ services:
       - 3000:3000
 
 volumes:
-  db_data:
+  pg16_data:

@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - "main"
-      - "releases/**"
     tags:
       - v[0-9]+.[0-9]+.[0-9]+
   pull_request: ~
@@ -15,6 +14,3 @@ jobs:
   call-e2e:
     needs: call-tests
     uses: ./.github/workflows/e2e.yaml
-  call-image:
-    needs: call-e2e
-    uses: ./.github/workflows/image.yaml

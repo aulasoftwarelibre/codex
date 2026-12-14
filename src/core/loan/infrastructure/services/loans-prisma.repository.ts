@@ -1,4 +1,4 @@
-import type { Loan as LoanPrisma, PrismaClient } from '@prisma/client'
+import type { Loan as LoanPrisma, Prisma } from '@prisma/client'
 
 import { NotFoundError } from '@/core/common/domain/errors/application/not-found-error'
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
@@ -12,7 +12,7 @@ import { LoanPublisher } from '@/core/loan/infrastructure/persistence/loan.publi
 export class LoansPrisma implements Loans {
   private publisher: LoanPublisher
 
-  constructor(private readonly prisma: PrismaClient) {
+  constructor(private readonly prisma: Prisma.TransactionClient) {
     this.publisher = new LoanPublisher(prisma)
   }
 

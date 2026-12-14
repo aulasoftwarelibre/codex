@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 
 import { ApplicationError } from '@/core/common/domain/errors/application-error'
 import { Publisher } from '@/core/common/domain/publisher/publisher'
@@ -6,7 +6,7 @@ import type { Loan } from '@/core/loan/domain/model/loan.entity'
 import { LoanDataMapper } from '@/core/loan/infrastructure/persistence/loan.data-mapper'
 
 export class LoanPublisher extends Publisher<Loan> {
-  constructor(private readonly prisma: PrismaClient) {
+  constructor(private readonly prisma: Prisma.TransactionClient) {
     super()
   }
 

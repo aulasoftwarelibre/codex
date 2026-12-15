@@ -3,10 +3,10 @@
 import { type ReactNode, useActionState, useEffect, useState } from 'react'
 import { ulid } from 'ulid'
 
+import { BookFields } from '@/app/books/components/book-fields'
 import { BookCover } from '@/components/ui/book-cover'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { NoticeBox } from '@/components/ui/notice-box'
 import { notifyError, notifySuccess } from '@/components/ui/notices'
@@ -229,19 +229,7 @@ function RegisterBook({
             className={COVER}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <TextField
-              defaultValue={state.data.title}
-              label="Título"
-              name="title"
-              state={state}
-            />
-            <TextField
-              defaultValue={state.data.authors}
-              hint="Separados por comas"
-              label="Autores"
-              name="authors"
-              state={state}
-            />
+            <BookFields state={state} values={state.data} />
           </div>
         </div>
         <SubmitButton fullWidth>Añadir al catálogo</SubmitButton>

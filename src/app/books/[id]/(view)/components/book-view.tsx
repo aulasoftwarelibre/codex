@@ -36,7 +36,7 @@ export function BookView(properties: BookPageProperties) {
                 className={buttonVariants({
                   variant: 'ghost',
                 })}
-                href={`/books/${book.id}/edit`}
+                href={`/admin/books?panel=${book.id}`}
               >
                 Editar
               </Link>

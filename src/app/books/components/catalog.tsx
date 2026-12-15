@@ -170,7 +170,7 @@ export function Catalog({ catalog, request, user }: CatalogProperties) {
             />
           </div>
           {isAdmin && (
-            <LinkButton className="phone:hidden" href="/books/new">
+            <LinkButton className="phone:hidden" href="/admin/books?panel=new">
               Añadir libro
             </LinkButton>
           )}

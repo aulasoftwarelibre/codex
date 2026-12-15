@@ -7,6 +7,8 @@ export type ManagementBookState = (typeof managementBookStates)[number]
 export interface ManagementBooksRequest {
   /** From 1. */
   page: number
+  /** The book being edited, or `new` for one being registered. */
+  panel?: string
   query: string
   state: ManagementBookState
 }
@@ -23,6 +25,7 @@ export function parseManagementBooksRequest(raw: Raw): ManagementBooksRequest {
 
   return {
     page: Number.isInteger(page) && page > 0 ? page : 1,
+    panel: first(raw.panel)?.trim() || undefined,
     query: first(raw.query)?.trim() ?? '',
     state: managementBookStates.find((s) => s === state) ?? 'all',
   }

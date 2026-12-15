@@ -1145,6 +1145,22 @@
     }
   }
 
+  .file-fld {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    > .cv {
+      flex: none;
+      width: 96px;
+    }
+
+    > .fld {
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+
   textarea.fi {
     height: auto;
     padding: 10px 12px;

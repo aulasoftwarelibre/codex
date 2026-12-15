@@ -2,7 +2,6 @@ import {
   type APIRequestContext,
   type Browser,
   expect,
-  type Page,
   test,
 } from '@playwright/test'
 

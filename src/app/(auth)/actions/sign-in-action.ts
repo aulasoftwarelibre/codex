@@ -18,7 +18,7 @@ const FormSchema = z.object({
 })
 
 export async function signInAction(
-  previousState: FormResponse<SignInForm>,
+  _previousState: FormResponse<SignInForm>,
   formData: FormData,
 ): Promise<FormResponse<SignInForm>> {
   const result = FormSchema.safeParse(Object.fromEntries(formData))

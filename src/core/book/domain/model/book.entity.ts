@@ -1,3 +1,4 @@
+import type { Withdrawal } from '@/core/book/domain/model/withdrawal'
 import { AggregateRoot } from '@/core/common/domain/model/aggregate-root'
 import type { BookId } from '@/core/common/domain/value-objects/book-id'
 import type { FullNames } from '@/core/common/domain/value-objects/fullnames'
@@ -7,9 +8,12 @@ import type { Title } from '@/core/common/domain/value-objects/title'
 export enum BookState {
   AVAILABLE = 'AVAILABLE',
   LOANED = 'LOANED',
+  WITHDRAWN = 'WITHDRAWN',
 }
 
 export abstract class Book extends AggregateRoot {
+  protected _withdrawal?: Withdrawal
+
   constructor(
     protected _id: BookId,
     protected _title: Title,
@@ -50,5 +54,9 @@ export abstract class Book extends AggregateRoot {
 
   get state(): BookState {
     return this._state
+  }
+
+  get withdrawal(): Withdrawal | undefined {
+    return this._withdrawal
   }
 }

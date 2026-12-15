@@ -70,6 +70,9 @@ model Book {
   title        String
   isbn         String?        @unique
   state        BookState      @default(AVAILABLE)
+  withdrawnReason WithdrawalReason?
+  withdrawnNote   String?
+  withdrawnAt     DateTime?         @db.Timestamptz
   loan         Loan?
   loanRegistry LoanRegistry[]
   Review       Review[]
@@ -110,6 +113,14 @@ model LoanRegistry {
 enum BookState {
   AVAILABLE
   LOANED
+  WITHDRAWN
+}
+
+enum WithdrawalReason {
+  LOST
+  DAMAGED
+  DONATED
+  OTHER
 }
 
 model Review {

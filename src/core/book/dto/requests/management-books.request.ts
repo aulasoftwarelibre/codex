@@ -1,6 +1,11 @@
 export const MANAGEMENT_BOOKS_PAGE_SIZE = 20
 
-export const managementBookStates = ['all', 'free', 'lent'] as const
+export const managementBookStates = [
+  'all',
+  'free',
+  'lent',
+  'withdrawn',
+] as const
 
 export type ManagementBookState = (typeof managementBookStates)[number]
 

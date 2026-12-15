@@ -40,6 +40,31 @@ describe('FindMyReviewsQuery', () => {
       score: 5,
     })
   })
+
+  it('says which reviews are of a withdrawn book', async () => {
+    const mine = await createUser(UsersExamples.basic())
+    const kept = await createAvailableBook()
+    const gone = await createAvailableBook()
+    await prisma.book.update({
+      data: {
+        state: 'WITHDRAWN',
+        withdrawnAt: new Date(),
+        withdrawnReason: 'LOST',
+      },
+      where: { id: gone.id.value },
+    })
+    await createReview(kept, mine, 4, 'Kept', new Date('2026-01-01'))
+    await createReview(gone, mine, 5, 'Gone', new Date('2026-02-01'))
+
+    const response = await container.findMyReviews.with(mine.id.value)
+
+    expect(
+      response.map(({ title, withdrawn }) => ({ title, withdrawn })),
+    ).toStrictEqual([
+      { title: 'Gone', withdrawn: true },
+      { title: 'Kept', withdrawn: false },
+    ])
+  })
 })
 
 async function createReview(

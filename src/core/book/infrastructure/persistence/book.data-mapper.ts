@@ -1,6 +1,8 @@
 import { AvailableBook } from '@/core/book/domain/model/available-book.entity'
 import type { Book } from '@/core/book/domain/model/book.entity'
 import { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import { Withdrawal } from '@/core/book/domain/model/withdrawal'
+import { WithdrawnBook } from '@/core/book/domain/model/withdrawn-book.entity'
 import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { BookId } from '@/core/common/domain/value-objects/book-id'
 import { FullName } from '@/core/common/domain/value-objects/fullname'
@@ -35,6 +37,19 @@ const BookDataMapper = {
       ),
       book.isbn ? Isbn.create(book.isbn) : undefined,
     ),
+  toWithdrawnBook: (book: BookType): WithdrawnBook =>
+    WithdrawnBook.withVersion(
+      book.version,
+      new BookId(book.id),
+      new Title(book.title),
+      new FullNames(book.authors.map((author) => new FullName(author))),
+      Withdrawal.create(
+        book.withdrawnReason as string,
+        book.withdrawnAt as Date,
+        book.withdrawnNote,
+      ),
+      book.isbn ? Isbn.create(book.isbn) : undefined,
+    ),
   toPrisma: (book: Book): Omit<BookType, 'cover' | 'loan'> => ({
     authors: book.authors.map((author) => author.value),
     id: book.id.value,
@@ -42,6 +57,9 @@ const BookDataMapper = {
     state: book.state,
     title: book.title.value,
     version: book.version,
+    withdrawnAt: book.withdrawal?.at ?? null,
+    withdrawnNote: book.withdrawal?.note ?? null,
+    withdrawnReason: book.withdrawal?.reason ?? null,
   }),
 } as const
 

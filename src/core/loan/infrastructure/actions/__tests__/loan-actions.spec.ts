@@ -88,6 +88,23 @@ describe('loanAction', () => {
       expect(await prisma.loan.count()).toBe(0)
     })
 
+    it('should not lend a withdrawn book, even to a member', async () => {
+      await actor(ADMIN_MEMBER)
+      const book = await createAvailableBook()
+      await prisma.book.update({
+        data: {
+          state: 'WITHDRAWN',
+          withdrawnAt: new Date(),
+          withdrawnReason: 'LOST',
+        },
+        where: { id: book.id.value },
+      })
+
+      expect((await run('loan', book.id.value)).success).toBe(false)
+      expect(await prisma.loan.count()).toBe(0)
+      expect((await prisma.book.findFirstOrThrow()).state).toBe('WITHDRAWN')
+    })
+
     it('should reject signed-in users who are not members', async () => {
       await actor(USER)
       const book = await createAvailableBook()

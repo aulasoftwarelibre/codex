@@ -141,6 +141,25 @@ describe('lendBook', () => {
     expect(await prisma.loan.count()).toBe(1)
   })
 
+  it('should reject a withdrawn book', async () => {
+    await admin()
+    const member = await createUser(UsersExamples.member())
+    const book = await createAvailableBook()
+    await prisma.book.update({
+      data: {
+        state: 'WITHDRAWN',
+        withdrawnAt: new Date(),
+        withdrawnReason: 'LOST',
+      },
+      where: { id: book.id.value },
+    })
+
+    const response = await run(book.id.value, member.id.value)
+
+    expect(response.success).toBe(false)
+    expect(await prisma.loan.count()).toBe(0)
+  })
+
   it('should change nothing if the loan cannot be saved', async () => {
     await admin()
     const member = await createUser(UsersExamples.member())

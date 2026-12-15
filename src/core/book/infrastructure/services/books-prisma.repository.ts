@@ -3,6 +3,7 @@ import { BookState, type Prisma } from '@prisma/client'
 import type { AvailableBook } from '@/core/book/domain/model/available-book.entity'
 import type { Book } from '@/core/book/domain/model/book.entity'
 import type { LoanedBook } from '@/core/book/domain/model/loaned-book.entity'
+import type { WithdrawnBook } from '@/core/book/domain/model/withdrawn-book.entity'
 import type { Books } from '@/core/book/domain/services/books.repository'
 import { BookDataMapper } from '@/core/book/infrastructure/persistence/book.data-mapper'
 import { BookPublisher } from '@/core/book/infrastructure/persistence/book.publisher'
@@ -27,6 +28,12 @@ export class BooksPrisma implements Books {
     const book = await this.ofId(id, BookState.LOANED)
 
     return BookDataMapper.toLoanedBook(book)
+  }
+
+  async findWithdrawn(id: BookId): Promise<WithdrawnBook> {
+    const book = await this.ofId(id, BookState.WITHDRAWN)
+
+    return BookDataMapper.toWithdrawnBook(book)
   }
 
   private async ofId(id: BookId, state: BookState): Promise<BookType> {

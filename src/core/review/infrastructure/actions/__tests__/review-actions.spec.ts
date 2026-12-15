@@ -79,6 +79,28 @@ describe('reviews', () => {
     expect(await prisma.review.count()).toBe(0)
   })
 
+  it('should not let anyone review a withdrawn book', async () => {
+    const book = await createAvailableBook()
+    const admin = await createUser(UsersExamples.basic())
+    await prisma.book.update({
+      data: {
+        state: 'WITHDRAWN',
+        withdrawnAt: new Date(),
+        withdrawnReason: 'LOST',
+      },
+      where: { id: book.id.value },
+    })
+    signInAs(admin.id.value, ['ROLE_USER', 'ROLE_ADMIN'])
+
+    const response = await write(book.id.value)
+
+    expect(response.success).toBe(false)
+    expect(!response.success && response.errors[0]?.message).toBe(
+      'Este libro no está en el catálogo.',
+    )
+    expect(await prisma.review.count()).toBe(0)
+  })
+
   it('should create a review', async () => {
     const { author, book, review } = await memberWithReview()
 

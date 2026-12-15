@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { authClient } from '@/lib/auth/auth-client'
 import { defaultPasskeyName } from '@/lib/auth/passkey-name'
@@ -11,6 +11,22 @@ export function supportsPasskeys(): boolean {
 }
 
 const never = () => () => {}
+
+const conditionalMediation = () => {
+  const available = supportsPasskeys()
+    ? window.PublicKeyCredential.isConditionalMediationAvailable?.()
+    : undefined
+  return available ?? Promise.resolve(false)
+}
+
+/** True where the browser can offer the passkeys from a form field. */
+export function usePasskeyAutofill(): boolean {
+  const [available, setAvailable] = useState(false)
+  useEffect(() => {
+    void conditionalMediation().then(setAvailable)
+  }, [])
+  return available
+}
 
 /** False on the server and on the first render, so both draw the same. */
 export function usePasskeySupport(): boolean {
@@ -43,4 +59,13 @@ export async function signInWithPasskey(): Promise<string | undefined> {
   if (!error) return undefined
 
   return 'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.'
+}
+
+/**
+ * Stays open until a passkey is picked from the email field. Returns whether
+ * one was; an offer that is dismissed or replaced is not an error to show.
+ */
+export async function signInWithPasskeyAutofill(): Promise<boolean> {
+  const { error } = await authClient.signIn.passkey({ autoFill: true })
+  return !error
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useActionState, useState, useTransition } from 'react'
+import { useActionState, useEffect, useState, useTransition } from 'react'
 
 import {
   type AppCodeForm,
@@ -16,7 +16,12 @@ import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { NoticeBox } from '@/components/ui/notice-box'
 import { Heading, Muted } from '@/components/ui/text'
-import { signInWithPasskey, usePasskeySupport } from '@/lib/auth/passkeys'
+import {
+  signInWithPasskey,
+  signInWithPasskeyAutofill,
+  usePasskeyAutofill,
+  usePasskeySupport,
+} from '@/lib/auth/passkeys'
 import { isInstalled, isIos } from '@/lib/pwa/platform'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -50,6 +55,23 @@ function CodeForm() {
       </SubmitButton>
     </Form>
   )
+}
+
+/** The browser offers the passkeys when the email field is focused. */
+function useEmailFieldPasskeys() {
+  const router = useRouter()
+  const available = usePasskeyAutofill()
+
+  useEffect(() => {
+    if (!available) return
+    void signInWithPasskeyAutofill().then((signedIn) => {
+      if (!signedIn) return
+      router.replace('/')
+      router.refresh()
+    })
+  }, [available, router])
+
+  return available
 }
 
 /** Without the email: the browser offers the passkeys it keeps for Codex. */
@@ -92,6 +114,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
     signInAction,
     FormResponse.initialState({ email }),
   )
+  const autofill = useEmailFieldPasskeys()
 
   if (state.success) {
     return (
@@ -145,6 +168,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
           </NoticeBox>
         )}
         <TextField
+          autoComplete={autofill ? 'username webauthn' : undefined}
           autoFocus
           defaultValue={state.data.email}
           label="Email"

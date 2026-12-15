@@ -66,6 +66,23 @@ test.describe('Signing in with a passkey', () => {
     await expectSignedInAs(page, email)
   })
 
+  test('signs in from the email field, where the browser offers the passkey', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('autofill')
+    await page.goto(await askForLink(page, request, email))
+    await page.goto('/settings/profile')
+    await addVirtualAuthenticator(page)
+    await addPasskey(page)
+
+    await page.context().clearCookies()
+    await page.goto('/signin')
+    await page.getByPlaceholder('Introduce tu email').click()
+
+    await expectSignedInAs(page, email)
+  })
+
   test('a cancelled prompt says so and leaves the email link', async ({
     page,
   }) => {

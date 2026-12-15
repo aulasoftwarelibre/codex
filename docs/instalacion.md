@@ -287,7 +287,7 @@ kubectl apply -k deploy
 kubectl -n codex rollout status deployment/codex
 ```
 
-Codex deja de responder unos segundos: la versión anterior se para antes de que la nueva modifique la base de datos.
+Codex no deja de responder: la versión anterior sigue atendiendo hasta que la nueva está lista, y entonces se retira. Las dos conviven unos segundos con la base de datos ya migrada, así que una migración no puede romper la versión anterior: borrar o renombrar una columna se hace en dos releases, primero dejando de usarla y después quitándola.
 
 ### Volver a la versión anterior
 

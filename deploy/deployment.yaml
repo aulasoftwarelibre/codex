@@ -5,11 +5,15 @@ metadata:
   labels:
     app.kubernetes.io/name: codex
 spec:
-  # The cache is local to each instance, and migrations must not run while the
-  # old version is working
+  # The cache is local to each instance
   replicas: 1
+  # The old version keeps serving until the new one is ready, so a migration
+  # must not break it: drop or rename columns over two releases
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: codex
@@ -70,6 +74,11 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 20
+          # Traefik keeps sending requests for a moment after the pod is told to stop
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           volumeMounts:
             - name: settings
               mountPath: /settings

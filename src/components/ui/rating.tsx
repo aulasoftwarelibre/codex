@@ -38,7 +38,7 @@ interface RatingProperties {
   className?: string
   reviews: number
   reviewsHref?: string
-  size?: 'sm' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
 }
 
 export function Rating({
@@ -50,17 +50,21 @@ export function Rating({
 }: RatingProperties) {
   const score = reviews > 0 ? oneDecimal.format(average) : '—'
 
-  if (size === 'sm') {
+  if (size !== 'lg') {
     return (
       <span
         aria-label={
           reviews > 0 ? `${score} de 5, ${reviewCount(reviews)}` : 'Sin reseñas'
         }
-        className={cx('rate', className)}
+        className={cx(size === 'sm' ? 'rate' : 'rate-md', className)}
         role="img"
       >
-        <Icon name="star" size={14} />
-        {score}
+        {size === 'sm' ? (
+          <Icon name="star" size={14} />
+        ) : (
+          reviews > 0 && <Stars value={average} />
+        )}
+        {size === 'sm' ? score : <b>{score}</b>}
         <span className="font-normal text-mut">({reviews})</span>
       </span>
     )

@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
+import { parseCatalogRequest } from '@/core/book/dto/requests/catalog.request'
 import { findBook } from '@/core/book/infrastructure/actions/find-book'
-import { findBooks } from '@/core/book/infrastructure/actions/find-books'
-import { searchBooks } from '@/core/book/infrastructure/actions/search-books'
+import { findCatalog } from '@/core/book/infrastructure/actions/find-catalog'
 import { getHistoricalLoans } from '@/core/loan/infrastructure/actions/get-historical-loans'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { me } from '@/core/user/infrastructure/actions/me'
@@ -88,8 +87,10 @@ describe('borrower privacy', () => {
   it('should leave the borrower out of the catalog and search for a visitor', async () => {
     const { book, borrower } = await setup()
 
-    const catalog = JSON.stringify(await findBooks())
-    const search = JSON.stringify(await searchBooks({ terms: ['book'] }))
+    const catalog = JSON.stringify(await findCatalog(parseCatalogRequest({})))
+    const search = JSON.stringify(
+      await findCatalog(parseCatalogRequest({ query: 'book' })),
+    )
 
     expect(catalog).toContain(book.id.value)
     for (const json of [catalog, search]) {
@@ -112,7 +113,9 @@ describe('borrower privacy', () => {
       BORROWER_NAME,
     )
     expect(
-      (await findBooks()).find((b) => b.id === book.id.value)?.loan?.user?.id,
+      (await findCatalog(parseCatalogRequest({}))).books.find(
+        (b) => b.id === book.id.value,
+      )?.loan?.user?.id,
     ).toBe(borrower.id.value)
     expect(await getHistoricalLoans(book.id.value)).toHaveLength(1)
   })
@@ -121,7 +124,7 @@ describe('borrower privacy', () => {
     const { book, borrower } = await setup()
     signInAs(borrower.id.value)
     await findBook(book.id.value)
-    await findBooks()
+    await findCatalog(parseCatalogRequest({}))
     await getHistoricalLoans(book.id.value)
 
     vi.mocked(me).mockResolvedValue(undefined)
@@ -129,7 +132,9 @@ describe('borrower privacy', () => {
     expect(JSON.stringify(await findBook(book.id.value))).not.toContain(
       BORROWER_NAME,
     )
-    expect(JSON.stringify(await findBooks())).not.toContain(BORROWER_NAME)
+    expect(
+      JSON.stringify(await findCatalog(parseCatalogRequest({}))),
+    ).not.toContain(BORROWER_NAME)
     expect(await getHistoricalLoans(book.id.value)).toEqual([])
   })
 })

@@ -77,7 +77,7 @@ test.describe('Bottom bar', () => {
       ])
       await bar(page).getByRole('link', { name: 'Gestión' }).click()
 
-      await expect(page).toHaveURL('/admin/users')
+      await expect(page).toHaveURL('/admin/books')
     })
   })
 })

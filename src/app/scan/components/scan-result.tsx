@@ -1,166 +1,305 @@
 'use client'
 
-import { Button, Card } from '@heroui/react'
-import { useActionState } from 'react'
+import { type ReactNode, useActionState, useEffect, useState } from 'react'
+import { ulid } from 'ulid'
 
-import { BookViewForm } from '@/app/books/components/book-view-form'
-import { SubmitButton } from '@/components/form/submit-button'
-import type { BookResponse } from '@/core/book/dto/responses/book.response'
-import type { ScanResolution } from '@/core/book/infrastructure/actions/scan-book'
+import { BookCover } from '@/components/ui/book-cover'
+import { Button, LinkButton } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { TextField } from '@/components/ui/fields'
+import { Form, SubmitButton } from '@/components/ui/form'
+import { NoticeBox } from '@/components/ui/notice-box'
+import { notifyError, notifySuccess } from '@/components/ui/notices'
+import { Rating } from '@/components/ui/rating'
+import { StatusLabel } from '@/components/ui/status-label'
+import { Heading, Muted } from '@/components/ui/text'
+import {
+  type BookResponse,
+  GENERIC_COVER,
+} from '@/core/book/dto/responses/book.response'
+import {
+  type CreateBookForm,
+  createBook,
+} from '@/core/book/infrastructure/actions/create-book'
+import type {
+  ScanPrefill,
+  ScanResolution,
+  ScanScore,
+} from '@/core/book/infrastructure/actions/scan-book'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
-import { FormResponse } from '@/lib/zod/form-response'
+import { FormResponse, fieldError } from '@/lib/zod/form-response'
+
+type Shown = Exclude<ScanResolution, { kind: 'invalid' }>
+type Found = Extract<Shown, { book: BookResponse }>
 
 interface ScanResultProperties {
   onRestart: () => void
-  resolution: Exclude<ScanResolution, { kind: 'invalid' }>
+  resolution: Shown
 }
 
-const NOTICES = {
-  'already-loaned': 'Este libro ya está prestado.',
-  'not-in-catalog': 'Este libro no está en el catálogo.',
-  'only-members': 'Solo los socios pueden pedir libros prestados.',
-  unauthenticated: 'Inicie sesión para escanear libros.',
-} as const
+const COVER = 'w-24 flex-none'
 
-function BookSummary({ book }: { book: BookResponse }) {
+function Status({ onLoan }: { onLoan: boolean }) {
   return (
-    <div className="flex gap-4">
-      {/* biome-ignore lint/performance/noImgElement: cover served by Codex */}
-      <img
-        alt={`Portada de ${book.title}`}
-        className="h-40 w-auto"
-        src={book.image}
+    <StatusLabel className="self-start" tone={onLoan ? 'out' : 'ok'}>
+      {onLoan ? 'Prestado' : 'Disponible'}
+    </StatusLabel>
+  )
+}
+
+function BookSummary({
+  book,
+  score,
+}: {
+  book: BookResponse
+  score: ScanScore
+}) {
+  const image = book.image === GENERIC_COVER ? undefined : book.image
+
+  return (
+    <div className="flex items-start gap-4">
+      <BookCover
+        book={{ ...book, image }}
+        className={COVER}
+        onLoan={!!book.loan}
+        sizes="96px"
       />
-      <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold">{book.title}</h2>
-        <p className="text-sm text-muted">{book.authors.join(', ')}</p>
-        {book.loan?.user && (
-          <p className="text-sm">Prestado a {book.loan.user.name}</p>
-        )}
+      <div>
+        <Heading as="h2">{book.title}</Heading>
+        <Muted>{book.authors.join(', ')}</Muted>
+        <Rating
+          average={score.average}
+          className="mt-2"
+          reviews={score.reviews}
+          size="md"
+        />
       </div>
     </div>
   )
 }
 
-function LoanForm({
-  action,
-  book,
-  onBehalf = false,
+const LOAN_LABELS = {
+  borrow: 'Pedir prestado',
+  return: 'Devolver',
+  'return-on-behalf': 'Devolver en su nombre',
+} as const
+
+function Notice({ resolution }: { resolution: Found }) {
+  const borrower = resolution.book.loan?.user?.name
+
+  switch (resolution.kind) {
+    case 'already-loaned': {
+      return (
+        <p role="status">
+          {borrower
+            ? `Este libro ya lo tiene ${borrower}.`
+            : 'Este libro ya está prestado.'}
+        </p>
+      )
+    }
+    case 'only-members': {
+      return (
+        <NoticeBox>
+          Solo los socios pueden pedir libros prestados. Pide a un administrador
+          del aula que te dé de alta.
+        </NoticeBox>
+      )
+    }
+    case 'return-on-behalf': {
+      return (
+        <NoticeBox>
+          Este libro lo tiene {borrower}. Vas a devolverlo en su nombre.
+        </NoticeBox>
+      )
+    }
+    default: {
+      return null
+    }
+  }
+}
+
+function FoundBook({
   onRestart,
+  resolution,
 }: {
-  action: 'loan' | 'return'
-  book: BookResponse
-  onBehalf?: boolean
   onRestart: () => void
+  resolution: Found
 }) {
+  const { book, kind, score } = resolution
+  const label =
+    kind in LOAN_LABELS
+      ? LOAN_LABELS[kind as keyof typeof LOAN_LABELS]
+      : undefined
+  const action = kind === 'borrow' ? 'loan' : 'return'
   const [state, submit] = useActionState(
     loanAction,
     FormResponse.initialState({ action, bookId: book.id }),
   )
+  const onLoan = state.success ? action === 'loan' : !!book.loan
 
-  if (state.success) {
-    return (
-      <>
+  useEffect(() => {
+    if (!state.success && state.errors[0]) notifyError(state.errors[0].message)
+  }, [state])
+
+  return (
+    <Card className="flex flex-col gap-4 p-6">
+      <Status onLoan={onLoan} />
+      <BookSummary book={book} score={score} />
+      {state.success ? (
         <p role="status">{state.message}</p>
-        <Button onPress={onRestart}>Escanear otro</Button>
-      </>
-    )
-  }
-
-  const label = onBehalf
-    ? 'Devolver en nombre de su prestatario'
-    : action === 'return'
-      ? 'Devolver'
-      : 'Pedir prestado'
-
-  return (
-    <form action={submit} className="flex flex-col gap-4">
-      <input name="bookId" type="hidden" value={book.id} />
-      <input name="action" type="hidden" value={action} />
-      {onBehalf && (
-        <p className="text-sm text-danger" role="note">
-          Este libro lo tiene {book.loan?.user?.name}. Va a devolverlo en su
-          nombre.
-        </p>
+      ) : (
+        <>
+          <Notice resolution={resolution} />
+          {label && (
+            <Form
+              action={submit}
+              aria-label={label}
+              className="flex flex-col gap-4"
+            >
+              <input name="bookId" type="hidden" value={book.id} />
+              <input name="action" type="hidden" value={action} />
+              <SubmitButton fullWidth pendingLabel="Guardando">
+                {label}
+              </SubmitButton>
+            </Form>
+          )}
+        </>
       )}
-      {state.errors.length > 0 && (
-        <p className="text-sm text-danger" role="alert">
-          {state.errors[0]?.message}
-        </p>
-      )}
-      <SubmitButton variant={onBehalf ? 'danger' : 'primary'}>
-        {label}
-      </SubmitButton>
-    </form>
-  )
-}
-
-export function ScanResult({ onRestart, resolution }: ScanResultProperties) {
-  return (
-    <Card className="p-4">
-      <Card.Content className="flex flex-col gap-4">
-        {renderBody(resolution, onRestart)}
-      </Card.Content>
+      <div className="flex flex-wrap gap-3">
+        <LinkButton className="flex-1" href={`/books/${book.id}`} variant="alt">
+          Ver ficha
+        </LinkButton>
+        <Button className="flex-1" onPress={onRestart} variant="alt">
+          Escanear otro
+        </Button>
+      </div>
     </Card>
   )
 }
 
-function renderBody(
-  resolution: ScanResultProperties['resolution'],
-  onRestart: () => void,
-) {
+function RegisterBook({
+  onDone,
+  prefill,
+}: {
+  onDone: () => void
+  prefill: ScanPrefill
+}) {
+  const [id] = useState(ulid)
+  const [state, action] = useActionState(
+    createBook,
+    FormResponse.initialState<CreateBookForm>({ ...prefill, id }),
+  )
+  // The fields only show their own errors
+  const error =
+    fieldError(state, 'isbn') ??
+    fieldError(state, 'cover') ??
+    fieldError(state, 'general')
+
+  useEffect(() => {
+    if (state.success) {
+      notifySuccess(state.message)
+      onDone()
+    } else if (error) {
+      notifyError(error)
+    }
+  }, [state, error, onDone])
+
+  return (
+    <Card className="p-6">
+      <Form
+        action={action}
+        aria-label="Añadir este libro"
+        className="flex flex-col gap-4"
+      >
+        <StatusLabel className="self-start">No está en el catálogo</StatusLabel>
+        <Heading as="h2">Añadir este libro</Heading>
+        <Muted>
+          Hemos encontrado estos datos con el ISBN. Revísalos antes de guardar.
+        </Muted>
+        <input name="id" type="hidden" value={id} />
+        <input name="isbn" type="hidden" value={prefill.isbn} />
+        <input name="coverUrl" type="hidden" value={prefill.coverUrl} />
+        <div className="flex items-start gap-4">
+          <BookCover
+            book={{
+              authors: prefill.authors.split(', '),
+              id: prefill.isbn,
+              title: prefill.title,
+            }}
+            className={COVER}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <TextField
+              defaultValue={state.data.title}
+              label="Título"
+              name="title"
+              state={state}
+            />
+            <TextField
+              defaultValue={state.data.authors}
+              hint="Separados por comas"
+              label="Autores"
+              name="authors"
+              state={state}
+            />
+          </div>
+        </div>
+        <SubmitButton fullWidth>Añadir al catálogo</SubmitButton>
+        <Button fullWidth onPress={onDone} variant="alt">
+          Descartar y escanear otro
+        </Button>
+        <Muted size="hint">
+          Solo los administradores pueden añadir libros.
+        </Muted>
+      </Form>
+    </Card>
+  )
+}
+
+function Message({
+  children,
+  onRestart,
+  status,
+}: {
+  children: ReactNode
+  onRestart: () => void
+  status: string
+}) {
+  return (
+    <Card className="flex flex-col gap-4 p-6">
+      <StatusLabel className="self-start">{status}</StatusLabel>
+      {children}
+      <Button fullWidth onPress={onRestart} variant="alt">
+        Escanear otro
+      </Button>
+    </Card>
+  )
+}
+
+export function ScanResult({ onRestart, resolution }: ScanResultProperties) {
   switch (resolution.kind) {
     case 'register': {
+      return <RegisterBook onDone={onRestart} prefill={resolution.prefill} />
+    }
+    case 'not-in-catalog': {
       return (
-        <>
-          <h1 className="text-2xl font-extrabold">Registrar libro</h1>
-          <BookViewForm onSaved={onRestart} prefill={resolution.prefill} />
-          <Button onPress={onRestart} variant="secondary">
-            Cancelar
-          </Button>
-        </>
+        <Message onRestart={onRestart} status="No está en el catálogo">
+          <p role="status">Este libro no está en el catálogo.</p>
+        </Message>
       )
     }
-    case 'borrow': {
+    case 'unauthenticated': {
       return (
-        <>
-          <BookSummary book={resolution.book} />
-          <LoanForm
-            action="loan"
-            book={resolution.book}
-            onRestart={onRestart}
-          />
-          <Button onPress={onRestart} variant="secondary">
-            Cancelar
-          </Button>
-        </>
-      )
-    }
-    case 'return':
-    case 'return-on-behalf': {
-      return (
-        <>
-          <BookSummary book={resolution.book} />
-          <LoanForm
-            action="return"
-            book={resolution.book}
-            onBehalf={resolution.kind === 'return-on-behalf'}
-            onRestart={onRestart}
-          />
-          <Button onPress={onRestart} variant="secondary">
-            Cancelar
-          </Button>
-        </>
+        <Card className="flex flex-col gap-4 p-6">
+          <p role="status">Inicia sesión para escanear libros.</p>
+          <LinkButton fullWidth href="/signin">
+            Iniciar sesión
+          </LinkButton>
+        </Card>
       )
     }
     default: {
-      return (
-        <>
-          {'book' in resolution && <BookSummary book={resolution.book} />}
-          <p role="status">{NOTICES[resolution.kind]}</p>
-          <Button onPress={onRestart}>Escanear otro</Button>
-        </>
-      )
+      return <FoundBook onRestart={onRestart} resolution={resolution} />
     }
   }
 }

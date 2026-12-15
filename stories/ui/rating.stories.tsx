@@ -15,6 +15,8 @@ type Story = StoryObj<typeof meta>
 
 export const Small: Story = {}
 
+export const Medium: Story = { args: { average: 4.3, reviews: 6, size: 'md' } }
+
 export const Large: Story = { args: { reviewsHref: '#', size: 'lg' } }
 
 export const WithoutReviews: Story = {
@@ -22,6 +24,7 @@ export const WithoutReviews: Story = {
   render: (args) => (
     <div className="flex gap-6">
       <Rating {...args} />
+      <Rating {...args} size="md" />
       <Rating {...args} size="lg" />
     </div>
   ),

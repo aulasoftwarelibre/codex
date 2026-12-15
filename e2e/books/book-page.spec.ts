@@ -55,6 +55,27 @@ test.describe('Book page', () => {
     })
   })
 
+  test.describe('from the catalog', () => {
+    test.use({ storageState: USER_AUTH_FILE })
+
+    test('Open a borrowed book and return it', async ({
+      catalogPage,
+      page,
+    }) => {
+      await catalogPage.goto()
+      await catalogPage.loan(TITLE)
+
+      await page
+        .getByRole('region', { name: 'Tus préstamos' })
+        .getByRole('link', { name: TITLE })
+        .click()
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE)
+      await page.getByRole('button', { name: 'Devolver', exact: true }).click()
+      await expect(page.getByText('Libro marcado como devuelto.')).toBeVisible()
+    })
+  })
+
   test.describe('as an admin', () => {
     test.use({ storageState: ADMIN_AUTH_FILE })
 

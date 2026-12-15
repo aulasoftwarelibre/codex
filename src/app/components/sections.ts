@@ -22,7 +22,7 @@ const myLoans: Section = {
 }
 
 const management: Section = {
-  href: '/admin/users',
+  href: '/admin/books',
   icon: 'loans',
   label: 'Gestión',
   pages: /^\/(admin(\/|$)|books\/new$|books\/[^/]+\/edit$)/,
@@ -32,7 +32,7 @@ export const sections = { catalog, management, myLoans }
 
 /** Where each one is managed today: their screens are still to come. */
 export const managementLinks = {
-  books: '/books/new',
+  books: '/admin/books',
   loans: '/books',
   users: '/admin/users',
 }

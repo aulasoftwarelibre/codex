@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { LoanButton } from '@/app/books/[id]/components/loan-button'
+import { LoanForm } from '@/app/books/components/loan-form'
 import { Avatar } from '@/components/ui/avatar'
 import { BookCover } from '@/components/ui/book-cover'
 import { LinkButton } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import { StatusLabel } from '@/components/ui/status-label'
 import { Heading, Muted } from '@/components/ui/text'
 import {
   type BookResponse,
-  coverOf,
+  GENERIC_COVER,
 } from '@/core/book/dto/responses/book.response'
 import type { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
 import type { ReviewResponse } from '@/core/review/dto/responses/review-response'
@@ -59,9 +59,7 @@ function LoanStatus({
 
   if (!book.loan) {
     return isMember ? (
-      <LoanButton action="loan" bookId={book.id}>
-        Pedir prestado
-      </LoanButton>
+      <LoanForm action="loan" bookId={book.id} size="md" />
     ) : null
   }
 
@@ -84,13 +82,15 @@ function LoanStatus({
         </Muted>
       </div>
       {isMine ? (
-        <LoanButton action="return" bookId={book.id}>
-          Devolver
-        </LoanButton>
+        <LoanForm action="return" bookId={book.id} size="md" />
       ) : isAdmin && borrower ? (
-        <LoanButton action="return" bookId={book.id}>
-          Devolver en su nombre
-        </LoanButton>
+        <LoanForm
+          action="return"
+          bookId={book.id}
+          label="Devolver en su nombre"
+          size="md"
+          variant="primary"
+        />
       ) : null}
     </Card>
   )
@@ -216,7 +216,10 @@ export function BookSheet({
         className="flex flex-wrap items-start gap-x-12 gap-y-8"
       >
         <BookCover
-          book={{ ...book, image: coverOf(book) }}
+          book={{
+            ...book,
+            image: book.image === GENERIC_COVER ? undefined : book.image,
+          }}
           className="mx-auto w-[min(280px,60%)] flex-none"
           onLoan={!!book.loan}
           sizes="280px"

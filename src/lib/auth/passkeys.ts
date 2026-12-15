@@ -1,0 +1,46 @@
+import { useSyncExternalStore } from 'react'
+
+import { authClient } from '@/lib/auth/auth-client'
+import { defaultPasskeyName } from '@/lib/auth/passkey-name'
+
+export function supportsPasskeys(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.PublicKeyCredential === 'function'
+  )
+}
+
+const never = () => () => {}
+
+/** False on the server and on the first render, so both draw the same. */
+export function usePasskeySupport(): boolean {
+  return useSyncExternalStore(never, supportsPasskeys, () => false)
+}
+
+const ADD_ERRORS: Record<string, string> = {
+  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED:
+    'Este dispositivo ya guarda una llave de acceso para tu cuenta.',
+  SESSION_NOT_FRESH:
+    'Para añadir una llave de acceso, cierra sesión y vuelve a entrar con el enlace por correo.',
+}
+
+/** Saves a passkey on this device, named after it. Returns what went wrong, if anything. */
+export async function addPasskey(): Promise<string | undefined> {
+  const { error } = await authClient.passkey.addPasskey({
+    name: defaultPasskeyName(navigator.userAgent),
+  })
+  if (!error) return undefined
+
+  return (
+    ADD_ERRORS['code' in error ? error.code : ''] ??
+    'No se ha podido añadir la llave de acceso. Vuelve a intentarlo.'
+  )
+}
+
+/** Signs in with whichever passkey the person picks. Returns what went wrong, if anything. */
+export async function signInWithPasskey(): Promise<string | undefined> {
+  const { error } = await authClient.signIn.passkey()
+  if (!error) return undefined
+
+  return 'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.'
+}

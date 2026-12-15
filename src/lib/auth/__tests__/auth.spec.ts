@@ -34,6 +34,13 @@ async function signIn(): Promise<string> {
     .join('; ')
 }
 
+const get = (path: string, cookie = '') =>
+  auth.handler(
+    new Request(`${BASE_URL}/api/auth${path}`, {
+      headers: { cookie, origin: BASE_URL },
+    }),
+  )
+
 const roles = async () =>
   (await prisma.user.findUniqueOrThrow({ where: { email: EMAIL } })).roles
 
@@ -78,6 +85,33 @@ describe('auth', () => {
     expect(logged).toContain('502')
     expect(logged).not.toContain(EMAIL)
     expect(logged).not.toContain('token=')
+  })
+
+  describe('passkeys', () => {
+    it('should offer to register one for the app, to a signed-in user', async () => {
+      const cookie = await signIn()
+
+      const response = await get('/passkey/generate-register-options', cookie)
+
+      expect(response.status).toBe(200)
+      expect((await response.json()).rp).toEqual({
+        id: 'localhost',
+        name: 'Codex',
+      })
+    })
+
+    it('should not offer to register one without a session', async () => {
+      const response = await get('/passkey/generate-register-options')
+
+      expect(response.status).toBe(401)
+    })
+
+    it('should offer to sign in with one without an email', async () => {
+      const response = await get('/passkey/generate-authenticate-options')
+
+      expect(response.status).toBe(200)
+      expect((await response.json()).allowCredentials).toBeUndefined()
+    })
   })
 
   it('should only accept profile fields on update', async () => {

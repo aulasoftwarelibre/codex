@@ -1,0 +1,113 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { prisma } from '../tests/helpers/prisma'
+import { addVirtualAuthenticator, askForLink } from '../tests/helpers/sign-in'
+
+const created: string[] = []
+const unique = (name: string) => {
+  const email = `${name}${Date.now()}@uco.es`
+  created.push(email)
+  return email
+}
+
+const passkeys = (page: Page) =>
+  page.getByRole('list', { name: 'Tus llaves de acceso' }).getByRole('listitem')
+
+async function addPasskey(page: Page) {
+  await page.getByRole('button', { name: 'Añadir llave' }).click()
+  await expect(page.getByText('Llave de acceso añadida')).toBeVisible()
+}
+
+async function expectSignedInAs(page: Page, email: string) {
+  await expect(page).toHaveURL('/books')
+  await page.getByRole('button', { name: 'Menú de usuario' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Menú de usuario' }).getByText(email),
+  ).toBeVisible()
+}
+
+test.describe('Signing in with a passkey', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test.afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: { in: created } } })
+  })
+
+  test('adds passkeys from the profile and signs in with one, without the email', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('passkey')
+    await page.goto(await askForLink(page, request, email))
+    await expect(page).toHaveURL('/books')
+    await page.goto('/settings/profile')
+    const section = page.getByRole('region', { name: 'Llaves de acceso' })
+    await expect(
+      section.getByText('Aún no tienes ninguna llave de acceso.'),
+    ).toBeVisible()
+
+    const removeFirst = await addVirtualAuthenticator(page)
+    await addPasskey(page)
+    await expect(passkeys(page)).toHaveCount(1)
+    await expect(passkeys(page).first()).toContainText('Chrome en ')
+    await expect(passkeys(page).first()).toContainText('Añadida el ')
+    // Another device: an authenticator refuses a second passkey for the same account
+    await removeFirst()
+    await addVirtualAuthenticator(page)
+    await addPasskey(page)
+    await expect(passkeys(page)).toHaveCount(2)
+
+    await page.context().clearCookies()
+    await page.goto('/signin')
+    await page
+      .getByRole('button', { name: 'Entrar con llave de acceso' })
+      .click()
+
+    await expectSignedInAs(page, email)
+  })
+
+  test('a cancelled prompt says so and leaves the email link', async ({
+    page,
+  }) => {
+    await page.goto('/signin')
+    // An authenticator with no passkey, where nothing can be picked
+    await addVirtualAuthenticator(page)
+
+    await page
+      .getByRole('button', { name: 'Entrar con llave de acceso' })
+      .click()
+
+    await expect(
+      page.getByText(
+        'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.',
+      ),
+    ).toBeVisible()
+    await expect(page.getByPlaceholder('Introduce tu email')).toBeVisible()
+  })
+
+  test('a browser without passkeys shows no passkey controls', async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, 'PublicKeyCredential')
+    })
+    const email = unique('nopasskey')
+
+    await page.goto('/signin')
+    await expect(
+      page.getByRole('button', { name: 'Continuar con el email' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Entrar con llave de acceso' }),
+    ).toHaveCount(0)
+
+    await page.goto(await askForLink(page, request, email))
+    await expect(page).toHaveURL('/books')
+    await page.goto('/settings/profile')
+    await expect(page.getByRole('region', { name: 'Ajustes' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Llaves de acceso' }),
+    ).toHaveCount(0)
+  })
+})

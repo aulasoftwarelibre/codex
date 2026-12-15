@@ -68,6 +68,16 @@ export function LinkButton({
   )
 }
 
+/** Loads the same address again. A plain link: it works without the page's scripts, as offline. */
+export function ReloadLink({ children }: { children: string }) {
+  return (
+    // biome-ignore lint/a11y/useValidAnchor: an empty address is this same page
+    <a className={look({ fullWidth: true })} href="">
+      {children}
+    </a>
+  )
+}
+
 interface IconLook {
   className?: string
   icon: IconName

@@ -56,7 +56,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - what the installed app needs: icons, service worker and manifest
      */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|icons/|sw.js|manifest.webmanifest).*)',
   ],
 }

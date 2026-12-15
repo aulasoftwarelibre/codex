@@ -229,6 +229,88 @@ describe('User menu', () => {
   })
 })
 
+describe('Signing out', () => {
+  it('forgets the person on the device, except the theme and the camera', async () => {
+    signOut.mockReturnValue(new Promise(() => {}))
+    localStorage.setItem('theme', 'dark')
+    localStorage.setItem('codex-camera', '{"deviceId":"back"}')
+    localStorage.setItem('draft-review', 'Un libro estupendo')
+    sessionStorage.setItem('last-search', 'tolkien')
+    await openMenu(person())
+
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Cerrar sesión' }),
+    )
+
+    expect(Object.keys(localStorage).sort()).toEqual(['codex-camera', 'theme'])
+    expect(sessionStorage.length).toBe(0)
+  })
+})
+
+describe('Installing the app', () => {
+  const IPHONE =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'standalone')
+  })
+
+  it('is offered when the browser allows it, and asks the browser', async () => {
+    const prompt = vi.fn().mockResolvedValue(undefined)
+    const offer = Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }),
+      {
+        prompt,
+        userChoice: Promise.resolve({ outcome: 'accepted' }),
+      },
+    )
+    act(() => {
+      window.dispatchEvent(offer)
+    })
+    expect(offer.defaultPrevented).toBe(true)
+    await openMenu(person())
+
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Instalar la app' }),
+    )
+
+    expect(prompt).toHaveBeenCalledOnce()
+  })
+
+  it('explains the steps on an iPhone', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE)
+    await openMenu(person())
+
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Instalar la app' }),
+    )
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Instalar la app',
+    })
+    expect(dialog.textContent).toContain('Compartir')
+    expect(dialog.textContent).toContain('Añadir a pantalla de inicio')
+  })
+
+  it('is not offered inside the installed app', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE)
+    Object.defineProperty(navigator, 'standalone', {
+      configurable: true,
+      value: true,
+    })
+
+    const menu = await openMenu(person())
+
+    expect(items(menu)).not.toContain('Instalar la app')
+  })
+
+  it('is not offered where the browser cannot install it', async () => {
+    const menu = await openMenu(person())
+
+    expect(items(menu)).not.toContain('Instalar la app')
+  })
+})
+
 describe('Theme', () => {
   it.each([true, false])('follows the system (dark: %s)', async (dark) => {
     system.isDark = dark

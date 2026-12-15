@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { Button, IconButton, LinkButton } from '@/components/ui/button'
+import {
+  Button,
+  IconButton,
+  LinkButton,
+  ReloadLink,
+} from '@/components/ui/button'
 
 afterEach(cleanup)
 
@@ -44,5 +49,15 @@ describe('IconButton', () => {
     render(<IconButton icon="close" label="Cerrar" />)
 
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeTruthy()
+  })
+})
+
+describe('ReloadLink', () => {
+  it('loads the same address again, even without the page scripts', () => {
+    render(<ReloadLink>Reintentar</ReloadLink>)
+
+    const link = screen.getByText('Reintentar').closest('a')
+
+    expect(link?.getAttribute('href')).toBe('')
   })
 })

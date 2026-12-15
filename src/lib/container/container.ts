@@ -10,10 +10,8 @@ import { FindBookCoverQuery } from '@/core/book/infrastructure/queries/find-book
 import { FindBookIdByIsbnQuery } from '@/core/book/infrastructure/queries/find-book-id-by-isbn.query'
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
-import { LoanBookService } from '@/core/loan/domain/services/loan-book.service'
-import { ReturnBookService } from '@/core/loan/domain/services/return-book.service'
+import { UnitOfWorkPrisma } from '@/core/common/infrastructure/services/unit-of-work-prisma'
 import { GetHistoricalLoansQuery } from '@/core/loan/infrastructure/queries/get-historical-loans.query'
-import { LoansPrisma } from '@/core/loan/infrastructure/services/loans-prisma.repository'
 import { CreateReviewUseCase } from '@/core/review/application/create-review.use-case'
 import { GetReviewStatsQuery } from '@/core/review/infrastructure/queries/get-review-stats.query'
 import { GetReviewsQuery } from '@/core/review/infrastructure/queries/get-reviews.query'
@@ -31,10 +29,8 @@ const Container = {
     const users = new UsersPrisma(prisma)
     const books = new BooksPrisma(prisma)
     const bookCovers = new BookCoversPrisma(prisma)
-    const loans = new LoansPrisma(prisma)
-    const loanBookService = new LoanBookService(loans)
     const reviews = new ReviewsPrisma(prisma)
-    const returnBookService = new ReturnBookService(loans)
+    const unitOfWork = new UnitOfWorkPrisma(prisma)
 
     return {
       bookLookup: new BookLookup({
@@ -53,8 +49,8 @@ const Container = {
       getHistoricalLoans: new GetHistoricalLoansQuery(prisma),
       getReviews: new GetReviewsQuery(prisma),
       getReviewsStats: new GetReviewStatsQuery(prisma),
-      loanBook: new LoanBookUseCase(books, loanBookService),
-      returnBook: new ReturnBookUseCase(books, returnBookService),
+      loanBook: new LoanBookUseCase(unitOfWork),
+      returnBook: new ReturnBookUseCase(unitOfWork),
       setBookCover: new SetBookCoverUseCase(bookCovers),
       updateSetting: new UpdateSettingUseCase(users),
       updateUser: new UpdateUserUseCase(users),

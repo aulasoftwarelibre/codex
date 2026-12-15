@@ -17,9 +17,19 @@ export default defineConfig({
     {
       dependencies: ['setup'],
       name: 'Desktop Chrome',
+      testIgnore: /.*\.touch\.spec\.ts/,
       testMatch: /.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
+      },
+    },
+    // Only the tests that need a finger: name them `*.touch.spec.ts`
+    {
+      dependencies: ['setup'],
+      name: 'Touch phone',
+      testMatch: /.*\.touch\.spec\.ts/,
+      use: {
+        ...devices['Pixel 7'],
       },
     },
   ],

@@ -13,7 +13,9 @@ test.describe('Adding a book', () => {
     await bookPage.submit()
     // Assert
     await expect(page).toHaveURL(/books\/[\dA-Z]{26}/)
-    await expect(page.getByLabel('Título')).toContainText('A new book')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'A new book',
+    )
   })
 
   test('Add a book with several authors', async ({ bookPage, page }) => {
@@ -24,7 +26,7 @@ test.describe('Adding a book', () => {
     await bookPage.submit()
     // Assert
     await expect(page).toHaveURL(/books\/[\dA-Z]{26}/)
-    await expect(page.getByLabel('Autores')).toContainText(
+    await expect(page.getByRole('region', { name: 'Libro' })).toContainText(
       'Jenny Doe, John Doe',
     )
   })
@@ -59,7 +61,7 @@ test.describe('Adding a book', () => {
     // Act
     await bookPage.lookupIsbn('978-0-306-40615-7')
     // Assert
-    await expect(page).toHaveURL(new RegExp(`/books/${id}/reviews`))
+    await expect(page).toHaveURL(new RegExp(`/books/${id}$`))
     await bookPage.remove(id)
   })
 

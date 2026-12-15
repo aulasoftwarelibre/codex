@@ -7,6 +7,7 @@ import { Heading, Muted } from '@/components/ui/text'
 const sections = [
   { href: '/admin/books', label: 'Libros' },
   { href: '/admin/loans', label: 'Préstamos' },
+  { href: '/admin/users', label: 'Usuarios' },
 ]
 
 interface ManagementFrameProperties {

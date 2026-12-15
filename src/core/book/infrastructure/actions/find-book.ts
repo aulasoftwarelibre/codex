@@ -12,7 +12,7 @@ export async function findBook(
   const getCachedBook = cache(
     async (id: string) => {
       try {
-        return container.findBook.with(id)
+        return await container.findBook.with(id)
       } catch {
         return undefined
       }

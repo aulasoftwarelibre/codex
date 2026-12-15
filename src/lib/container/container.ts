@@ -23,7 +23,8 @@ import { EnableUserUseCase } from '@/core/user/application/enable-user.use-case'
 import { FindUserUseCase } from '@/core/user/application/find-user.use-case'
 import { UpdateSettingUseCase } from '@/core/user/application/update-setting.use-case'
 import { UpdateUserUseCase } from '@/core/user/application/update-user.use-case'
-import { FindAllUsersQuery } from '@/core/user/infrastructure/queries/find-all-users.query'
+import { EditUserCommand } from '@/core/user/infrastructure/commands/edit-user.command'
+import { FindManagementUsersQuery } from '@/core/user/infrastructure/queries/find-management-users.query'
 import { UsersPrisma } from '@/core/user/infrastructure/services/users-prisma.repository'
 import { prisma } from '@/lib/prisma/prisma'
 
@@ -43,6 +44,7 @@ const Container = {
       createBook: new CreateBookUseCase(books),
       createReview: new CreateReviewUseCase(reviews),
       editBook: new EditBookUseCase(books),
+      editUser: new EditUserCommand(prisma),
       enableUser: new EnableUserUseCase(users),
       findBook: new FindBookQuery(prisma),
       findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
@@ -50,9 +52,9 @@ const Container = {
       findCatalog,
       findManagementBooks: new FindManagementBooksQuery(findCatalog),
       findManagementLoans: new FindManagementLoansQuery(prisma),
+      findManagementUsers: new FindManagementUsersQuery(prisma),
       findMyLoans: new FindMyLoansQuery(prisma),
       findUser: new FindUserUseCase(users),
-      findUsers: new FindAllUsersQuery(prisma),
       getHistoricalLoans: new GetHistoricalLoansQuery(prisma),
       getReviews: new GetReviewsQuery(prisma),
       getReviewsStats: new GetReviewStatsQuery(prisma),

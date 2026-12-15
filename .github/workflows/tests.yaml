@@ -18,5 +18,7 @@ jobs:
         run: node src/lib/settings/cli.ts guard
       - name: Generate prisma
         run: pnpm run prisma:generate
+      - name: Check types
+        run: pnpm run typecheck
       - name: Run tests
         run: pnpm run test:ci

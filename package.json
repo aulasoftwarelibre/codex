@@ -10,6 +10,7 @@
     "prestart": "prisma migrate dev",
     "start": "next start",
     "lint": "biome check",
+    "typecheck": "tsc --noEmit",
     "format": "biome format --write",
     "test": "NODE_OPTIONS=--no-experimental-webstorage vitest",
     "coverage": "NODE_OPTIONS=--no-experimental-webstorage vitest run --coverage",

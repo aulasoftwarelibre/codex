@@ -28,8 +28,9 @@ export async function lookupBook(
     )
   }
 
+  // `id`: the book being edited, which may already have this ISBN
   const result = z
-    .object({ isbn: IsbnSchema })
+    .object({ id: z.string().optional(), isbn: IsbnSchema })
     .safeParse(Object.fromEntries(formData))
 
   if (!result.success) {
@@ -40,7 +41,7 @@ export async function lookupBook(
 
   const bookId = await container.findBookIdByIsbn.with(isbn.value)
 
-  if (bookId) {
+  if (bookId && bookId !== result.data.id) {
     return FormResponse.success(
       { bookId, isbn: isbn.value },
       'Este libro ya está registrado.',

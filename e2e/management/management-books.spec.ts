@@ -17,6 +17,7 @@ test.describe('Management of books', () => {
 
   test.afterEach(async ({ bookPage }) => {
     await bookPage.removeAll(ids)
+    ids.length = 0
   })
 
   test.describe('as an admin', () => {
@@ -52,18 +53,24 @@ test.describe('Management of books', () => {
       ).toHaveValue('hopper')
     })
 
-    test('leads to registering and editing', async ({ page }) => {
-      await page.goto('/admin/books')
+    test('opens registering and editing in the panel', async ({ page }) => {
+      await page.goto('/admin/books?state=free')
 
       await page.getByRole('link', { name: 'Añadir libro' }).click()
-      await expect(page).toHaveURL('/books/new')
+      await expect(page).toHaveURL('/admin/books?state=free&panel=new')
+      await expect(
+        page.getByRole('form', { name: 'Añadir libro' }),
+      ).toBeVisible()
 
       await page.goBack()
       await page
         .getByRole('grid', { name: 'Libros' })
         .getByRole('link', { name: 'Editar Managed alpha' })
         .click()
-      await expect(page).toHaveURL(`/books/${ids[0]}/edit`)
+      await expect(page).toHaveURL(`/admin/books?state=free&panel=${ids[0]}`)
+      await expect(
+        page.getByRole('form', { name: 'Editar libro' }).getByLabel('ISBN'),
+      ).toHaveValue('9780132350884')
     })
   })
 

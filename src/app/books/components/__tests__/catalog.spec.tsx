@@ -171,6 +171,14 @@ describe('Catalog', () => {
     expect(screen.queryByText('Los tengo yo')).toBeNull()
   })
 
+  it('offers admins to add a book in the management panel', () => {
+    show(response([free]), person('ROLE_USER', 'ROLE_ADMIN'))
+
+    expect(
+      screen.getByRole('link', { name: 'Añadir libro' }).getAttribute('href'),
+    ).toBe('/admin/books?panel=new')
+  })
+
   it('shows what each filter would leave', () => {
     show(response([free, mine, theirs]), person('ROLE_MEMBER'))
 

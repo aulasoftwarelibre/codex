@@ -252,7 +252,7 @@ export function BookSheet({
                 Gestión
               </Muted>
               <LinkButton
-                href={`/books/${book.id}/edit`}
+                href={`/admin/books?panel=${book.id}`}
                 size="sm"
                 variant="alt"
               >

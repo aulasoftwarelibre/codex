@@ -242,12 +242,12 @@ describe('BookSheet', () => {
     ).toBeNull()
   })
 
-  it('should give admins "Editar" to the edit page', () => {
+  it('should give admins "Editar" in the management panel', () => {
     show({ user: admin })
 
     expect(
       screen.getByRole('link', { name: 'Editar' }).getAttribute('href'),
-    ).toBe('/books/book-id/edit')
+    ).toBe('/admin/books?panel=book-id')
   })
 
   it('should give "Editar" to nobody else', () => {

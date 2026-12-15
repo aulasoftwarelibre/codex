@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
+import { BookForm } from '@/app/admin/books/components/book-form'
 import { ManagementFrame } from '@/app/admin/components/management-frame'
 import { MiniCover } from '@/components/ui/book-cover'
 import { LinkButton } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import { Icon } from '@/components/ui/icon'
 import { Pagination } from '@/components/ui/pagination'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedFilter } from '@/components/ui/segmented'
+import { PanelLayout, SidePanel } from '@/components/ui/side-panel'
 import { StatusLabel } from '@/components/ui/status-label'
 import { Muted } from '@/components/ui/text'
 import { Who } from '@/components/ui/who'
@@ -20,6 +22,7 @@ import {
   type ManagementBookState,
   type ManagementBooksRequest,
 } from '@/core/book/dto/requests/management-books.request'
+import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import type { CatalogBook } from '@/core/book/dto/responses/catalog.response'
 import type { ManagementBooksResponse } from '@/core/book/dto/responses/management-books.response'
 import { pluralize } from '@/lib/utils/pluralize'
@@ -38,11 +41,13 @@ const status = (book: CatalogBook) => (
   </StatusLabel>
 )
 
-const edit = (book: CatalogBook, className?: string) => (
+type EditHref = (book: CatalogBook) => string
+
+const edit = (book: CatalogBook, href: EditHref, className?: string) => (
   <LinkButton
     aria-label={`Editar ${book.title}`}
     className={className}
-    href={`/books/${book.id}/edit`}
+    href={href(book)}
     size="sm"
     variant="alt"
   >
@@ -59,7 +64,7 @@ const bookCell = (book: CatalogBook) => (
   />
 )
 
-const columns: Column<CatalogBook>[] = [
+const columns = (href: EditHref): Column<CatalogBook>[] => [
   {
     cell: bookCell,
     header: 'Libro',
@@ -92,14 +97,14 @@ const columns: Column<CatalogBook>[] = [
   },
   {
     align: 'end',
-    cell: (book) => edit(book),
+    cell: (book) => edit(book, href),
     header: 'Acciones',
     id: 'actions',
     width: '10%',
   },
 ]
 
-const card = (book: CatalogBook) => (
+const card = (href: EditHref) => (book: CatalogBook) => (
   <>
     <Who
       details={[book.authors.join(', '), book.isbn ?? 'Sin ISBN']}
@@ -115,7 +120,7 @@ const card = (book: CatalogBook) => (
         </Muted>
       )}
     </div>
-    {edit(book, 'w-full')}
+    {edit(book, href, 'w-full')}
   </>
 )
 
@@ -127,17 +132,26 @@ function addressOf(request: ManagementBooksRequest) {
   if (request.query) params.set('query', request.query)
   if (request.state !== defaults.state) params.set('state', request.state)
   if (request.page !== defaults.page) params.set('page', String(request.page))
+  if (request.panel) params.set('panel', request.panel)
   const text = params.toString()
 
   return text ? `/admin/books?${text}` : '/admin/books'
 }
 
+/** The panel open: a new book, or the one being edited. */
+export type ManagementBooksPanel = 'new' | BookResponse
+
 interface ManagementBooksProperties {
   data: ManagementBooksResponse
+  panel?: ManagementBooksPanel
   request: ManagementBooksRequest
 }
 
-export function ManagementBooks({ data, request }: ManagementBooksProperties) {
+export function ManagementBooks({
+  data,
+  panel,
+  request,
+}: ManagementBooksProperties) {
   const router = useRouter()
   const [text, setText] = useState(request.query)
   const [shownQuery, setShownQuery] = useState(request.query)
@@ -151,6 +165,12 @@ export function ManagementBooks({ data, request }: ManagementBooksProperties) {
     router.push(addressOf({ ...request, page: 1, ...patch }), {
       scroll: false,
     })
+
+  const editHref = (book: CatalogBook) =>
+    addressOf({ ...request, panel: book.id })
+  const close = () =>
+    router.push(addressOf({ ...request, panel: undefined }), { scroll: false })
+  const editing = panel === 'new' ? undefined : panel
 
   const search = useDebouncedCallback(
     (query: string) =>
@@ -172,7 +192,7 @@ export function ManagementBooks({ data, request }: ManagementBooksProperties) {
             <Icon name="scan" />
             Escanear ISBN
           </LinkButton>
-          <LinkButton href="/books/new">
+          <LinkButton href={addressOf({ ...request, panel: 'new' })}>
             <Icon name="plus" />
             Añadir libro
           </LinkButton>
@@ -181,7 +201,18 @@ export function ManagementBooks({ data, request }: ManagementBooksProperties) {
       current="/admin/books"
       summary={`${pluralize(data.library.books, 'libro', 'libros')}, ${pluralize(data.library.lent, 'prestado', 'prestados')}`}
     >
-      <div className="flex min-w-0 flex-col gap-4">
+      <PanelLayout
+        panel={
+          <SidePanel
+            isOpen={!!panel}
+            key={editing?.id ?? 'new'}
+            onClose={close}
+            title={editing ? 'Editar libro' : 'Añadir libro'}
+          >
+            <BookForm book={editing} onCancel={close} onSaved={close} />
+          </SidePanel>
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedFilter
             label="Estado"
@@ -205,8 +236,8 @@ export function ManagementBooks({ data, request }: ManagementBooksProperties) {
           />
         </div>
         <DataTable
-          card={card}
-          columns={columns}
+          card={card(editHref)}
+          columns={columns(editHref)}
           empty="Ningún libro coincide."
           label="Libros"
           minWidth={920}
@@ -218,7 +249,7 @@ export function ManagementBooks({ data, request }: ManagementBooksProperties) {
           pageSize={MANAGEMENT_BOOKS_PAGE_SIZE}
           total={data.total}
         />
-      </div>
+      </PanelLayout>
     </ManagementFrame>
   )
 }

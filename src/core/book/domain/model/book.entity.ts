@@ -44,6 +44,10 @@ export abstract class Book extends AggregateRoot {
     return this._isbn
   }
 
+  set isbn(isbn: Isbn | undefined) {
+    this._isbn = isbn
+  }
+
   get state(): BookState {
     return this._state
   }

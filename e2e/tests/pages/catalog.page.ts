@@ -1,16 +1,19 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 export class CatalogPage {
   constructor(private readonly page: Page) {}
 
-  async goto() {
-    await this.page.goto('/')
+  book(title: string) {
+    return this.page.getByRole('article', { name: title })
+  }
+
+  async goto(query = '') {
+    await this.page.goto(query ? `/books?${query}` : '/books')
   }
 
   async loan(title: string) {
-    await this.page
-      .getByRole('listitem', { name: title })
-      .getByLabel('Loan book')
+    await this.book(title)
+      .getByRole('button', { name: 'Pedir prestado' })
       .click()
     await this.page
       .getByText('Libro marcado como prestado.')
@@ -18,12 +21,15 @@ export class CatalogPage {
   }
 
   async return(title: string) {
-    await this.page
-      .getByRole('listitem', { name: title })
-      .getByLabel('Return book')
-      .click()
+    await this.book(title).getByRole('button', { name: 'Devolver' }).click()
     await this.page
       .getByText('Libro marcado como devuelto.')
       .waitFor({ state: 'visible' })
+  }
+
+  async expectStatus(title: string, status: string) {
+    await expect(
+      this.book(title).getByText(status, { exact: true }),
+    ).toBeVisible()
   }
 }

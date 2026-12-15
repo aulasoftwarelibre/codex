@@ -253,7 +253,7 @@ describe('Search box', () => {
 
     await userEvent.type(box(), ' c & perl {Enter}')
 
-    expect(navigation.push).toHaveBeenCalledWith('/search?query=c%20%26%20perl')
+    expect(navigation.push).toHaveBeenCalledWith('/books?query=c%20%26%20perl')
   })
 
   it('leads to the catalog when it is empty', async () => {

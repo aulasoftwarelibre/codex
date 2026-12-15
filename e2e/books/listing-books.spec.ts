@@ -22,8 +22,8 @@ test.describe('Listing books', () => {
     // Act
     await page.goto('/')
     // Assert
-    expect(await page.getByRole('main').getByRole('listitem').count()).toEqual(
-      2,
-    )
+    await expect(
+      page.getByRole('article', { name: 'A listed book' }),
+    ).toHaveCount(2)
   })
 })

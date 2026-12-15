@@ -1,14 +1,19 @@
-import { BookCardGrid } from '@/app/books/components/book-card-grid'
-import { findBooks } from '@/core/book/infrastructure/actions/find-books'
+import type { Metadata } from 'next'
+
+import { Catalog } from '@/app/books/components/catalog'
+import { parseCatalogRequest } from '@/core/book/dto/requests/catalog.request'
+import { findCatalog } from '@/core/book/infrastructure/actions/find-catalog'
 import { me } from '@/core/user/infrastructure/actions/me'
 
-export default async function Page() {
-  const books = await findBooks()
-  const user = await me()
+export const metadata: Metadata = { title: 'Catálogo | Codex' }
 
-  return (
-    <main>
-      <BookCardGrid books={books} me={user} />
-    </main>
-  )
+interface PageProperties {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export default async function Page({ searchParams }: PageProperties) {
+  const request = parseCatalogRequest(await searchParams)
+  const [catalog, user] = await Promise.all([findCatalog(request), me()])
+
+  return <Catalog catalog={catalog} request={request} user={user} />
 }

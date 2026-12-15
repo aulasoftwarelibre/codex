@@ -45,6 +45,11 @@ const sorts: { id: CatalogSort; label: string }[] = [
 
 const defaults = parseCatalogRequest({})
 
+const isFiltered = (request: CatalogRequest) =>
+  request.query !== defaults.query ||
+  request.state !== defaults.state ||
+  request.score !== defaults.score
+
 /** The address of the catalog with this request: only what is not the default. */
 function addressOf(request: CatalogRequest) {
   const params = new URLSearchParams()
@@ -151,8 +156,8 @@ export function Catalog({ catalog, request, user }: CatalogProperties) {
         <div>
           <Heading as="h1">Catálogo</Heading>
           <Muted aria-live="polite" className="mt-1.5">
-            {pluralize(catalog.total, 'libro', 'libros')}, {catalog.available}{' '}
-            disponibles
+            {pluralize(catalog.total, 'libro', 'libros')},{' '}
+            {pluralize(catalog.available, 'disponible', 'disponibles')}
           </Muted>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -221,7 +226,12 @@ export function Catalog({ catalog, request, user }: CatalogProperties) {
               />
             ))}
           </BookGrid>
-          {catalog.total === 0 && (
+          {catalog.total === 0 && !isFiltered(request) && (
+            <Card className="p-10 text-center">
+              <Muted>Todavía no hay libros en el catálogo.</Muted>
+            </Card>
+          )}
+          {catalog.total === 0 && isFiltered(request) && (
             <Card className="p-10 text-center">
               <Heading as="p">Ningún libro coincide</Heading>
               <Muted className="mt-1.5 mb-4">

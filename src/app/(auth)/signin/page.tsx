@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   title: 'Iniciar sesión | Codex',
 }
 
-export default async function Page() {
+interface PageProperties {
+  searchParams: Promise<{ error?: string }>
+}
+
+export default async function Page({ searchParams }: PageProperties) {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
@@ -19,5 +23,5 @@ export default async function Page() {
     return redirect('/')
   }
 
-  return <SignIn />
+  return <SignIn linkFailed={!!(await searchParams).error} />
 }

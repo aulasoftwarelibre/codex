@@ -199,16 +199,12 @@ function WithdrawnBook({
         {restored ? 'Disponible' : 'De baja'}
       </StatusLabel>
       <BookSummary book={book} score={score} />
-      {restored ? (
-        <p role="status">El libro se ha restaurado.</p>
-      ) : (
-        withdrawal && (
-          <NoticeBox>
-            Dado de baja el {longDate(withdrawal.at)}. Motivo:{' '}
-            {withdrawalReasons[withdrawal.reason]}.
-            {withdrawal.note ? ` ${withdrawal.note}` : ''}
-          </NoticeBox>
-        )
+      {!restored && withdrawal && (
+        <NoticeBox>
+          Dado de baja el {longDate(withdrawal.at)}. Motivo:{' '}
+          {withdrawalReasons[withdrawal.reason]}.
+          {withdrawal.note ? ` ${withdrawal.note}` : ''}
+        </NoticeBox>
       )}
       {!restored && (
         <RestoreBook

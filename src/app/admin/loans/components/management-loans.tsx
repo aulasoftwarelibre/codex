@@ -82,7 +82,7 @@ const since = (loan: ManagementLoan) => (
 )
 
 const giveBack = (loan: ManagementLoan) => (
-  <LoanForm action="return" bookId={loan.book.id} />
+  <LoanForm action="return" bookId={loan.book.id} variant="primary" />
 )
 
 const openColumns: Column<ManagementLoan>[] = [

@@ -152,3 +152,30 @@ export function LoansBar({
     </Link>
   )
 }
+
+/** A list of loans inside a card, one per row. */
+export function LoanRows({ children }: { children: ReactNode }) {
+  return <ul className="lr-list">{children}</ul>
+}
+
+interface LoanRowProperties {
+  /** What can be done with the loan, if anything. */
+  action?: ReactNode
+  book: TileBook
+  /** Authors, dates. */
+  detail: string
+  href: string
+}
+
+export function LoanRow({ action, book, detail, href }: LoanRowProperties) {
+  return (
+    <li className="lr">
+      <MiniCover book={book} className="h-14.5 w-10" />
+      <div className="lr-t">
+        <Link href={href}>{book.title}</Link>
+        <p>{detail}</p>
+      </div>
+      {action}
+    </li>
+  )
+}

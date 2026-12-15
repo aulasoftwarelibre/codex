@@ -26,3 +26,13 @@ export async function grantAdminRole(
 export function isAdminEmail(email: string): boolean {
   return adminEmails().includes(email.trim().toLowerCase())
 }
+
+/** Such an address has no passkeys: signing in by email removes the ones it had. */
+export async function removePasskeysOfAdminEmail(
+  prisma: PrismaClient,
+  userId: string,
+): Promise<void> {
+  await prisma.passkey.deleteMany({
+    where: { user: { email: { in: adminEmails() } }, userId },
+  })
+}

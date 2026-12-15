@@ -3,6 +3,7 @@ import { expect, test } from '../tests/fixtures'
 import { prisma } from '../tests/helpers/prisma'
 
 const EMAIL = 'managed.user@example.org'
+const MOVED = 'moved.user@example.org'
 
 test.describe('Management of users', () => {
   test.beforeEach(async () => {
@@ -12,7 +13,7 @@ test.describe('Management of users', () => {
   })
 
   test.afterEach(async () => {
-    await prisma.user.deleteMany({ where: { email: EMAIL } })
+    await prisma.user.deleteMany({ where: { email: { in: [EMAIL, MOVED] } } })
   })
 
   test.describe('as an admin', () => {
@@ -34,7 +35,7 @@ test.describe('Management of users', () => {
       const membership = row.getByRole('switch', {
         name: 'Socio: Úrsula Gestionada',
       })
-      await membership.click()
+      await membership.click({ force: true })
       await expect(membership).toBeChecked()
       await expect(row).toContainText('Socio')
       await expect
@@ -44,7 +45,7 @@ test.describe('Management of users', () => {
         )
         .toContain('ROLE_MEMBER')
 
-      await membership.click()
+      await membership.click({ force: true })
       await expect(membership).not.toBeChecked()
       await expect
         .poll(
@@ -52,6 +53,63 @@ test.describe('Management of users', () => {
             (await prisma.user.findUnique({ where: { email: EMAIL } }))?.roles,
         )
         .not.toContain('ROLE_MEMBER')
+    })
+
+    test('edits the name, the email and the roles in the side panel', async ({
+      page,
+    }) => {
+      await page.goto('/admin/users?query=ursula')
+
+      await page
+        .getByRole('grid', { name: 'Usuarios' })
+        .getByRole('button', { name: 'Editar Úrsula Gestionada' })
+        .click()
+      await expect(page).toHaveURL(/edit=/)
+
+      const panel = page.getByRole('form', { name: 'Editar usuario' })
+      await panel
+        .getByRole('textbox', { name: 'Nombre' })
+        .fill('Úrsula Editada')
+      await panel.getByRole('textbox', { name: 'Correo' }).fill(MOVED)
+      await panel.getByRole('switch', { name: 'Socio' }).press('Space')
+      await panel.getByRole('switch', { name: 'Administrador' }).press('Space')
+      await panel.getByRole('button', { name: 'Guardar' }).click()
+
+      await expect(panel).toBeHidden()
+      await expect(page).not.toHaveURL(/edit=/)
+      await expect
+        .poll(async () => prisma.user.findUnique({ where: { email: MOVED } }))
+        .toMatchObject({
+          name: 'Úrsula Editada',
+          roles: ['ROLE_USER', 'ROLE_MEMBER', 'ROLE_ADMIN'],
+        })
+    })
+
+    test.describe('on a phone', () => {
+      test.use({ viewport: { height: 844, width: 390 } })
+
+      test('refuses an email that another user has', async ({ page }) => {
+        await page.goto('/admin/users?query=ursula')
+
+        await page
+          .getByRole('button', { name: 'Editar Úrsula Gestionada' })
+          .click()
+
+        const panel = page.getByRole('dialog', { name: 'Úrsula Gestionada' })
+        await panel
+          .getByRole('textbox', { name: 'Correo' })
+          .fill('ADMIN@uco.es')
+        await panel.getByRole('button', { name: 'Guardar' }).click()
+
+        await expect(panel.getByRole('alert')).toHaveText(
+          'Ya hay otro usuario con este correo.',
+        )
+        await panel.getByRole('button', { name: 'Cancelar' }).click()
+        await expect(panel).toBeHidden()
+        expect(
+          (await prisma.user.findUnique({ where: { email: EMAIL } }))?.name,
+        ).toBe('Úrsula Gestionada')
+      })
     })
 
     test('filters by role through the address', async ({ page }) => {

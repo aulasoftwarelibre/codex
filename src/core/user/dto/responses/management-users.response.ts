@@ -24,3 +24,9 @@ export type ManagementUsersResponse = DeepReadonly<{
   total: number
   users: ManagementUser[]
 }>
+
+export type ManagementUserDetails = ManagementUser &
+  DeepReadonly<{
+    /** Its address is in ADMIN_EMAILS: it gets the role back at sign-in. */
+    keepsAdminRole: boolean
+  }>

@@ -2,7 +2,7 @@
 
 import { useFormStatus } from 'react-dom'
 
-import { Button } from '@/components/ui/button'
+import { Button, type ButtonProperties } from '@/components/ui/button'
 import { notifyError, notifySuccess } from '@/components/ui/notices'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -13,26 +13,38 @@ interface LoanFormProperties {
   action: 'loan' | 'return'
   bookId: string
   fullWidth?: boolean
+  /** Instead of "Pedir prestado" or "Devolver". */
+  label?: string
+  size?: ButtonProperties['size']
+  variant?: ButtonProperties['variant']
 }
 
-function Submit({ action, fullWidth }: Omit<LoanFormProperties, 'bookId'>) {
+function Submit({
+  action,
+  fullWidth,
+  label = labels[action],
+  size = 'sm',
+  variant = action === 'loan' ? 'primary' : 'alt',
+}: Omit<LoanFormProperties, 'bookId'>) {
   const { pending } = useFormStatus()
 
   return (
     <Button
       fullWidth={fullWidth}
       isPending={pending}
-      size="sm"
+      size={size}
       type="submit"
-      variant={action === 'loan' ? 'primary' : 'alt'}
+      variant={variant}
     >
-      {labels[action]}
+      {label}
     </Button>
   )
 }
 
 /** Borrows or returns, and tells the person what happened. */
-export function LoanForm({ action, bookId, fullWidth }: LoanFormProperties) {
+export function LoanForm({ bookId, ...look }: LoanFormProperties) {
+  const { action, fullWidth } = look
+
   async function submit(formData: FormData) {
     const result = await loanAction(
       FormResponse.initialState({ action, bookId }),
@@ -50,7 +62,7 @@ export function LoanForm({ action, bookId, fullWidth }: LoanFormProperties) {
     <form action={submit} className={fullWidth ? 'w-full' : undefined}>
       <input name="bookId" type="hidden" value={bookId} />
       <input name="action" type="hidden" value={action} />
-      <Submit action={action} fullWidth={fullWidth} />
+      <Submit {...look} />
     </form>
   )
 }

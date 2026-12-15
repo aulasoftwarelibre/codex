@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   MANAGEMENT_USERS_PAGE_SIZE,
@@ -7,8 +7,10 @@ import {
 } from '@/core/user/dto/requests/management-users.request'
 import type {
   ManagementUser,
+  ManagementUserDetails,
   ManagementUsersResponse,
 } from '@/core/user/dto/responses/management-users.response'
+import { isAdminEmail } from '@/lib/auth/admin-emails'
 import { gravatar } from '@/lib/utils/gravatar'
 
 const fold = (text: string) =>
@@ -24,28 +26,48 @@ const inRole: Record<ManagementUserRole, (user: ManagementUser) => boolean> = {
   none: (user) => !(user.isMember || user.isAdmin),
 }
 
+type Row = Prisma.UserGetPayload<{ include: typeof withOpenLoans }>
+
+const withOpenLoans = { _count: { select: { Loan: true } } } as const
+
+const toManagementUser = (row: Row): ManagementUser => ({
+  email: row.email ?? '',
+  id: row.id,
+  image: row.image ?? gravatar(row.email),
+  isAdmin: row.roles.includes('ROLE_ADMIN'),
+  isMember: row.roles.includes('ROLE_MEMBER'),
+  name: row.name || row.email || '',
+  openLoans: row._count.Loan,
+  registeredAt: row.createdAt,
+})
+
 /** The users for the admins: searched, filtered by role and paged. */
 export class FindManagementUsersQuery {
   constructor(private readonly prisma: PrismaClient) {}
+
+  /** The one being edited. */
+  async one(id: string): Promise<ManagementUserDetails | undefined> {
+    const row = await this.prisma.user.findUnique({
+      include: withOpenLoans,
+      where: { id },
+    })
+    if (!row) return undefined
+
+    return {
+      ...toManagementUser(row),
+      keepsAdminRole: isAdminEmail(row.email ?? ''),
+    }
+  }
 
   async with(
     request: ManagementUsersRequest,
   ): Promise<ManagementUsersResponse> {
     const rows = await this.prisma.user.findMany({
-      include: { _count: { select: { Loan: true } } },
+      include: withOpenLoans,
     })
 
     const everyone: ManagementUser[] = rows
-      .map((row) => ({
-        email: row.email ?? '',
-        id: row.id,
-        image: row.image ?? gravatar(row.email),
-        isAdmin: row.roles.includes('ROLE_ADMIN'),
-        isMember: row.roles.includes('ROLE_MEMBER'),
-        name: row.name || row.email || '',
-        openLoans: row._count.Loan,
-        registeredAt: row.createdAt,
-      }))
+      .map(toManagementUser)
       .sort(
         (a, b) =>
           fold(a.name).localeCompare(fold(b.name)) ||

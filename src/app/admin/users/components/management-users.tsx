@@ -1,16 +1,19 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useOptimistic, useState, useTransition } from 'react'
+import { type ReactNode, useOptimistic, useState, useTransition } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { ManagementFrame } from '@/app/admin/components/management-frame'
+import { UserPanel } from '@/app/admin/users/components/user-panel'
 import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { type Column, DataTable } from '@/components/ui/data-table'
 import { Pagination } from '@/components/ui/pagination'
 import { RoleLabels } from '@/components/ui/role-labels'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedFilter } from '@/components/ui/segmented'
+import { PanelLayout } from '@/components/ui/side-panel'
 import { Switch } from '@/components/ui/switch'
 import { Muted } from '@/components/ui/text'
 import { Who } from '@/components/ui/who'
@@ -21,6 +24,7 @@ import {
 } from '@/core/user/dto/requests/management-users.request'
 import type {
   ManagementUser,
+  ManagementUserDetails,
   ManagementUsersResponse,
 } from '@/core/user/dto/responses/management-users.response'
 import { enableUser } from '@/core/user/infrastructure/actions/enable-user'
@@ -68,8 +72,13 @@ const roles = (user: ManagementUser) =>
     </Muted>
   )
 
-const person = (user: ManagementUser, details: string[]) => (
+const person = (
+  user: ManagementUser,
+  details: string[],
+  action?: ReactNode,
+) => (
   <Who
+    action={action}
     details={details}
     media={
       <Avatar email={user.email} image={user.image} name={user.name} size="s" />
@@ -86,6 +95,7 @@ function addressOf(request: ManagementUsersRequest) {
   if (request.query) params.set('query', request.query)
   if (request.role !== defaults.role) params.set('role', request.role)
   if (request.page !== defaults.page) params.set('page', String(request.page))
+  if (request.edit) params.set('edit', request.edit)
   const text = params.toString()
 
   return text ? `/admin/users?${text}` : '/admin/users'
@@ -93,10 +103,16 @@ function addressOf(request: ManagementUsersRequest) {
 
 interface ManagementUsersProperties {
   data: ManagementUsersResponse
+  /** The user of `request.edit`. */
+  editing?: ManagementUserDetails
   request: ManagementUsersRequest
 }
 
-export function ManagementUsers({ data, request }: ManagementUsersProperties) {
+export function ManagementUsers({
+  data,
+  editing,
+  request,
+}: ManagementUsersProperties) {
   const router = useRouter()
   const [text, setText] = useState(request.query)
   const [shownQuery, setShownQuery] = useState(request.query)
@@ -115,9 +131,23 @@ export function ManagementUsers({ data, request }: ManagementUsersProperties) {
   }
 
   const go = (patch: Partial<ManagementUsersRequest>) =>
-    router.push(addressOf({ ...request, page: 1, ...patch }), {
+    router.push(addressOf({ ...request, edit: undefined, page: 1, ...patch }), {
       scroll: false,
     })
+
+  const open = (edit?: string) =>
+    router.push(addressOf({ ...request, edit }), { scroll: false })
+
+  const edit = (user: ManagementUser) => (
+    <Button
+      aria-label={`Editar ${user.name}`}
+      onPress={() => open(user.id)}
+      size="sm"
+      variant="alt"
+    >
+      Editar
+    </Button>
+  )
 
   const search = useDebouncedCallback(
     (query: string) =>
@@ -174,14 +204,25 @@ export function ManagementUsers({ data, request }: ManagementUsersProperties) {
       id: 'member',
       width: '8%',
     },
+    {
+      align: 'end',
+      cell: edit,
+      header: 'Acciones',
+      id: 'actions',
+      width: '10%',
+    },
   ]
 
   const card = (user: ManagementUser) => (
     <>
-      {person(user, [
-        ...(user.name === user.email ? [] : [user.email]),
-        pluralize(user.openLoans, 'préstamo abierto', 'préstamos abiertos'),
-      ])}
+      {person(
+        user,
+        [
+          ...(user.name === user.email ? [] : [user.email]),
+          pluralize(user.openLoans, 'préstamo abierto', 'préstamos abiertos'),
+        ],
+        edit(user),
+      )}
       <div className="flex items-center justify-between gap-2">
         {roles(user)}
         {member(user, 'compact')}
@@ -201,7 +242,15 @@ export function ManagementUsers({ data, request }: ManagementUsersProperties) {
       current="/admin/users"
       summary={`${pluralize(data.library.users, 'usuario', 'usuarios')}, ${pluralize(data.library.members, 'socio', 'socios')} y ${pluralize(data.library.admins, 'administrador', 'administradores')}`}
     >
-      <div className="flex min-w-0 flex-col gap-4">
+      <PanelLayout
+        panel={
+          <UserPanel
+            key={editing?.id}
+            onClose={() => open(undefined)}
+            user={editing}
+          />
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedFilter
             label="Rol"
@@ -238,7 +287,7 @@ export function ManagementUsers({ data, request }: ManagementUsersProperties) {
           pageSize={MANAGEMENT_USERS_PAGE_SIZE}
           total={data.total}
         />
-      </div>
+      </PanelLayout>
     </ManagementFrame>
   )
 }

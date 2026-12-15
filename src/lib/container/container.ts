@@ -12,6 +12,7 @@ import { FindManagementBooksQuery } from '@/core/book/infrastructure/queries/fin
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
 import { UnitOfWorkPrisma } from '@/core/common/infrastructure/services/unit-of-work-prisma'
+import { FindManagementLoansQuery } from '@/core/loan/infrastructure/queries/find-management-loans.query'
 import { FindMyLoansQuery } from '@/core/loan/infrastructure/queries/find-my-loans.query'
 import { GetHistoricalLoansQuery } from '@/core/loan/infrastructure/queries/get-historical-loans.query'
 import { CreateReviewUseCase } from '@/core/review/application/create-review.use-case'
@@ -22,6 +23,7 @@ import { EnableUserUseCase } from '@/core/user/application/enable-user.use-case'
 import { FindUserUseCase } from '@/core/user/application/find-user.use-case'
 import { UpdateSettingUseCase } from '@/core/user/application/update-setting.use-case'
 import { UpdateUserUseCase } from '@/core/user/application/update-user.use-case'
+import { EditUserCommand } from '@/core/user/infrastructure/commands/edit-user.command'
 import { FindManagementUsersQuery } from '@/core/user/infrastructure/queries/find-management-users.query'
 import { UsersPrisma } from '@/core/user/infrastructure/services/users-prisma.repository'
 import { prisma } from '@/lib/prisma/prisma'
@@ -42,12 +44,14 @@ const Container = {
       createBook: new CreateBookUseCase(books),
       createReview: new CreateReviewUseCase(reviews),
       editBook: new EditBookUseCase(books),
+      editUser: new EditUserCommand(prisma),
       enableUser: new EnableUserUseCase(users),
       findBook: new FindBookQuery(prisma),
       findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
       findBookCover: new FindBookCoverQuery(prisma),
       findCatalog,
       findManagementBooks: new FindManagementBooksQuery(findCatalog),
+      findManagementLoans: new FindManagementLoansQuery(prisma),
       findManagementUsers: new FindManagementUsersQuery(prisma),
       findMyLoans: new FindMyLoansQuery(prisma),
       findUser: new FindUserUseCase(users),

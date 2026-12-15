@@ -14,9 +14,13 @@ export class LoginPage {
       .getByRole('button', { name: 'Continuar con el email' })
       .click()
 
+    await this.page
+      .getByRole('heading', { name: 'Verifica tu correo' })
+      .waitFor()
+
     // Open WebMail
-    await this.page.getByRole('link', { name: 'Abrir UCOWebMail' }).click()
-    const webMailPage = await this.page.waitForEvent('popup')
+    const webMailPage = await this.page.context().newPage()
+    await webMailPage.goto('http://localhost:8025/monitor')
     await webMailPage
       .getByRole('cell', { name: '<aulasoftwarelibre@uco.es>' })
       .first()

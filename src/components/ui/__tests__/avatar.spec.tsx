@@ -69,3 +69,12 @@ describe('Avatar', () => {
     expect(picture()?.src).toBe('https://example.org/marta.png')
   })
 })
+
+describe('Avatar with an icon', () => {
+  it('draws the icon instead of the initials', () => {
+    const { container } = render(<Avatar {...person} icon="mail" />)
+
+    expect(container.querySelector('svg')).toBeTruthy()
+    expect(screen.queryByText('MC')).toBeNull()
+  })
+})

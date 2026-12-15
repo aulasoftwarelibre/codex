@@ -10,16 +10,12 @@ export class SettingsPage {
     await this.page.goto('/settings/profile')
   }
 
-  async edit(label: string, name: string) {
-    await this.page.getByLabel(label).fill(name)
+  async edit(_label: string, name: string) {
+    await this.page.getByLabel('Nombre visible').fill(name)
   }
 
-  async submit(label: string) {
-    await this.page
-      .getByRole('region')
-      .filter({ has: this.page.getByLabel(label) })
-      .getByRole('button', { name: 'Guardar' })
-      .click()
+  async submit(_label: string) {
+    await this.page.getByRole('button', { name: 'Guardar cambios' }).click()
   }
 
   async restore() {

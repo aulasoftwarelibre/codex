@@ -29,3 +29,5 @@ export const WithoutName: Story = { args: { name: null } }
 export const PictureNotFound: Story = {
   args: { image: '/images/missing.png' },
 }
+
+export const WithIcon: Story = { args: { icon: 'mail' } }

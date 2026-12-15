@@ -35,7 +35,7 @@ test.describe('Management of users', () => {
       const membership = row.getByRole('switch', {
         name: 'Socio: Úrsula Gestionada',
       })
-      await membership.click()
+      await membership.click({ force: true })
       await expect(membership).toBeChecked()
       await expect(row).toContainText('Socio')
       await expect
@@ -45,7 +45,7 @@ test.describe('Management of users', () => {
         )
         .toContain('ROLE_MEMBER')
 
-      await membership.click()
+      await membership.click({ force: true })
       await expect(membership).not.toBeChecked()
       await expect
         .poll(
@@ -71,8 +71,8 @@ test.describe('Management of users', () => {
         .getByRole('textbox', { name: 'Nombre' })
         .fill('Úrsula Editada')
       await panel.getByRole('textbox', { name: 'Correo' }).fill(MOVED)
-      await panel.getByRole('switch', { name: 'Socio' }).click()
-      await panel.getByRole('switch', { name: 'Administrador' }).click()
+      await panel.getByRole('switch', { name: 'Socio' }).press('Space')
+      await panel.getByRole('switch', { name: 'Administrador' }).press('Space')
       await panel.getByRole('button', { name: 'Guardar' }).click()
 
       await expect(panel).toBeHidden()

@@ -14,7 +14,16 @@ export class ReviewPublisher extends Publisher<Review> {
     const data = ReviewDataMapper.toPrisma(review)
 
     try {
-      await this.prisma.review.create({ data })
+      await this.prisma.review.upsert({
+        create: data,
+        update: {
+          description: data.description,
+          score: data.score,
+          title: data.title,
+          version: { increment: 1 },
+        },
+        where: { userId_bookId: { bookId: data.bookId, userId: data.userId } },
+      })
     } catch (error) {
       throw new ApplicationError((error as Error).toString())
     }

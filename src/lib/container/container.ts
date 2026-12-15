@@ -12,10 +12,12 @@ import { FindManagementBooksQuery } from '@/core/book/infrastructure/queries/fin
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
 import { UnitOfWorkPrisma } from '@/core/common/infrastructure/services/unit-of-work-prisma'
+import { FindLendingQuery } from '@/core/loan/infrastructure/queries/find-lending.query'
 import { FindManagementLoansQuery } from '@/core/loan/infrastructure/queries/find-management-loans.query'
 import { FindMyLoansQuery } from '@/core/loan/infrastructure/queries/find-my-loans.query'
 import { GetHistoricalLoansQuery } from '@/core/loan/infrastructure/queries/get-historical-loans.query'
-import { CreateReviewUseCase } from '@/core/review/application/create-review.use-case'
+import { DeleteReviewUseCase } from '@/core/review/application/delete-review.use-case'
+import { SaveReviewUseCase } from '@/core/review/application/save-review.use-case'
 import { GetReviewStatsQuery } from '@/core/review/infrastructure/queries/get-review-stats.query'
 import { GetReviewsQuery } from '@/core/review/infrastructure/queries/get-reviews.query'
 import { ReviewsPrisma } from '@/core/review/infrastructure/services/reviews-prisma.repository'
@@ -43,7 +45,8 @@ const Container = {
         googleBooksKey: process.env.GOOGLE_BOOKS_API_KEY || undefined,
       }),
       createBook: new CreateBookUseCase(books),
-      createReview: new CreateReviewUseCase(reviews),
+      deleteReview: new DeleteReviewUseCase(reviews),
+      saveReview: new SaveReviewUseCase(reviews),
       editBook: new EditBookUseCase(books),
       editUser: new EditUserCommand(prisma),
       enableUser: new EnableUserUseCase(users),
@@ -51,6 +54,7 @@ const Container = {
       findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
       findBookCover: new FindBookCoverQuery(prisma),
       findCatalog,
+      findLending: new FindLendingQuery(prisma),
       findManagementBooks: new FindManagementBooksQuery(findCatalog),
       findManagementLoans: new FindManagementLoansQuery(prisma),
       findManagementUsers: new FindManagementUsersQuery(prisma),

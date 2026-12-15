@@ -30,6 +30,20 @@ const nextConfig = {
     ],
   },
   output: 'standalone',
+  async headers() {
+    return [
+      {
+        // Explicit, so that no proxy in front can take the camera from Codex
+        headers: [{ key: 'Permissions-Policy', value: 'camera=(self)' }],
+        source: '/:path*',
+      },
+      {
+        // A new version reaches the installed app without reinstalling it
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+        source: '/sw.js',
+      },
+    ]
+  },
   async redirects() {
     return [
       { destination: '/signin', permanent: true, source: '/verify' },

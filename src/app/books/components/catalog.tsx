@@ -156,14 +156,19 @@ export function Catalog({ catalog, request, user }: CatalogProperties) {
           </Muted>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <SelectField
-            className="w-42.5"
-            hideLabel
-            label="Ordenar por"
-            onSelectionChange={(key) => go({ sort: key as CatalogSort })}
-            options={sorts}
-            selectedKey={request.sort}
-          />
+          <div className="flex items-center gap-2">
+            <Muted aria-hidden as="span" className="phone:hidden" size="small">
+              Ordenar por
+            </Muted>
+            <SelectField
+              className="w-42.5"
+              hideLabel
+              label="Ordenar por"
+              onSelectionChange={(key) => go({ sort: key as CatalogSort })}
+              options={sorts}
+              selectedKey={request.sort}
+            />
+          </div>
           {isAdmin && (
             <LinkButton className="phone:hidden" href="/books/new">
               Añadir libro

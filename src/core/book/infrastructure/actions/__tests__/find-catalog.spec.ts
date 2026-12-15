@@ -96,6 +96,22 @@ describe('findCatalog', () => {
       expect(await titles({ query: '978-0-201' })).toEqual(['Refactoring'])
       expect(await titles({ query: '0201485677' })).toEqual(['Refactoring'])
     })
+
+    it('keeps the hyphens of a word that is not an ISBN', async () => {
+      await book('The Mythical Man-Month', { authors: ['Frederick Brooks'] })
+      await book('Manmonth')
+
+      expect(await titles({ query: 'man-month' })).toEqual([
+        'The Mythical Man-Month',
+      ])
+    })
+
+    it('takes a search with symbols as plain text', async () => {
+      await book('100% Python')
+      await book('1000 Python')
+
+      expect(await titles({ query: '100%' })).toEqual(['100% Python'])
+    })
   })
 
   describe('scores', () => {
@@ -209,6 +225,23 @@ describe('findCatalog', () => {
         'A title',
         'B title',
         'C title',
+      ])
+    })
+
+    it('sorts ignoring accents and capitals', async () => {
+      await book('Zorro', { authors: ['zoe'] })
+      await book('Ábaco', { authors: ['Ángel'] })
+      await book('bosque', { authors: ['Beatriz'] })
+
+      expect(await titles({ sort: 'title' })).toEqual([
+        'Ábaco',
+        'bosque',
+        'Zorro',
+      ])
+      expect(await titles({ sort: 'author' })).toEqual([
+        'Ábaco',
+        'bosque',
+        'Zorro',
       ])
     })
 

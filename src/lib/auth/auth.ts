@@ -7,6 +7,7 @@ import { revalidateTag } from 'next/cache'
 
 import { grantAdminRole } from '@/lib/auth/admin-emails'
 import { generateAppCode } from '@/lib/auth/app-code'
+import { markPasskeyUsed } from '@/lib/auth/passkey-use'
 import { prisma } from '@/lib/prisma/prisma'
 
 // Passkeys belong to this domain: made on one, they do not work on another
@@ -66,6 +67,11 @@ export const auth = betterAuth({
       },
     }),
     passkey({
+      authentication: {
+        afterVerification: async ({ clientData }) => {
+          await markPasskeyUsed(prisma, String(clientData.id))
+        },
+      },
       origin: publicUrl?.origin,
       rpID: publicUrl?.hostname,
       rpName: 'Codex',

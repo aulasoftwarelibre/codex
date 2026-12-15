@@ -66,6 +66,62 @@ test.describe('Signing in with a passkey', () => {
     await expectSignedInAs(page, email)
   })
 
+  test('renames a passkey, then removes it and can no longer sign in with it', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('managepasskey')
+    await page.goto(await askForLink(page, request, email))
+    await expect(page).toHaveURL('/books')
+    await page.goto('/settings/profile')
+    await addVirtualAuthenticator(page)
+    await addPasskey(page)
+    await expect(passkeys(page).first()).toContainText('Nunca usada')
+
+    await page.context().clearCookies()
+    await page.goto('/signin')
+    await page
+      .getByRole('button', { name: 'Entrar con llave de acceso' })
+      .click()
+    await expectSignedInAs(page, email)
+    await page.goto('/settings/profile')
+    await expect(passkeys(page).first()).toContainText('Último uso el ')
+
+    await page.getByRole('button', { name: /^Renombrar / }).click()
+    await page
+      .getByRole('alertdialog')
+      .getByRole('textbox', { name: 'Nombre' })
+      .fill('Portátil del aula')
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Guardar' })
+      .click()
+    await expect(passkeys(page).first()).toContainText('Portátil del aula')
+    await page.reload()
+    await expect(passkeys(page).first()).toContainText('Portátil del aula')
+
+    await page.getByRole('button', { name: /^Eliminar Portátil/ }).click()
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Eliminar' })
+      .click()
+    await expect(passkeys(page)).toHaveCount(0)
+    await expect(
+      page.getByText('Aún no tienes ninguna llave de acceso.'),
+    ).toBeVisible()
+
+    await page.context().clearCookies()
+    await page.goto('/signin')
+    await page
+      .getByRole('button', { name: 'Entrar con llave de acceso' })
+      .click()
+    await expect(
+      page.getByText(
+        'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.',
+      ),
+    ).toBeVisible()
+  })
+
   test('a cancelled prompt says so and leaves the email link', async ({
     page,
   }) => {

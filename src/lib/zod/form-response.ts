@@ -40,7 +40,7 @@ const FormResponse = {
     message,
     success: true,
   }),
-  withError: <T = undefined>(error: ZodError<T>, data: T): FormResponse<T> => ({
+  withError: <T = undefined>(error: ZodError, data: T): FormResponse<T> => ({
     data,
     errors: error.issues,
     success: false,

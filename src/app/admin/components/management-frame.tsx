@@ -4,7 +4,10 @@ import { SegmentedLinks } from '@/components/ui/segmented'
 import { Heading, Muted } from '@/components/ui/text'
 
 /** Each section appears when its screen exists. */
-const sections = [{ href: '/admin/books', label: 'Libros' }]
+const sections = [
+  { href: '/admin/books', label: 'Libros' },
+  { href: '/admin/users', label: 'Usuarios' },
+]
 
 interface ManagementFrameProperties {
   actions?: ReactNode

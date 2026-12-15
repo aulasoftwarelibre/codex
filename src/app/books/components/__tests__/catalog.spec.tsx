@@ -117,6 +117,15 @@ describe('Catalog', () => {
     expect(tile('The C Language').textContent).toContain('—')
   })
 
+  it('counts the books and the available ones, in singular when there is one', () => {
+    const { unmount } = show(response([free]))
+    expect(screen.getByText('1 libro, 1 disponible')).toBeDefined()
+    unmount()
+
+    show(response([free, mine], { available: 0 }))
+    expect(screen.getByText('2 libros, 0 disponibles')).toBeDefined()
+  })
+
   it('offers to borrow only to members, and to return only to the borrower', () => {
     const { unmount } = show(
       response([free, mine, theirs]),
@@ -239,6 +248,15 @@ describe('Catalog', () => {
         scroll: false,
       }),
     )
+  })
+
+  it('says that there are no books yet when nothing filters them', () => {
+    show(response([], { total: 0 }))
+
+    expect(
+      screen.getByText('Todavía no hay libros en el catálogo.'),
+    ).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).toBeNull()
   })
 
   it('offers to remove the filters when nothing matches', async () => {

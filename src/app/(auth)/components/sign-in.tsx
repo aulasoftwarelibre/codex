@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
+import { NoticeBox } from '@/components/ui/notice-box'
 import { Heading, Muted } from '@/components/ui/text'
 import { isInstalled, isIos } from '@/lib/pwa/platform'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -51,10 +52,11 @@ function CodeForm() {
 
 interface StepProperties {
   email: string
+  linkFailed: boolean
   onRestart: (email: string) => void
 }
 
-function Step({ email, onRestart }: StepProperties) {
+function Step({ email, linkFailed, onRestart }: StepProperties) {
   const [state, action] = useActionState(
     signInAction,
     FormResponse.initialState({ email }),
@@ -100,6 +102,12 @@ function Step({ email, onRestart }: StepProperties) {
           Te enviamos un enlace de acceso al correo. No hay contraseña que
           recordar.
         </Muted>
+        {linkFailed && (
+          <NoticeBox>
+            Este enlace ya se ha usado o ha caducado. Escribe tu correo y te
+            enviamos otro.
+          </NoticeBox>
+        )}
         <TextField
           autoFocus
           defaultValue={state.data.email}
@@ -121,7 +129,7 @@ function Step({ email, onRestart }: StepProperties) {
   )
 }
 
-export function SignIn() {
+export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
   const [attempt, setAttempt] = useState({ email: '', number: 0 })
 
   return (
@@ -130,6 +138,7 @@ export function SignIn() {
         <Step
           email={attempt.email}
           key={attempt.number}
+          linkFailed={linkFailed && attempt.number === 0}
           onRestart={(email) =>
             setAttempt((current) => ({ email, number: current.number + 1 }))
           }

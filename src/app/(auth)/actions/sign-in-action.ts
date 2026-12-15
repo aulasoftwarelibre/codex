@@ -34,6 +34,8 @@ export async function signInAction(
     body: {
       email: result.data.email,
       callbackURL: '/welcome',
+      // A used or expired link comes back here with `?error=`
+      errorCallbackURL: '/signin',
     },
   })
 

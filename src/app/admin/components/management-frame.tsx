@@ -3,11 +3,10 @@ import type { ReactNode } from 'react'
 import { SegmentedLinks } from '@/components/ui/segmented'
 import { Heading, Muted } from '@/components/ui/text'
 
-/** Each section appears when its screen exists. */
 const sections = [
   { href: '/admin/books', label: 'Libros' },
-  { href: '/admin/loans', label: 'Préstamos' },
   { href: '/admin/users', label: 'Usuarios' },
+  { href: '/admin/loans', label: 'Préstamos' },
 ]
 
 interface ManagementFrameProperties {

@@ -37,7 +37,8 @@ test.describe('Bottom bar', () => {
         await page.goto('/')
         const current = bar(page).locator('[aria-current=page]')
 
-        await expect(bar(page)).toBeInViewport({ ratio: 1 })
+        // Chrome rounds a sticky offset to whole pixels: a fraction may stay out
+        await expect(bar(page)).toBeInViewport({ ratio: 0.99 })
         await expect(bar(page).getByRole('link')).toHaveText([
           'Catálogo',
           'Mis préstamos',

@@ -55,7 +55,13 @@ export function MyLoans({ history, loans }: MyLoansProperties) {
         <LoanRows>
           {loans.map((loan) => (
             <LoanRow
-              action={<LoanForm action="return" bookId={loan.bookId} />}
+              action={
+                <LoanForm
+                  action="return"
+                  bookId={loan.bookId}
+                  variant="primary"
+                />
+              }
               book={{ ...loan, id: loan.bookId }}
               detail={`${loan.authors.join(', ')} · desde el ${since.format(loan.startsAt)}`}
               href={`/books/${loan.bookId}`}

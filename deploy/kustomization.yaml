@@ -29,9 +29,10 @@ patches:
 
 # --- The rest stays as it is ---
 
-# The name carries a hash of the content, so a new value restarts Codex
+# The name carries a hash of the content, so a new value restarts Codex.
+# settings.env links to .env.production: Fleet skips files starting with a dot
 configMapGenerator:
   - name: codex-settings
     files:
-      - .env.production
+      - .env.production=settings.env
 

@@ -40,3 +40,19 @@ test.describe('as a signed-in user', () => {
     await expect(page.locator('html')).toHaveClass(/dark/)
   })
 })
+
+test.describe('from the profile', () => {
+  test.use({ storageState: USER_AUTH_FILE })
+
+  test('the chosen theme applies at once and is remembered', async ({
+    page,
+  }) => {
+    await page.goto('/settings/profile')
+
+    await page.getByText('Oscuro', { exact: true }).click()
+
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await page.reload()
+    await expect(page.getByRole('radio', { name: 'Oscuro' })).toBeChecked()
+  })
+})

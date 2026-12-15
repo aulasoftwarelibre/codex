@@ -13,6 +13,7 @@ import type {
 } from '@/core/user/dto/responses/management-users.response'
 
 const mocks = vi.hoisted(() => ({
+  deleteUser: vi.fn(),
   editUser: vi.fn(),
   enableUser: vi.fn(),
   push: vi.fn(),
@@ -28,6 +29,9 @@ vi.mock('@/core/user/infrastructure/actions/enable-user', () => ({
 }))
 vi.mock('@/core/user/infrastructure/actions/edit-user', () => ({
   editUser: mocks.editUser,
+}))
+vi.mock('@/core/user/infrastructure/actions/delete-user', () => ({
+  deleteUser: mocks.deleteUser,
 }))
 
 vi.mock('@/core/user/infrastructure/actions/register-user', () => ({
@@ -295,9 +299,11 @@ describe('ManagementUsers', () => {
       expect(sent.get('email')).toBe('alvaro.pineda@example.org')
       expect(sent.has('isMember')).toBe(true)
       expect(sent.has('isAdmin')).toBe(true)
-      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
-        scroll: false,
-      })
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
     })
 
     it('shows a repeated email next to the field and keeps the panel open', async () => {
@@ -468,6 +474,121 @@ describe('ManagementUsers', () => {
       expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
         scroll: false,
       })
+    })
+  })
+
+  describe('deleting a user', () => {
+    const dialog = () =>
+      screen.getByRole('alertdialog', { name: '¿Eliminar a Álvaro Pineda?' })
+    const confirm = () =>
+      within(dialog()).getByRole<HTMLButtonElement>('button', {
+        name: 'Eliminar usuario',
+      })
+
+    const openDialog = async (patch: Partial<ManagementUserDetails> = {}) => {
+      editing({ openLoans: 0, ...patch })
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Eliminar' }),
+      )
+    }
+
+    it('asks for their email before deleting', async () => {
+      await openDialog()
+
+      expect(dialog().textContent).toContain(
+        'Se borra su cuenta y no podrá iniciar sesión. Sus reseñas se eliminan y su histórico de préstamos se conserva sin nombre.',
+      )
+      expect(confirm().disabled).toBe(true)
+      const email = within(dialog()).getByRole('textbox', {
+        name: 'Escribe su correo para confirmar',
+      })
+      expect(email).toHaveProperty('placeholder', 'alvaro.pineda@example.org')
+
+      await userEvent.type(email, 'alvaro.pineda@example.com')
+      expect(confirm().disabled).toBe(true)
+    })
+
+    it('deletes them once the email is typed, and closes the panel', async () => {
+      mocks.deleteUser.mockResolvedValue({
+        data: {},
+        message: 'Usuario eliminado.',
+        success: true,
+      })
+      await openDialog()
+
+      await userEvent.type(
+        within(dialog()).getByRole('textbox', {
+          name: 'Escribe su correo para confirmar',
+        }),
+        'Alvaro.Pineda@example.org',
+      )
+      await userEvent.click(confirm())
+
+      const sent = mocks.deleteUser.mock.calls[0]?.[1] as FormData
+      expect(sent.get('id')).toBe('alvaro')
+      expect(sent.get('email')).toBe('Alvaro.Pineda@example.org')
+      expect(mocks.editUser).not.toHaveBeenCalled()
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
+    })
+
+    it('says why a user with open loans cannot be deleted', async () => {
+      await openDialog({ openLoans: 2 })
+
+      expect(dialog().textContent).toContain(
+        'Tiene 2 préstamos abiertos. Para eliminarlo, antes hay que registrar su devolución.',
+      )
+      expect(
+        within(dialog()).queryByRole('textbox', {
+          name: 'Escribe su correo para confirmar',
+        }),
+      ).toBeNull()
+      expect(confirm().disabled).toBe(true)
+    })
+
+    it('shows why the server refused and stays open', async () => {
+      mocks.deleteUser.mockResolvedValue({
+        data: {},
+        errors: [
+          {
+            code: 'custom',
+            message: 'Codex necesita al menos un administrador.',
+            path: ['id'],
+          },
+        ],
+        success: false,
+      })
+      await openDialog({ isAdmin: true })
+
+      await userEvent.type(
+        within(dialog()).getByRole('textbox', {
+          name: 'Escribe su correo para confirmar',
+        }),
+        'alvaro.pineda@example.org',
+      )
+      await userEvent.click(confirm())
+
+      expect(
+        await within(dialog()).findByText(
+          'Codex necesita al menos un administrador.',
+        ),
+      ).toBeTruthy()
+      expect(mocks.push).not.toHaveBeenCalled()
+    })
+
+    it('closes without deleting', async () => {
+      await openDialog()
+
+      await userEvent.click(
+        within(dialog()).getByRole('button', { name: 'Cancelar' }),
+      )
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(mocks.deleteUser).not.toHaveBeenCalled()
+      expect(panel()).toBeTruthy()
     })
   })
 })

@@ -37,6 +37,11 @@ _Avoid_: Owner, holder
 The authorisation to borrow that an admin grants to or withdraws from a user.
 _Avoid_: Enabling, activation
 
+**Delete a user**:
+To remove a user's account with their sessions and reviews. Their past loans stay in the loan history without a name. Not possible while they have a book on loan, nor for the last admin.
+_UI_: Eliminar
+_Avoid_: Withdraw (that is for books), disable
+
 ### Catalog
 
 **Catalog**:
@@ -77,7 +82,7 @@ _UI_: Devolver
 _Avoid_: Check in, release
 
 **Loan history**:
-The finished loans of a book. It names the borrower, whoever recorded the return.
+The finished loans of a book. It names the borrower, whoever recorded the return. A loan whose borrower's account was deleted stays, without a name.
 _UI_: Histórico de préstamos
 _Avoid_: Loan registry, historical loans
 

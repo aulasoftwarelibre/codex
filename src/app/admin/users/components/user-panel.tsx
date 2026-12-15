@@ -1,6 +1,8 @@
 'use client'
 
-import { useActionState, useEffect, useEffectEvent } from 'react'
+import { useActionState, useEffect, useEffectEvent, useState } from 'react'
+
+import { DeleteUserDialog } from '@/app/components/delete-user-dialog'
 
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -11,6 +13,7 @@ import { notifySuccess } from '@/components/ui/notices'
 import { PanelActions, SidePanel } from '@/components/ui/side-panel'
 import { Switch } from '@/components/ui/switch'
 import type { ManagementUserDetails } from '@/core/user/dto/responses/management-users.response'
+import { deleteUser } from '@/core/user/infrastructure/actions/delete-user'
 import {
   type EditUserForm,
   editUser,
@@ -82,6 +85,7 @@ function UserForm({ onClose, user }: UserFormProperties) {
     }),
   )
   const unnamed = user.name === user.email
+  const [isDeleting, setDeleting] = useState(false)
 
   const saved = useEffectEvent(() => {
     notifySuccess('Usuario actualizado')
@@ -91,6 +95,11 @@ function UserForm({ onClose, user }: UserFormProperties) {
   useEffect(() => {
     if (state.success) saved()
   }, [state])
+
+  const deleted = () => {
+    notifySuccess('Usuario eliminado')
+    onClose()
+  }
 
   const keepsAdmin = user.isAdmin && user.keepsAdminRole
 
@@ -137,11 +146,21 @@ function UserForm({ onClose, user }: UserFormProperties) {
         <NoticeBox>{loansWarning(user.openLoans)}</NoticeBox>
       )}
       <PanelActions>
+        <Button onPress={() => setDeleting(true)} size="sm" variant="bad">
+          Eliminar
+        </Button>
         <Button onPress={onClose} size="sm" variant="alt">
           Cancelar
         </Button>
         <SubmitButton size="sm">Guardar</SubmitButton>
       </PanelActions>
+      <DeleteUserDialog
+        action={deleteUser}
+        isOpen={isDeleting}
+        onClose={() => setDeleting(false)}
+        onDeleted={deleted}
+        user={user}
+      />
     </Form>
   )
 }

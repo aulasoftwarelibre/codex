@@ -34,6 +34,17 @@ const nextConfig = {
     return [
       { destination: '/signin', permanent: true, source: '/verify' },
       { destination: '/', permanent: true, source: '/signout' },
+      // The book page had a tab for each
+      {
+        destination: '/books/:id',
+        permanent: true,
+        source: '/books/:id/reviews',
+      },
+      {
+        destination: '/books/:id',
+        permanent: true,
+        source: '/books/:id/loans',
+      },
     ]
   },
   typescript: {

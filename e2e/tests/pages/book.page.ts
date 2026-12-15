@@ -20,6 +20,20 @@ export class BookPage {
     await this.page.goto(`/books/${id}/edit`)
   }
 
+  async open(id: string) {
+    await this.page.goto(`/books/${id}`)
+  }
+
+  async lend(id: string, email: string) {
+    await prisma.book.update({
+      data: {
+        loan: { create: { user: { connect: { email } } } },
+        state: 'LOANED',
+      },
+      where: { id },
+    })
+  }
+
   async addBook(title: string, authors: string[], isbn?: string) {
     const { id } = await prisma.book.create({
       data: {
@@ -62,7 +76,10 @@ export class BookPage {
 
   async expectStoredCover(title: string, id: string) {
     await expect(
-      this.page.getByRole('main').getByRole('img', { name: title }),
+      this.page
+        .getByRole('main')
+        .getByRole('img', { name: title })
+        .locator('img'),
     ).toHaveAttribute(
       'src',
       new RegExp(encodeURIComponent(`/api/books/${id}/cover`)),

@@ -21,7 +21,9 @@ test.describe('Editing a book', () => {
     await bookPage.editTitle('A new title')
     await bookPage.submit()
     // Assert
-    await expect(page.getByLabel('Título')).toContainText('A new title')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'A new title',
+    )
   })
 
   test('Edit the authors of a book', async ({ bookPage, page }) => {
@@ -31,7 +33,9 @@ test.describe('Editing a book', () => {
     await bookPage.editAuthors(['John Doe'])
     await bookPage.submit()
     // Assert
-    await expect(page.getByLabel('Autores')).toContainText('John Doe')
+    await expect(page.getByRole('region', { name: 'Libro' })).toContainText(
+      'John Doe',
+    )
   })
 
   test('Replace the cover of a book', async ({ bookPage, page }) => {
@@ -41,7 +45,7 @@ test.describe('Editing a book', () => {
     await bookPage.editCover('public/images/book.jpeg')
     await bookPage.submit()
     // Assert
-    await expect(page).toHaveURL(new RegExp(`/books/${index}/reviews`))
+    await expect(page).toHaveURL(new RegExp(`/books/${index}$`))
     await bookPage.expectStoredCover('A old book', index)
   })
 })

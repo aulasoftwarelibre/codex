@@ -22,6 +22,11 @@ type BookResponse = DeepReadonly<{
 
 const GENERIC_COVER = '/images/book.jpeg'
 
+/** Its own cover, or nothing if a cover has to be drawn. */
+function coverOf(book: BookResponse): string | undefined {
+  return book.image === GENERIC_COVER ? undefined : book.image
+}
+
 const BookResponse = {
   fromType: (book: BookType): BookResponse => {
     return {
@@ -58,4 +63,4 @@ const BookResponse = {
   },
 }
 
-export { BookResponse }
+export { BookResponse, coverOf }

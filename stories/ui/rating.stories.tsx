@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { Rating, Stars } from '@/components/ui/rating'
+import { Rating, ScoreSpread, Stars } from '@/components/ui/rating'
 import { bothThemes } from './both-themes'
 
 const meta = {
@@ -33,6 +33,21 @@ export const OnlyStars: Story = {
       {[1, 2, 3, 4, 5].map((value) => (
         <Stars key={value} value={value} />
       ))}
+    </div>
+  ),
+}
+
+export const Spread: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <ScoreSpread
+        counts={[
+          { reviews: 8, score: 5 },
+          { reviews: 2, score: 4 },
+          { reviews: 2, score: 3 },
+        ]}
+      />
+      <ScoreSpread counts={[]} />
     </div>
   ),
 }

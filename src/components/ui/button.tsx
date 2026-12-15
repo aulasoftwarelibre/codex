@@ -14,10 +14,13 @@ interface Look {
   className?: string
   fullWidth?: boolean
   size?: 'md' | 'sm'
-  variant?: 'primary' | 'alt' | 'bad' | 'danger'
+  /** `link`: looks like a link, for a minor action. */
+  variant?: 'primary' | 'alt' | 'bad' | 'danger' | 'link'
 }
 
 function look({ className, fullWidth, size, variant }: Look) {
+  if (variant === 'link') return cx('lnk', className)
+
   return cx(
     'btn',
     size === 'sm' && 'sm',

@@ -86,3 +86,7 @@ export const FullWidth: Story = {
     </div>
   ),
 }
+
+export const AsLink: Story = {
+  render: () => <Button variant="link">Ver los 8 préstamos</Button>,
+}

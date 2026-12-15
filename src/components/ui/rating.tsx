@@ -84,3 +84,61 @@ export function Rating({
     </span>
   )
 }
+
+type ScoreCounts = readonly { reviews: number; score: number }[]
+
+/** The average of every review, and how many there are. */
+export function averageScore(counts: ScoreCounts) {
+  const total = counts.reduce((sum, { reviews }) => sum + reviews, 0)
+  const points = counts.reduce(
+    (sum, { reviews, score }) => sum + reviews * score,
+    0,
+  )
+
+  return { average: total > 0 ? points / total : 0, total }
+}
+
+interface ScoreSpreadProperties {
+  className?: string
+  /** How many reviews gave each score. */
+  counts: ScoreCounts
+}
+
+/** The average and how many reviews gave each score, from 5 to 1. */
+export function ScoreSpread({ className, counts }: ScoreSpreadProperties) {
+  const { average, total } = averageScore(counts)
+  const byScore = [5, 4, 3, 2, 1].map((score) => ({
+    reviews: counts.find((count) => count.score === score)?.reviews ?? 0,
+    score,
+  }))
+
+  return (
+    <div className={cx('flex flex-col gap-2.5', className)}>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="score-big">
+          {total > 0 ? oneDecimal.format(average) : '—'}
+        </span>
+        <span className="text-mut">
+          {total > 0 ? `de 5, con ${reviewCount(total)}` : 'Sin reseñas'}
+        </span>
+      </div>
+      <ul aria-label="Reparto de valoraciones" className="dist">
+        {byScore.map(({ reviews, score }) => (
+          <li key={score}>
+            <span aria-hidden="true">{score}</span>
+            <span aria-hidden="true" className="bar">
+              <span
+                style={{ width: `${total > 0 ? (reviews / total) * 100 : 0}%` }}
+              />
+            </span>
+            <span aria-hidden="true">{reviews}</span>
+            <span className="sr-only">
+              {pluralize(score, 'estrella', 'estrellas')}:{' '}
+              {reviewCount(reviews)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

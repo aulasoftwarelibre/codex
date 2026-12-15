@@ -8,8 +8,8 @@ const settings = {
   BETTER_AUTH_SECRET: 'k3NfQ0vLr8sYt2WzXc6Vb9Mn4Jh7Gd1P',
   BETTER_AUTH_URL: 'https://codex.uco.test',
   DATABASE_URL: 'postgres://codex:s3creto@db.uco.test:5432/codex',
-  MAILER_SECRET: 'otro-secreto',
-  MAILER_URL: 'https://mailer.uco.test/send',
+  MAIL_FROM: 'codex@uco.test',
+  MAILER_DSN: 'smtp://codex:s3creto@smtp.uco.test:587',
   WEBMAIL_URL: 'https://webmail.uco.test',
 }
 
@@ -29,7 +29,7 @@ describe('problemsIn', () => {
 
   it.each([
     ['BETTER_AUTH_SECRET', 'DEV_SECRET_12345'],
-    ['MAILER_SECRET', 'CHANGE_ME'],
+    ['MAIL_FROM', 'codex@example.org'],
     ['BETTER_AUTH_URL', 'https://codex.example.org'],
   ])('should name %s when it keeps an example value', (name, value) => {
     const problems = problemsIn({ ...settings, [name]: value })
@@ -55,16 +55,6 @@ describe('problemsIn', () => {
   it('should refuse a short session secret', () => {
     expect(problemsIn({ ...settings, BETTER_AUTH_SECRET: 'corto' })).toEqual([
       'BETTER_AUTH_SECRET debe tener 32 caracteres o más',
-    ])
-  })
-
-  it.each([
-    'http://localhost:3000/api/mailer',
-    'https://codex.uco.test/api/mailer/',
-  ])('should ask for the SMTP settings when the mailer is %s', (url) => {
-    expect(problemsIn({ ...settings, MAILER_URL: url })).toEqual([
-      'Falta MAILER_DSN',
-      'Falta MAIL_FROM',
     ])
   })
 })

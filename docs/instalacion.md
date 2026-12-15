@@ -11,7 +11,7 @@ Necesitas:
 - Un clúster gestionado con Rancher, con un controlador de Ingress, y su _kubeconfig_: en Rancher, abre el clúster y pulsa **Download KubeConfig**.
 - Un servidor PostgreSQL 16 y una cuenta de administrador en él.
 - Un nombre de dominio que apunte al clúster y su certificado HTTPS, o cert-manager en el clúster.
-- Un servicio de correo: uno propio que acepte las peticiones de Codex o un servidor SMTP (paso 4).
+- Un servidor SMTP que acepte el correo de Codex (paso 4).
 - Permiso de administración en el repositorio, para configurar la publicación (paso 6).
 - En tu equipo: `git`, `kubectl`, [mise](https://mise.jdx.dev) y las herramientas de PostgreSQL (`psql`, `pg_dump` y `pg_restore`) en la versión 16, la del servidor. Las posteriores no sirven para restaurar: usan opciones que PostgreSQL 16 rechaza.
 
@@ -75,62 +75,30 @@ Todos los ajustes están en `deploy/.env.production`, cifrados. Solo se abren co
 mise run settings:create
 ```
 
-Este comando genera `BETTER_AUTH_SECRET` y `MAILER_SECRET`. El resto se escribe uno a uno. Si omites el valor, el comando lo pide sin mostrarlo y no queda en el historial de la terminal. Hazlo así con los que lleven contraseña:
+Este comando genera `BETTER_AUTH_SECRET`. El resto se escribe uno a uno. Si omites el valor, el comando lo pide sin mostrarlo y no queda en el historial de la terminal. Hazlo así con los que lleven contraseña:
 
 ```bash
 mise run settings:set DATABASE_URL
 ```
 
-Su valor es `postgres://codex:CONTRASEÑA@db.example.org:5432/codex`. Si la contraseña tiene caracteres especiales, codifícalos (`@` es `%40`).
+Su valor es `postgres://codex:CONTRASEÑA@db.example.org:5432/codex`. Si la contraseña tiene caracteres especiales, codifícalos (`@` es `%40`). Lo mismo con el servidor de correo:
+
+```bash
+mise run settings:set MAILER_DSN
+```
+
+Su valor es `smtp://USUARIO:CONTRASEÑA@smtp.example.org:587`.
 
 ```bash
 mise run settings:set BETTER_AUTH_URL https://codex.example.org
 mise run settings:set ADMIN_EMAILS persona@example.org
+mise run settings:set MAIL_FROM codex@example.org
 mise run settings:set WEBMAIL_URL https://webmail.example.org
 ```
 
-`ADMIN_EMAILS` decide quién es el primer administrador: cada correo de la lista, separada por comas, recibe ese papel al iniciar sesión. El formulario de acceso solo admite direcciones `@uco.es`.
+`ADMIN_EMAILS` decide quién es el primer administrador: cada correo de la lista, separada por comas, recibe ese papel al iniciar sesión. El formulario de acceso solo admite direcciones `@uco.es`, y Codex solo envía correo a ellas. `MAIL_FROM` es el remitente de los enlaces de acceso.
 
 La explicación de cada variable está en [`deploy/.env.production.example`](../deploy/.env.production.example).
-
-### El correo
-
-Codex envía una petición a `MAILER_URL` por cada enlace de acceso. Elige una de estas dos formas.
-
-**Con un servicio de correo externo.** Escribe su dirección y la contraseña que espera:
-
-```bash
-mise run settings:set MAILER_URL https://correo.example.org/enviar
-mise run settings:set MAILER_SECRET
-```
-
-Codex le envía exactamente esto:
-
-```http
-POST /enviar HTTP/1.1
-Host: correo.example.org
-Authorization: Bearer <MAILER_SECRET>
-Content-Type: application/json
-
-{"identifier":"persona@uco.es","url":"https://codex.example.org/api/auth/magic-link/verify?token=…&callbackURL=…"}
-```
-
-- `identifier` es el destinatario y `url`, el enlace que debe recibir sin cambios. El servicio redacta el mensaje.
-- Debe responder con un código 2xx. Codex no lee el cuerpo de la respuesta ni reintenta el envío.
-- El enlace caduca a los cinco minutos y sirve una sola vez, así que el envío no puede esperar.
-- El servicio debe rechazar las peticiones con otra contraseña y los destinatarios a los que no quiera escribir.
-
-`MAILER_DSN` y `MAIL_FROM` no hacen falta.
-
-**Con el servicio de correo de Codex.** Codex redacta el mensaje y lo entrega a un servidor SMTP. Se llama a sí mismo, por lo que la dirección es siempre la misma. Solo escribe a direcciones `@uco.es`.
-
-```bash
-mise run settings:set MAILER_URL http://localhost:3000/api/mailer
-mise run settings:set MAIL_FROM codex@example.org
-mise run settings:set MAILER_DSN
-```
-
-El valor de `MAILER_DSN` es `smtp://USUARIO:CONTRASEÑA@smtp.example.org:587`. Conserva el `MAILER_SECRET` que se generó.
 
 ### Revisar los ajustes
 
@@ -370,7 +338,7 @@ kubectl apply -k deploy
 kubectl -n codex rollout status deployment/codex
 ```
 
-Guarda la clave nueva como en el paso 5. La antigua sigue abriendo las versiones anteriores del archivo, que permanecen en el historial de git. Si se ha filtrado, cambia también las contraseñas que contiene: la de la base de datos, `BETTER_AUTH_SECRET`, `MAILER_SECRET` y `MAILER_DSN`.
+Guarda la clave nueva como en el paso 5. La antigua sigue abriendo las versiones anteriores del archivo, que permanecen en el historial de git. Si se ha filtrado, cambia también las contraseñas que contiene: la de la base de datos, `BETTER_AUTH_SECRET` y la de `MAILER_DSN`.
 
 ### Ejecutar un comando con los ajustes de producción
 
@@ -434,8 +402,7 @@ kubectl -n codex logs deployment/codex
 | El pod espera con `CreateContainerConfigError` | Falta el secreto `codex-key`: créalo como en el paso 6. |
 | `ImagePullBackOff` | La imagen del `digest` no está publicada o el paquete no es público. |
 | El GitRepo `codex` no llega a `1/1` | `kubectl -n fleet-local get bundles` muestra el motivo. |
-| El correo no llega y el registro dice `The mailer answered …` | El servicio de `MAILER_URL` rechazó el envío. Con 401, `MAILER_SECRET` no coincide. Con 502 y el correo de Codex, el registro dice también `Mail not sent` y el motivo: revisa `MAILER_DSN` y `MAIL_FROM`. |
-| El correo no llega y el registro dice `fetch failed` | Codex no llega a `MAILER_URL`. |
-| El correo no llega y el registro no dice nada | El servicio lo aceptó: busca en la carpeta de correo no deseado y en el registro del servidor de correo. |
+| El correo no llega y el registro dice `Mail not sent` | El servidor SMTP rechazó el envío o Codex no llega a él. El código que acompaña al mensaje dice por qué: revisa `MAILER_DSN` y `MAIL_FROM`. |
+| El correo no llega y el registro no dice nada | El servidor SMTP lo aceptó: busca en la carpeta de correo no deseado y en el registro del servidor de correo. |
 | El enlace lleva a otra dirección | Corrige `BETTER_AUTH_URL`, aplica y pide otro enlace. |
 | Al enviar un formulario aparece `Invalid Server Actions request` | `BETTER_AUTH_URL` no es la dirección que se abre en el navegador. |

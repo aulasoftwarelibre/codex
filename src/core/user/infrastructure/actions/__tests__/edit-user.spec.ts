@@ -10,10 +10,12 @@ import {
 } from '@/core/user/infrastructure/actions/edit-user'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { auth } from '@/lib/auth/auth'
+import { sendSignInLink } from '@/lib/mailer/send-sign-in-link'
 import { prisma } from '@/lib/prisma/prisma'
 import { gravatar } from '@/lib/utils/gravatar'
 import { FormResponse, fieldError } from '@/lib/zod/form-response'
 
+vi.mock('@/lib/mailer/send-sign-in-link', () => ({ sendSignInLink: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), updateTag: vi.fn() }))
 vi.mock('@/core/user/infrastructure/actions/me', () => ({ me: vi.fn() }))
@@ -77,10 +79,6 @@ const stored = (id: string) => prisma.user.findUniqueOrThrow({ where: { id } })
 
 /** A real sign-in through the emailed link: the cookie of its session. */
 async function signIn(email: string): Promise<string> {
-  const mailer = vi.fn(async (_url: string, _init: RequestInit) =>
-    Response.json({ success: true }),
-  )
-  vi.stubGlobal('fetch', mailer)
   await auth.handler(
     new Request(`${BASE_URL}/api/auth/sign-in/magic-link`, {
       body: JSON.stringify({ callbackURL: '/', email }),
@@ -88,7 +86,7 @@ async function signIn(email: string): Promise<string> {
       method: 'POST',
     }),
   )
-  const { url } = JSON.parse(mailer.mock.calls[0]?.[1].body as string)
+  const [{ url }] = vi.mocked(sendSignInLink).mock.lastCall ?? [{ url: '' }]
   const response = await auth.handler(new Request(url))
   vi.unstubAllGlobals()
 
@@ -104,7 +102,6 @@ const sessionOf = (cookie: string) =>
 describe('editUser', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubEnv('MAILER_URL', `${BASE_URL}/api/mailer/`)
     vi.stubEnv('ADMIN_EMAILS', '')
     signInAs(ADMIN)
   })

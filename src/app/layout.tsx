@@ -17,14 +17,14 @@ import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
 import { THEME_COLORS } from '@/lib/pwa/theme-colors'
+import { publicUrl } from '@/lib/settings/public-url'
 import { gravatar } from '@/lib/utils/gravatar'
 
 const DESCRIPTION = 'Biblioteca del Aula de Software Libre'
 
 export async function generateMetadata(): Promise<Metadata> {
-  // The image is built once for every environment: the domain is read at runtime
+  // metadataBase takes the domain from the running server, not from the build
   await connection()
-  const publicUrl = process.env.BETTER_AUTH_URL
 
   return {
     appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
         { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
       ],
     },
-    metadataBase: publicUrl ? new URL(publicUrl) : undefined,
+    metadataBase: publicUrl(),
     openGraph: {
       ...SITE_OPEN_GRAPH,
       description: DESCRIPTION,

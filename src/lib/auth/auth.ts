@@ -17,11 +17,10 @@ import {
 import { generateAppCode } from '@/lib/auth/app-code'
 import { markPasskeyUsed } from '@/lib/auth/passkey-use'
 import { prisma } from '@/lib/prisma/prisma'
+import { publicUrl } from '@/lib/settings/public-url'
 
 // Passkeys belong to this domain: made on one, they do not work on another
-const publicUrl = process.env.BETTER_AUTH_URL
-  ? new URL(process.env.BETTER_AUTH_URL)
-  : undefined
+const domain = publicUrl()
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -107,8 +106,8 @@ export const auth = betterAuth({
           await markPasskeyUsed(prisma, String(clientData.id))
         },
       },
-      origin: publicUrl?.origin,
-      rpID: publicUrl?.hostname,
+      origin: domain?.origin,
+      rpID: domain?.hostname,
       rpName: 'Codex',
     }),
     oneTimeToken({

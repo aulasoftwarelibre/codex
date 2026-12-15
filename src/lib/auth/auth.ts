@@ -64,7 +64,7 @@ export const auth = betterAuth({
                 where: { credentialID },
               })
             : null
-        if (owner && isAdminEmail(owner.user.email)) {
+        if (owner && isAdminEmail(owner.user.email ?? '')) {
           throw new APIError('FORBIDDEN')
         }
       }

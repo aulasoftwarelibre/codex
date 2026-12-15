@@ -140,7 +140,7 @@ describe('Header', () => {
 
 describe('User menu', () => {
   const own = ['Mi perfil', 'Mis préstamos', 'Escanear']
-  const end = ['Tema oscuro', 'Cerrar sesión']
+  const end = ['Tema oscuro', 'Acerca de', 'Cerrar sesión']
 
   it('shows a user who is not a member their own pages', async () => {
     const menu = await openMenu(person())
@@ -199,6 +199,21 @@ describe('User menu', () => {
     await openMenu({ ...person(), name: '' })
 
     expect(screen.getAllByText('marta@example.org')).toHaveLength(1)
+  })
+
+  it('shows the credits in «Acerca de»', async () => {
+    await openMenu(person())
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Acerca de' }))
+    const dialog = screen.getByRole('dialog', { name: 'Acerca de Codex' })
+
+    expect(
+      within(dialog).getByRole('link', { name: 'Aula de Software Libre' }),
+    ).toBeTruthy()
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cerrar' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('signs out in one step', async () => {

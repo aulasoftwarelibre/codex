@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 
+import { About } from '@/app/components/about'
 import { managementLinks, sections } from '@/app/components/sections'
 import { Avatar, AvatarButton } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -56,6 +57,7 @@ export function UserMenu({ loans, signOut, user }: UserMenuProperties) {
   const [, startTransition] = useTransition()
   const installWay = useInstallWay()
   const [showSteps, setShowSteps] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
 
   const onSignOut = () =>
     startTransition(async () => {
@@ -139,11 +141,15 @@ export function UserMenu({ loans, signOut, user }: UserMenuProperties) {
         >
           Tema oscuro
         </MenuSwitch>
+        <MenuItem icon="info" onAction={() => setShowAbout(true)}>
+          Acerca de
+        </MenuItem>
         <MenuItem icon="sign-out" onAction={onSignOut} variant="danger">
           Cerrar sesión
         </MenuItem>
       </Menu>
       <InstallSteps isOpen={showSteps} onClose={() => setShowSteps(false)} />
+      <About isOpen={showAbout} onClose={() => setShowAbout(false)} />
     </>
   )
 }

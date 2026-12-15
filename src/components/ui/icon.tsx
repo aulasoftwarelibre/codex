@@ -12,6 +12,12 @@ const icons = {
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   down: <path d="m6 9 6 6 6-6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v6M12 7.5v.5" />
+    </>
+  ),
   install: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   loans: <path d="M4 8h14l-4-4M20 16H6l4 4" />,
   mail: <path d="M3 6h18v12H3zM3 7l9 7 9-7" />,

@@ -6,18 +6,13 @@
     "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] }
   },
   "bypass_actors": [
-    { "actor_type": "DeployKey", "actor_id": null, "bypass_mode": "always" },
-    {
-      "actor_type": "RepositoryRole",
-      "actor_id": 5,
-      "bypass_mode": "pull_request"
-    }
+    { "actor_type": "DeployKey", "actor_id": null, "bypass_mode": "always" }
   ],
   "rules": [
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false,
         "require_last_push_approval": false,

@@ -59,7 +59,7 @@ jobs:
             --source-ref refs/heads/main \
             --deny-self-hosted-runners
       # The deploy key is the only one the main ruleset lets push without a pull request
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           ssh-key: ${{ secrets.DEPLOY_KEY }}

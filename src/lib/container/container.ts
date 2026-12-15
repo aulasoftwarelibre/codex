@@ -12,6 +12,7 @@ import { FindManagementBooksQuery } from '@/core/book/infrastructure/queries/fin
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
 import { UnitOfWorkPrisma } from '@/core/common/infrastructure/services/unit-of-work-prisma'
+import { FindLendingQuery } from '@/core/loan/infrastructure/queries/find-lending.query'
 import { FindManagementLoansQuery } from '@/core/loan/infrastructure/queries/find-management-loans.query'
 import { FindMyLoansQuery } from '@/core/loan/infrastructure/queries/find-my-loans.query'
 import { GetHistoricalLoansQuery } from '@/core/loan/infrastructure/queries/get-historical-loans.query'
@@ -50,6 +51,7 @@ const Container = {
       findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
       findBookCover: new FindBookCoverQuery(prisma),
       findCatalog,
+      findLending: new FindLendingQuery(prisma),
       findManagementBooks: new FindManagementBooksQuery(findCatalog),
       findManagementLoans: new FindManagementLoansQuery(prisma),
       findManagementUsers: new FindManagementUsersQuery(prisma),

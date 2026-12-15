@@ -8,6 +8,10 @@ import {
   parseManagementLoansRequest,
 } from '@/core/loan/dto/requests/management-loans.request'
 import type { ManagementLoansResponse } from '@/core/loan/dto/responses/management-loans.response'
+import {
+  findLendableBooks,
+  lendBook,
+} from '@/core/loan/infrastructure/actions/lend-book'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }))
@@ -17,6 +21,10 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/core/loan/infrastructure/actions/loan-actions', () => ({
   loanAction: vi.fn(),
+}))
+vi.mock('@/core/loan/infrastructure/actions/lend-book', () => ({
+  findLendableBooks: vi.fn(),
+  lendBook: vi.fn(),
 }))
 vi.mock('@/components/ui/notices', () => ({
   notifyError: vi.fn(),
@@ -233,5 +241,88 @@ describe('ManagementLoans', () => {
     show(data({ loans: [], total: 0 }))
 
     expect(screen.getByText('Ningún préstamo abierto.')).toBeDefined()
+  })
+
+  describe('registering a loan', () => {
+    const members = [
+      { email: 'inigo@example.org', id: 'inigo', name: 'Íñigo Serrano' },
+      { email: 'lucia@example.org', id: 'lucia', name: 'Lucía Romero' },
+    ]
+    const ddd = {
+      authors: ['Eric Evans'],
+      id: 'ddd',
+      title: 'Domain-Driven Design',
+    }
+
+    it('opens the panel from the address', () => {
+      show()
+
+      expect(
+        screen
+          .getByRole('link', { name: /Registrar préstamo/ })
+          .getAttribute('href'),
+      ).toBe('/admin/loans?panel=new')
+      expect(screen.queryByRole('form', { name: 'Registrar préstamo' })).toBe(
+        null,
+      )
+    })
+
+    it('shows the book chosen by scanning and leads to the scanner', () => {
+      render(
+        <ManagementLoans
+          data={data()}
+          panel={{ book: ddd, members }}
+          request={parseManagementLoansRequest({ book: 'ddd', panel: 'new' })}
+        />,
+      )
+
+      const form = screen.getByRole('form', { name: 'Registrar préstamo' })
+      expect(
+        (within(form).getByRole('combobox') as HTMLInputElement).value,
+      ).toBe('Domain-Driven Design')
+      expect(
+        within(form)
+          .getByRole('link', { name: 'Escanear código de barras' })
+          .getAttribute('href'),
+      ).toBe('/scan?lend=1')
+    })
+
+    it('registers the loan for the book and member chosen and closes', async () => {
+      vi.mocked(lendBook).mockResolvedValue({
+        data: { bookId: 'ddd', userId: 'inigo' },
+        message: 'Préstamo registrado.',
+        success: true,
+      })
+      vi.mocked(findLendableBooks).mockResolvedValue([ddd])
+      render(
+        <ManagementLoans
+          data={data()}
+          panel={{ members }}
+          request={parseManagementLoansRequest({ panel: 'new' })}
+        />,
+      )
+      const form = screen.getByRole('form', { name: 'Registrar préstamo' })
+
+      await userEvent.type(within(form).getByRole('combobox'), 'domain')
+      await userEvent.click(
+        await screen.findByRole('option', { name: /Domain/ }),
+      )
+      await userEvent.click(within(form).getByRole('button', { name: /Socio/ }))
+      await userEvent.click(
+        await screen.findByRole('option', { name: /Íñigo/ }),
+      )
+      await userEvent.click(
+        within(form).getByRole('button', { name: 'Registrar' }),
+      )
+
+      await vi.waitFor(() => expect(lendBook).toHaveBeenCalled())
+      const sent = vi.mocked(lendBook).mock.calls[0]?.[1] as FormData
+      expect([sent.get('bookId'), sent.get('userId')]).toEqual(['ddd', 'inigo'])
+      await vi.waitFor(() =>
+        expect(navigation.push).toHaveBeenCalledWith('/admin/loans', {
+          scroll: false,
+        }),
+      )
+    })
   })
 })

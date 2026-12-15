@@ -67,7 +67,7 @@ _UI_: Préstamo
 _Avoid_: Reservation, checkout, rental
 
 **Borrow**:
-To take an available book, opening a loan.
+To take an available book, opening a loan. An admin can also do it on a member's behalf, when the member takes the book in person; the loan then belongs to the member.
 _UI_: Pedir prestado
 _Avoid_: Reserve, loan (as a verb)
 

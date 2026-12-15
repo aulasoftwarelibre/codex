@@ -4,13 +4,15 @@ import { useState } from 'react'
 
 import { Avatar } from '@/components/ui/avatar'
 import { Button, type ButtonProperties } from '@/components/ui/button'
-import { ConfirmDialog, Dialog, DialogActions } from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ui/dialog'
 import { SelectField, TextAreaField } from '@/components/ui/fields'
+import { NoticeBox } from '@/components/ui/notice-box'
 import { notifyError, notifySuccess } from '@/components/ui/notices'
 import { Who } from '@/components/ui/who'
 import type { BookResponse } from '@/core/book/dto/responses/book.response'
 import {
   restoreBook,
+  returnAndWithdrawBook,
   withdrawBook,
 } from '@/core/book/infrastructure/actions/withdraw-book'
 import { daysSince, longDate } from '@/lib/utils/dates'
@@ -49,26 +51,11 @@ function sinceWhen(startsAt: Date, now: Date) {
     : `Desde el ${longDate(startsAt)}, hace ${pluralize(days, 'día', 'días')}`
 }
 
-function OnLoan({
-  book,
-  isOpen,
-  now,
-  onClose,
-}: {
-  book: WithdrawnBook
-  isOpen: boolean
-  now: Date
-  onClose: () => void
-}) {
+function LoanDetails({ book, now }: { book: WithdrawnBook; now: Date }) {
   const borrower = book.loan?.user
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onClose={onClose}
-      role="alertdialog"
-      title="Este libro está prestado"
-    >
+    <>
       <p>
         Para dar de baja «{book.title}» antes hay que registrar su devolución.
       </p>
@@ -83,12 +70,11 @@ function OnLoan({
           />
         </div>
       )}
-      <DialogActions>
-        <Button onPress={onClose} variant="alt">
-          Cancelar
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <NoticeBox>
+        Si se ha perdido, devuélvelo y dalo de baja con el motivo «Perdido». El
+        préstamo queda en el histórico.
+      </NoticeBox>
+    </>
   )
 }
 
@@ -107,7 +93,7 @@ export function WithdrawBook({
 
   async function confirm(data: FormData) {
     data.set('bookId', book.id)
-    const result = await withdrawBook(
+    const result = await (book.loan ? returnAndWithdrawBook : withdrawBook)(
       FormResponse.initialState({ bookId: book.id, reason: '' }),
       data,
     )
@@ -132,41 +118,42 @@ export function WithdrawBook({
       >
         {label}
       </Button>
-      {book.loan ? (
-        <OnLoan
-          book={book}
-          isOpen={isOpen}
-          now={now ?? new Date()}
-          onClose={close}
-        />
-      ) : (
-        <ConfirmDialog
-          action={confirm}
-          confirmLabel="Dar de baja"
-          isOpen={isOpen}
-          onClose={close}
-          pendingLabel="Dando de baja"
-          title={`¿Dar de baja «${book.title}»?`}
-        >
+      <ConfirmDialog
+        action={confirm}
+        confirmLabel={book.loan ? 'Devolver y dar de baja' : 'Dar de baja'}
+        isOpen={isOpen}
+        onClose={close}
+        pendingLabel={
+          book.loan ? 'Devolviendo y dando de baja' : 'Dando de baja'
+        }
+        title={
+          book.loan
+            ? 'Este libro está prestado'
+            : `¿Dar de baja «${book.title}»?`
+        }
+      >
+        {book.loan ? (
+          <LoanDetails book={book} now={now ?? new Date()} />
+        ) : (
           <p>
             Dejará de verse en el catálogo. Se conservan su histórico de
             préstamos y sus reseñas, y podrás restaurarlo desde Gestión, en «De
             baja».
           </p>
-          <SelectField
-            defaultValue="LOST"
-            label="Motivo"
-            name="reason"
-            options={reasonOptions}
-          />
-          <TextAreaField
-            label="Nota"
-            name="note"
-            placeholder="Opcional"
-            rows={2}
-          />
-        </ConfirmDialog>
-      )}
+        )}
+        <SelectField
+          defaultValue="LOST"
+          label="Motivo"
+          name="reason"
+          options={reasonOptions}
+        />
+        <TextAreaField
+          label="Nota"
+          name="note"
+          placeholder="Opcional"
+          rows={2}
+        />
+      </ConfirmDialog>
     </>
   )
 }

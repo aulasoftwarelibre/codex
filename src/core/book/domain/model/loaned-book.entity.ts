@@ -1,4 +1,5 @@
 import { Book, BookState } from '@/core/book/domain/model/book.entity'
+import type { Withdrawal } from '@/core/book/domain/model/withdrawal'
 import { DomainError } from '@/core/common/domain/errors/domain-error'
 import type { BookId } from '@/core/common/domain/value-objects/book-id'
 import type { FullNames } from '@/core/common/domain/value-objects/fullnames'
@@ -31,6 +32,16 @@ export class LoanedBook extends Book {
     }
 
     this._state = BookState.AVAILABLE
+
+    return returnBookService.with(this)
+  }
+
+  async withdraw(
+    returnBookService: ReturnBookService,
+    withdrawal: Withdrawal,
+  ): Promise<void> {
+    this._state = BookState.WITHDRAWN
+    this._withdrawal = withdrawal
 
     return returnBookService.with(this)
   }

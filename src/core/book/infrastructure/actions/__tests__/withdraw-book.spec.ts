@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
+import { ReturnAndWithdrawBookUseCase } from '@/core/book/application/return-and-withdraw-book.use-case'
 import {
   restoreBook,
+  returnAndWithdrawBook,
   withdrawBook,
 } from '@/core/book/infrastructure/actions/withdraw-book'
+import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
+import { LoansPrisma } from '@/core/loan/infrastructure/services/loans-prisma.repository'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { prisma } from '@/lib/prisma/prisma'
@@ -36,6 +39,13 @@ function formData(values: Record<string, string>) {
 
 function withdraw(values: Record<string, string>) {
   return withdrawBook(
+    FormResponse.initialState({ bookId: '', note: '', reason: '' }),
+    formData(values),
+  )
+}
+
+function returnAndWithdraw(values: Record<string, string>) {
+  return returnAndWithdrawBook(
     FormResponse.initialState({ bookId: '', note: '', reason: '' }),
     formData(values),
   )
@@ -234,5 +244,100 @@ describe('restoreBook', () => {
 
     expect(response.success).toBe(false)
     expect((await stored(GONE)).state).toBe('WITHDRAWN')
+  })
+})
+
+describe('returnAndWithdrawBook', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    signInAs(ADMIN)
+  })
+
+  it('closes the loan and withdraws the book together', async () => {
+    await lent()
+
+    const response = await returnAndWithdraw({
+      bookId: LENT,
+      note: 'No aparece',
+      reason: 'LOST',
+    })
+
+    expect(response.success).toBe(true)
+    expect(await stored(LENT)).toMatchObject({
+      state: 'WITHDRAWN',
+      withdrawnNote: 'No aparece',
+      withdrawnReason: 'LOST',
+    })
+    expect(await prisma.loan.count()).toBe(0)
+  })
+
+  it('keeps the loan in the history under the borrower', async () => {
+    await lent()
+    const borrower = await prisma.user.findUniqueOrThrow({
+      where: { email: 'lucia@example.org' },
+    })
+
+    await returnAndWithdraw({ bookId: LENT, reason: 'LOST' })
+
+    const history = await prisma.loanRegistry.findMany()
+    expect(history).toHaveLength(1)
+    expect(history[0]).toMatchObject({ bookId: LENT, userId: borrower.id })
+    expect(history[0]?.finishedAt).toBeInstanceOf(Date)
+  })
+
+  it('changes nothing when the withdrawal cannot be saved', async () => {
+    await lent()
+    const failing = new ReturnAndWithdrawBookUseCase({
+      run: (work) =>
+        prisma.$transaction((transaction) => {
+          const books = new BooksPrisma(transaction)
+          books.save = () => Promise.reject(new Error('boom'))
+
+          return work({ books, loans: new LoansPrisma(transaction) })
+        }),
+    })
+
+    await expect(
+      failing.with({ bookId: LENT, reason: 'LOST' }),
+    ).rejects.toThrow()
+
+    expect((await stored(LENT)).state).toBe('LOANED')
+    expect(await prisma.loan.count()).toBe(1)
+    expect(await prisma.loanRegistry.count()).toBe(0)
+  })
+
+  it('tells the admin that the book was returned in the meantime', async () => {
+    await available(LENT)
+
+    const response = await returnAndWithdraw({ bookId: LENT, reason: 'LOST' })
+
+    expect(message(response)).toBe(
+      'Este libro ya no está prestado: puede que lo hayan devuelto. Recarga la página.',
+    )
+    expect((await stored(LENT)).state).toBe('AVAILABLE')
+  })
+
+  it('refuses a reason it does not know, keeping the loan', async () => {
+    await lent()
+
+    const response = await returnAndWithdraw({ bookId: LENT, reason: 'BURNT' })
+
+    expect(response.success).toBe(false)
+    expect(await prisma.loan.count()).toBe(1)
+  })
+
+  it.each([
+    ['a visitor', undefined],
+    ['a user', USER],
+    ['a member', MEMBER],
+  ])('is only for admins, not %s', async (_who, roles) => {
+    await lent()
+    signInAs(roles)
+
+    const response = await returnAndWithdraw({ bookId: LENT, reason: 'LOST' })
+
+    expect(response.success).toBe(false)
+    expect((await stored(LENT)).state).toBe('LOANED')
+    expect(await prisma.loan.count()).toBe(1)
   })
 })

@@ -68,6 +68,40 @@ export async function withdrawBook(
   return FormResponse.success(result.data, 'El libro se ha dado de baja.')
 }
 
+export async function returnAndWithdrawBook(
+  previousState: FormResponse<WithdrawBookForm>,
+  formData: FormData,
+): Promise<FormResponse<WithdrawBookForm>> {
+  if (!(await isAdmin())) {
+    return FormResponse.custom(['general'], FORBIDDEN, previousState.data)
+  }
+
+  const result = WithdrawSchema.safeParse(Object.fromEntries(formData))
+
+  if (!result.success) {
+    return FormResponse.withError(result.error, previousState.data)
+  }
+
+  try {
+    await container.returnAndWithdrawBook.with(
+      WithdrawBookRequest.with(result.data),
+    )
+  } catch (error) {
+    return failure(
+      error,
+      result.data,
+      'No se ha podido devolver y dar de baja el libro.',
+    )
+  }
+
+  refresh(result.data.bookId)
+
+  return FormResponse.success(
+    result.data,
+    'El libro se ha devuelto y dado de baja.',
+  )
+}
+
 export async function restoreBook(
   previousState: FormResponse<RestoreBookForm>,
   formData: FormData,

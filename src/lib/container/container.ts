@@ -2,6 +2,7 @@ import { CreateBookUseCase } from '@/core/book/application/create-book.use-case'
 import { EditBookUseCase } from '@/core/book/application/edit-book.use-case'
 import { LoanBookUseCase } from '@/core/book/application/loan-book-use.case'
 import { RestoreBookUseCase } from '@/core/book/application/restore-book.use-case'
+import { ReturnAndWithdrawBookUseCase } from '@/core/book/application/return-and-withdraw-book.use-case'
 import { ReturnBookUseCase } from '@/core/book/application/return-book.use-case'
 import { SetBookCoverUseCase } from '@/core/book/application/set-book-cover.use-case'
 import { WithdrawBookUseCase } from '@/core/book/application/withdraw-book.use-case'
@@ -72,6 +73,7 @@ const Container = {
       loanBook: new LoanBookUseCase(unitOfWork),
       registerUser: new RegisterUserCommand(prisma),
       restoreBook: new RestoreBookUseCase(books),
+      returnAndWithdrawBook: new ReturnAndWithdrawBookUseCase(unitOfWork),
       returnBook: new ReturnBookUseCase(unitOfWork),
       setBookCover: new SetBookCoverUseCase(bookCovers),
       updateSetting: new UpdateSettingUseCase(users),

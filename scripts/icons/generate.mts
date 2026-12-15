@@ -10,7 +10,7 @@ if (!style) throw new Error('codex.svg has no <style>')
 const light = `${style}.bg{fill:#f6f6f3}`
 // Only the SVG favicon follows the theme: launchers keep the light icon
 const dark =
-  '@media (prefers-color-scheme:dark){.bg{fill:#1c1f1e}.ink{fill:#f1f3f0}.acc{fill:#5fdc9c}}'
+  '@media (prefers-color-scheme:dark){.bg{fill:#1c1f1e}.ink{fill:#f1f3f0}.acc{fill:#7ce6b0}}'
 
 type Mark = 'wordmark' | 'mark'
 

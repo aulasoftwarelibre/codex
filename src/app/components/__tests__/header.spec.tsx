@@ -19,11 +19,12 @@ const navigation = vi.hoisted(() => ({
   pathname: '/books',
   push: vi.fn(),
   query: '',
+  replace: vi.fn(),
 }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => navigation.pathname,
-  useRouter: () => ({ push: navigation.push }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
   useSearchParams: () => new URLSearchParams(navigation.query),
 }))
 const signOut = vi.fn<() => Promise<void>>()
@@ -253,7 +254,7 @@ describe('Search box', () => {
 
     await userEvent.type(box(), ' c & perl {Enter}')
 
-    expect(navigation.push).toHaveBeenCalledWith('/books?query=c%20%26%20perl')
+    expect(navigation.push).toHaveBeenCalledWith('/books?query=c+%26+perl')
   })
 
   it('leads to the catalog when it is empty', async () => {
@@ -262,6 +263,53 @@ describe('Search box', () => {
     await userEvent.type(box(), '{Enter}')
 
     expect(navigation.push).toHaveBeenCalledWith('/books')
+  })
+
+  it('keeps the filters of the catalog and starts again from the first books', async () => {
+    navigation.query = 'state=lent&sort=score&shown=24'
+    render(page())
+
+    await userEvent.type(box(), 'perl{Enter}')
+
+    expect(navigation.push).toHaveBeenCalledWith(
+      '/books?state=lent&sort=score&query=perl',
+    )
+  })
+
+  it('filters the catalog while typing', async () => {
+    navigation.query = 'state=free'
+    render(page())
+
+    await userEvent.type(box(), 'perl')
+
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenLastCalledWith(
+        '/books?state=free&query=perl',
+        { scroll: false },
+      ),
+    )
+    expect(navigation.push).not.toHaveBeenCalled()
+  })
+
+  it('waits for Enter outside the catalog', async () => {
+    navigation.pathname = '/settings/profile'
+    render(page())
+
+    await userEvent.type(box(), 'perl')
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    expect(navigation.replace).not.toHaveBeenCalled()
+    expect(navigation.push).not.toHaveBeenCalled()
+  })
+
+  it('keeps what is being typed when the address catches up', async () => {
+    const { rerender } = render(page())
+
+    await userEvent.type(box(), 'perl ')
+    navigation.query = 'query=perl'
+    rerender(page())
+
+    expect(box().value).toBe('perl ')
   })
 
   it('shows the search of the page, also when it changes', () => {

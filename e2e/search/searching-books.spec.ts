@@ -41,6 +41,26 @@ test.describe('Searching books', () => {
     await expect(catalogPage.book('A example book')).toBeVisible()
   })
 
+  test('Search as you type, filter and reload the same catalog', async ({
+    catalogPage,
+    page,
+  }) => {
+    // Arrange
+    await catalogPage.goto()
+    const box = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
+    // Act
+    await box.fill('example')
+    await expect(page).toHaveURL('/books?query=example')
+    await page.getByRole('radio', { name: /Disponibles/ }).click()
+    // Assert
+    await expect(page).toHaveURL('/books?query=example&state=free')
+    await page.reload()
+    await expect(box).toHaveValue('example')
+    await expect(page.getByRole('radio', { name: /Disponibles/ })).toBeChecked()
+    await expect(catalogPage.book('A example book')).toBeVisible()
+    await expect(catalogPage.book('A listed book')).toHaveCount(0)
+  })
+
   test('Filter and reload the same catalog', async ({ catalogPage, page }) => {
     // Arrange
     await catalogPage.goto()

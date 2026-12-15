@@ -28,6 +28,7 @@
     "cli:user:member": "tsx src/core/user/infrastructure/cli/add-user.cli.ts member"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.30",
     "@heroicons/react": "^2.2.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",

@@ -5,6 +5,7 @@ import {
   test,
 } from '@playwright/test'
 
+import { skipPasskeyInvitation } from '../tests/helpers/sign-in'
 import { LoginPage } from '../tests/pages/login.page'
 
 const MAIL = 'http://localhost:8025/api/v1/mailbox'
@@ -19,6 +20,7 @@ const IPHONE = {
 /** The app installed on the home screen, which shares nothing with Safari. */
 async function installedApp(browser: Browser) {
   const context = await browser.newContext(IPHONE)
+  await skipPasskeyInvitation(context)
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', { value: true })
   })
@@ -48,7 +50,9 @@ async function codeFromSafari(
   request: APIRequestContext,
   email: string,
 ) {
-  const signedIn = await (await browser.newContext(IPHONE)).newPage()
+  const safari = await browser.newContext(IPHONE)
+  await skipPasskeyInvitation(safari)
+  const signedIn = await safari.newPage()
   await askForLink(signedIn, email)
   await signedIn.goto(await lastLink(request, email))
 

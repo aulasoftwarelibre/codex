@@ -213,6 +213,25 @@ describe('deleteMyAccount', () => {
     expect(created.roles).not.toContain('ROLE_MEMBER')
   })
 
+  it('removes their passkeys with the account', async () => {
+    const mine = await user()
+    signInAs(mine.id, mine.email ?? '')
+    await prisma.passkey.create({
+      data: {
+        backedUp: false,
+        counter: 0,
+        credentialID: `credential-${mine.id}`,
+        deviceType: 'singleDevice',
+        publicKey: 'key',
+        userId: mine.id,
+      },
+    })
+
+    await deleteMyAccount(initial, form(mine.email ?? ''))
+
+    expect(await prisma.passkey.count({ where: { userId: mine.id } })).toBe(0)
+  })
+
   it('leaves the admin delete action alone: it still needs an admin', async () => {
     const mine = await user()
     signInAs(mine.id, mine.email ?? '')

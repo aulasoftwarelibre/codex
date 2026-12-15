@@ -1,43 +1,7 @@
-import {
-  type APIRequestContext,
-  expect,
-  type Page,
-  test,
-} from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { prisma } from '../tests/helpers/prisma'
-
-const MAIL = 'http://localhost:8025/api/v1/mailbox'
-
-const mailbox = (email: string) => `${MAIL}/${email.split('@')[0]}`
-
-/** Asks for a link and returns the one the email carries. */
-async function askForLink(
-  page: Page,
-  request: APIRequestContext,
-  email: string,
-) {
-  await request.delete(mailbox(email))
-  await page.goto('/signin')
-  await page.getByPlaceholder('Introduce tu email').fill(email)
-  await page.getByRole('button', { name: 'Continuar con el email' }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Verifica tu correo' }),
-  ).toBeVisible()
-
-  let id = ''
-  await expect
-    .poll(async () => {
-      const messages = await (await request.get(mailbox(email))).json()
-      id = messages.at(-1)?.id ?? ''
-      return id
-    })
-    .not.toBe('')
-  const message = await (await request.get(`${mailbox(email)}/${id}`)).json()
-  const link = String(message.body.html).match(/href="([^"]+verify[^"]+)"/)?.[1]
-
-  return (link ?? '').replaceAll('&amp;', '&')
-}
+import { askForLink } from '../tests/helpers/sign-in'
 
 /** The user menu, open, which shows whose account it is. */
 async function expectSignedInAs(page: Page, email: string) {

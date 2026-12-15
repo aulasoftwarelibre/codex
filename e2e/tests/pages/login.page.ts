@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { skipPasskeyInvitation } from '../helpers/sign-in'
+
 export class LoginPage {
   constructor(private readonly page: Page) {}
 
@@ -8,6 +10,7 @@ export class LoginPage {
   }
 
   async login(email: string) {
+    await skipPasskeyInvitation(this.page.context())
     // Insert email
     await this.page.getByPlaceholder('Introduce tu email').fill(email)
     await this.page

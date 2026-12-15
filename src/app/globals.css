@@ -826,7 +826,8 @@
     flex: 1;
     min-width: 0;
 
-    a {
+    a,
+    b {
       color: var(--ink);
       font-family: var(--serif);
       font-size: 16px;

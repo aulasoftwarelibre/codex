@@ -53,6 +53,7 @@ model User {
   roles         String[]       @default(["ROLE_USER"])
   accounts      Account[]
   sessions      Session[]
+  passkeys      Passkey[]
   Loan          Loan[]
   LoanRegistry  LoanRegistry[]
   Review        Review[]
@@ -137,6 +138,25 @@ model Review {
   description String   @default("")
 
   @@unique([userId, bookId])
+}
+
+model Passkey {
+  id           String    @id @default(cuid())
+  name         String?
+  publicKey    String
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+  @@index([credentialID])
 }
 
 model Verification {

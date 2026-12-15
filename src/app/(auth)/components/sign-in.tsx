@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useActionState, useEffect, useState, useTransition } from 'react'
 
 import {
   type AppCodeForm,
@@ -15,6 +16,12 @@ import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { NoticeBox } from '@/components/ui/notice-box'
 import { Heading, Muted } from '@/components/ui/text'
+import {
+  signInWithPasskey,
+  signInWithPasskeyAutofill,
+  usePasskeyAutofill,
+  usePasskeySupport,
+} from '@/lib/auth/passkeys'
 import { isInstalled, isIos } from '@/lib/pwa/platform'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -50,6 +57,63 @@ function CodeForm() {
   )
 }
 
+/**
+ * The browser offers the passkeys when the email field is focused. Paused
+ * while the button's prompt is open: only one ceremony can be pending.
+ */
+function useEmailFieldPasskeys(paused: boolean) {
+  const router = useRouter()
+  const available = usePasskeyAutofill()
+
+  useEffect(() => {
+    if (!available || paused) return
+    void signInWithPasskeyAutofill().then((signedIn) => {
+      if (!signedIn) return
+      router.replace('/')
+      router.refresh()
+    })
+  }, [available, paused, router])
+
+  return available
+}
+
+/** Without the email: the browser offers the passkeys it keeps for Codex. */
+function PasskeySignIn({
+  onBusyChange,
+}: {
+  onBusyChange: (busy: boolean) => void
+}) {
+  const router = useRouter()
+  const [failure, setFailure] = useState<string>()
+  const [isPending, startTransition] = useTransition()
+
+  if (!usePasskeySupport()) return null
+
+  const onPress = () => {
+    onBusyChange(true)
+    startTransition(async () => {
+      setFailure(undefined)
+      const error = await signInWithPasskey()
+      if (error) {
+        onBusyChange(false)
+        return setFailure(error)
+      }
+
+      router.replace('/')
+      router.refresh()
+    })
+  }
+
+  return (
+    <div className="mt-4.5 flex flex-col gap-3 border-t border-line pt-4.5">
+      {failure && <NoticeBox>{failure}</NoticeBox>}
+      <Button fullWidth isPending={isPending} onPress={onPress} variant="alt">
+        Entrar con llave de acceso
+      </Button>
+    </div>
+  )
+}
+
 interface StepProperties {
   email: string
   linkFailed: boolean
@@ -62,6 +126,8 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
     signInAction,
     FormResponse.initialState({ email }),
   )
+  const [buttonBusy, setButtonBusy] = useState(false)
+  const autofill = useEmailFieldPasskeys(buttonBusy)
 
   if (state.success) {
     return (
@@ -115,6 +181,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
           </NoticeBox>
         )}
         <TextField
+          autoComplete={autofill ? 'username webauthn' : undefined}
           autoFocus
           defaultValue={state.data.email}
           label="Email"
@@ -131,6 +198,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
           un administrador del aula tiene que darte de alta como socio.
         </Muted>
       </Form>
+      <PasskeySignIn onBusyChange={setButtonBusy} />
     </Card>
   )
 }

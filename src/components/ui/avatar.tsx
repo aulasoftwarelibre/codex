@@ -3,12 +3,15 @@
 import { useState } from 'react'
 import { Button, type ButtonProps } from 'react-aria-components'
 
+import { Icon, type IconName } from '@/components/ui/icon'
 import { cx } from '@/lib/utils/cx'
 import { initials } from '@/lib/utils/initials'
 
 interface AvatarProperties {
   className?: string
   email?: string
+  /** Drawn instead of the picture and the initials. */
+  icon?: IconName
   image?: string | null
   name?: string | null
   size?: 's' | 'm' | 'l'
@@ -30,6 +33,7 @@ function pictureOf(image: string) {
 export function Avatar({
   className,
   email,
+  icon,
   image,
   name,
   size = 'm',
@@ -42,7 +46,9 @@ export function Avatar({
       aria-hidden="true"
       className={cx('av', size !== 'm' && size, className)}
     >
-      {picture && picture !== failed ? (
+      {icon ? (
+        <Icon name={icon} size={22} />
+      ) : picture && picture !== failed ? (
         // biome-ignore lint/performance/noImgElement: any host, and tiny
         <img
           alt=""

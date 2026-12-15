@@ -15,6 +15,10 @@ import {
   type EditUserForm,
   editUser,
 } from '@/core/user/infrastructure/actions/edit-user'
+import {
+  type RegisterUserForm,
+  registerUser,
+} from '@/core/user/infrastructure/actions/register-user'
 import { FormResponse } from '@/lib/zod/form-response'
 
 const registered = (date: Date) =>
@@ -29,12 +33,21 @@ const loansWarning = (loans: number) =>
     : `Tiene ${loans} préstamos abiertos. Si deja de ser socio, sigue siendo el prestatario hasta que devuelva los libros.`
 
 interface UserPanelProperties {
+  /** Registering someone new, instead of editing `user`. */
+  isNew?: boolean
   onClose: () => void
-  /** Closed without one. */
+  /** Closed without one, unless it is new. */
   user?: ManagementUserDetails
 }
 
-export function UserPanel({ onClose, user }: UserPanelProperties) {
+export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
+  if (isNew)
+    return (
+      <SidePanel isOpen onClose={onClose} title="Añadir usuario">
+        <NewUserForm onClose={onClose} />
+      </SidePanel>
+    )
+
   return (
     <SidePanel
       hint={user && registered(user.registeredAt)}
@@ -123,6 +136,62 @@ function UserForm({ onClose, user }: UserFormProperties) {
       {user.openLoans > 0 && (
         <NoticeBox>{loansWarning(user.openLoans)}</NoticeBox>
       )}
+      <PanelActions>
+        <Button onPress={onClose} size="sm" variant="alt">
+          Cancelar
+        </Button>
+        <SubmitButton size="sm">Guardar</SubmitButton>
+      </PanelActions>
+    </Form>
+  )
+}
+
+function NewUserForm({ onClose }: { onClose: () => void }) {
+  const [state, action] = useActionState(
+    registerUser,
+    FormResponse.initialState<RegisterUserForm>({
+      email: '',
+      isAdmin: false,
+      isMember: false,
+      name: '',
+    }),
+  )
+
+  const saved = useEffectEvent(() => {
+    notifySuccess('Usuario registrado')
+    onClose()
+  })
+
+  useEffect(() => {
+    if (state.success) saved()
+  }, [state])
+
+  return (
+    <Form action={action} aria-label="Añadir usuario">
+      <TextField label="Nombre" maxLength={64} name="name" state={state} />
+      <TextField
+        isRequired
+        label="Correo"
+        name="email"
+        state={state}
+        type="email"
+      />
+      <Switch
+        hint="Puede pedir libros prestados"
+        label="Socio"
+        name="isMember"
+        state={state}
+      />
+      <Switch
+        hint="Gestiona catálogo, usuarios y préstamos"
+        label="Administrador"
+        name="isAdmin"
+        state={state}
+      />
+      <NoticeBox>
+        No se envía ningún mensaje: la persona entra con el enlace de siempre y
+        encuentra sus roles.
+      </NoticeBox>
       <PanelActions>
         <Button onPress={onClose} size="sm" variant="alt">
           Cancelar

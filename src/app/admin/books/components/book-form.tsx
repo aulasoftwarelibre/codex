@@ -9,7 +9,7 @@ import {
   useTransition,
 } from 'react'
 import { ulid } from 'ulid'
-
+import { RestoreBook } from '@/app/admin/books/components/withdraw-book'
 import { BookFields, type BookTexts } from '@/app/books/components/book-fields'
 import { BookCover } from '@/components/ui/book-cover'
 import { Button } from '@/components/ui/button'
@@ -114,6 +114,7 @@ export function BookForm({ book, onCancel, onSaved }: BookFormProperties) {
   const [lookupMessage, setLookupMessage] = useState<{
     error?: string
     hint?: string
+    withdrawn?: string
   }>({})
   const [isLooking, startLookup] = useTransition()
 
@@ -132,6 +133,10 @@ export function BookForm({ book, onCancel, onSaved }: BookFormProperties) {
         setLookupMessage({
           error: fieldError(result, 'isbn') ?? result.errors[0]?.message,
         })
+        return
+      }
+      if (result.data.bookId && result.data.withdrawn) {
+        setLookupMessage({ withdrawn: result.data.bookId })
         return
       }
       if (result.data.bookId) {
@@ -193,7 +198,19 @@ export function BookForm({ book, onCancel, onSaved }: BookFormProperties) {
             Buscar datos
           </Button>
         }
-        hint={lookupMessage.hint}
+        hint={
+          lookupMessage.withdrawn ? (
+            <>
+              Este libro está dado de baja.{' '}
+              <RestoreBook
+                bookId={lookupMessage.withdrawn}
+                onRestored={() => onSaved(lookupMessage.withdrawn as string)}
+              />
+            </>
+          ) : (
+            lookupMessage.hint
+          )
+        }
         label="ISBN"
         name="isbn"
         onChange={(isbn) => {

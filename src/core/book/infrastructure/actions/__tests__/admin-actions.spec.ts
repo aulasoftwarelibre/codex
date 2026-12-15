@@ -17,6 +17,7 @@ vi.mock('@/lib/container', () => ({
     bookLookup: { fetchCover: vi.fn(), find: vi.fn() },
     createBook: { with: vi.fn() },
     editBook: { with: vi.fn() },
+    findBook: { with: vi.fn() },
     findBookIdByIsbn: { with: vi.fn() },
     setBookCover: { with: vi.fn() },
   },
@@ -195,6 +196,21 @@ describe('lookupBook', () => {
     expect(result.success && result.data.bookId).toBe('book-id')
     expect(container.findBookIdByIsbn.with).toHaveBeenCalledWith(ISBN)
     expect(container.bookLookup.find).not.toHaveBeenCalled()
+  })
+
+  it('should say when the ISBN belongs to a withdrawn book', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('book-id')
+    vi.mocked(container.findBook.with).mockResolvedValue({
+      withdrawal: { at: new Date(), reason: 'LOST' },
+    } as never)
+
+    const result = await lookupBook(lookupState, typed(ISBN))
+
+    expect(result.success && result.data).toEqual({
+      bookId: 'book-id',
+      isbn: ISBN,
+      withdrawn: true,
+    })
   })
 
   it('should return what was found for a new ISBN', async () => {

@@ -15,6 +15,7 @@ import {
   type ScanResolution,
   scanBook,
 } from '@/core/book/infrastructure/actions/scan-book'
+import { restoreBook } from '@/core/book/infrastructure/actions/withdraw-book'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -24,6 +25,10 @@ vi.mock('@/core/book/infrastructure/actions/scan-book', () => ({
 }))
 vi.mock('@/core/loan/infrastructure/actions/loan-actions', () => ({
   loanAction: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/withdraw-book', () => ({
+  restoreBook: vi.fn(),
+  withdrawBook: vi.fn(),
 }))
 vi.mock('@/core/book/infrastructure/actions/create-book', () => ({
   createBook: vi.fn(),
@@ -109,6 +114,46 @@ function pendingScans() {
 describe('ScanScreen', () => {
   beforeEach(() => vi.clearAllMocks())
   afterEach(cleanup)
+
+  describe('a withdrawn book', () => {
+    const withdrawn = {
+      ...book,
+      withdrawal: {
+        at: new Date('2026-11-03T10:00:00Z'),
+        note: 'Se quedó en el aula',
+        reason: 'LOST',
+      },
+    } as BookResponse
+
+    it('should show its reason and offer to restore it', async () => {
+      vi.mocked(scanBook).mockResolvedValue({
+        book: withdrawn,
+        kind: 'withdrawn',
+        score,
+      })
+      vi.mocked(restoreBook).mockResolvedValue(
+        FormResponse.success(
+          { bookId: 'book-id' },
+          'El libro se ha restaurado.',
+        ),
+      )
+      render(<ScanScreen />)
+
+      await type('9780306406157')
+
+      await screen.findByText('De baja')
+      expect(screen.getByText(/Perdido/)).toBeTruthy()
+      expect(screen.getByText(/Se quedó en el aula/)).toBeTruthy()
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+      })
+
+      expect(vi.mocked(restoreBook).mock.calls[0]?.[1].get('bookId')).toBe(
+        'book-id',
+      )
+    })
+  })
 
   describe('to register a loan', () => {
     it.each(['borrow', 'only-members'] as const)(

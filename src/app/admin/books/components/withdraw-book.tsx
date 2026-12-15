@@ -174,6 +174,7 @@ export function WithdrawBook({
 interface RestoreBookProperties {
   bookId: string
   className?: string
+  onRestored?: () => void
   size?: ButtonProperties['size']
 }
 
@@ -181,6 +182,7 @@ interface RestoreBookProperties {
 export function RestoreBook({
   bookId,
   className,
+  onRestored,
   size = 'sm',
 }: RestoreBookProperties) {
   const [isPending, setPending] = useState(false)
@@ -197,6 +199,7 @@ export function RestoreBook({
 
     if (result.success) {
       notifySuccess(result.message)
+      onRestored?.()
     } else {
       notifyError(result.errors[0]?.message ?? 'Error')
     }

@@ -13,6 +13,7 @@ import { notifySuccess } from '@/components/ui/notices'
 import { createBook } from '@/core/book/infrastructure/actions/create-book'
 import { editBook } from '@/core/book/infrastructure/actions/edit-book'
 import { lookupBook } from '@/core/book/infrastructure/actions/lookup-book'
+import { restoreBook } from '@/core/book/infrastructure/actions/withdraw-book'
 import { FormResponse } from '@/lib/zod/form-response'
 
 vi.mock('server-only', () => ({}))
@@ -24,6 +25,10 @@ vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
 }))
 vi.mock('@/core/book/infrastructure/actions/lookup-book', () => ({
   lookupBook: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/withdraw-book', () => ({
+  restoreBook: vi.fn(),
+  withdrawBook: vi.fn(),
 }))
 vi.mock('@/components/ui/notices', () => ({
   notifyError: vi.fn(),
@@ -258,6 +263,24 @@ describe('BookForm', () => {
 
     await screen.findByText('Ya existe otro libro con este ISBN.')
     expect(field('ISBN').getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('should offer to restore the withdrawn book that has the ISBN', async () => {
+    vi.mocked(lookupBook).mockResolvedValue(
+      FormResponse.success({ bookId: 'gone', isbn: ISBN, withdrawn: true }),
+    )
+    vi.mocked(restoreBook).mockResolvedValue(
+      FormResponse.success({ bookId: 'gone' }, 'El libro se ha restaurado.'),
+    )
+    render(<BookForm onCancel={onCancel} onSaved={onSaved} />)
+    await userEvent.type(field('ISBN'), ISBN)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar datos' }))
+    await screen.findByText('Este libro está dado de baja.')
+    await userEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+
+    expect(vi.mocked(restoreBook).mock.calls[0]?.[1].get('bookId')).toBe('gone')
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('gone'))
   })
 
   it('should show an invalid ISBN in the lookup next to the field', async () => {

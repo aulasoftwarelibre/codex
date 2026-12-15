@@ -1,4 +1,4 @@
-import { USER_AUTH_FILE } from '../tests/constants'
+import { ADMIN_AUTH_FILE, USER_AUTH_FILE } from '../tests/constants'
 import { expect, type Page, test } from '../tests/fixtures'
 
 const ISBN = '9780306406157'
@@ -53,6 +53,56 @@ test.describe('Scanning books', () => {
           'El ISBN no es válido. Revisa que tenga 10 o 13 cifras.',
         ),
       ).toBeVisible()
+    })
+  })
+
+  test.describe('a withdrawn book', () => {
+    const WITHDRAWN_ISBN = '9780132350884'
+    let id: string
+
+    test.beforeEach(async ({ bookPage }) => {
+      id = await bookPage.addBook('A lost book', ['Jenny Doe'], WITHDRAWN_ISBN)
+      await bookPage.withdraw(id)
+    })
+
+    test.afterEach(async ({ bookPage }) => {
+      await bookPage.remove(id)
+    })
+
+    async function search(page: Page) {
+      await page.goto('/scan')
+      await page.getByLabel('¿No lo lee? Escribe el ISBN').fill(WITHDRAWN_ISBN)
+      await page.getByRole('button', { name: 'Buscar' }).click()
+    }
+
+    test.describe('as an admin', () => {
+      test.use({ storageState: ADMIN_AUTH_FILE })
+
+      test('Restore it', async ({ bookPage, page }) => {
+        await search(page)
+
+        await expect(page.getByText('De baja', { exact: true })).toBeVisible()
+        await expect(page.getByText(/Motivo: Perdido/)).toBeVisible()
+        await page.getByRole('button', { name: 'Restaurar' }).click()
+
+        await expect(page.getByText('El libro se ha restaurado.')).toBeVisible()
+        expect(await bookPage.stored(id)).toMatchObject({ state: 'AVAILABLE' })
+      })
+    })
+
+    test.describe('as a signed-in user', () => {
+      test.use({ storageState: USER_AUTH_FILE })
+
+      test('Is told it is not in the catalog', async ({ page }) => {
+        await search(page)
+
+        await expect(
+          page.getByText('Este libro no está en el catálogo.'),
+        ).toBeVisible()
+        await expect(
+          page.getByRole('button', { name: 'Restaurar' }),
+        ).toHaveCount(0)
+      })
     })
   })
 })

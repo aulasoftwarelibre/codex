@@ -48,15 +48,13 @@ FROM base AS runner
 
     # Prisma and dotenvx, kept apart from the standalone bundle, to start up
     RUN apk add --no-cache openssl
-    COPY --from=builder /app/mise.toml /app/prisma.config.ts /start/
+    COPY --from=builder /app/prisma.config.ts /start/
     COPY --from=builder /app/prisma /start/prisma
-    RUN cd /start && npm install --no-save \
-      prisma@$(node -p "require('/app/package.json').devDependencies.prisma") \
-      dotenv@$(node -p "require('/app/package.json').devDependencies.dotenv") \
-      @dotenvx/dotenvx@$(sed -n 's/^dotenvx = "\(.*\)"/\1/p' mise.toml) \
-      && npm cache clean --force
+    # With its own lockfile: the app's does not cover these
+    COPY --from=builder /app/src/lib/settings/package.json /app/src/lib/settings/package-lock.json /start/
+    RUN cd /start && npm ci --no-audit --no-fund && npm cache clean --force
     WORKDIR /start
-    COPY --from=builder /app/src/lib/settings/start.ts /app/src/lib/settings/dotenvx.ts /app/src/lib/settings/rules.ts /app/src/lib/settings/package.json ./
+    COPY --from=builder /app/src/lib/settings/start.ts /app/src/lib/settings/dotenvx.ts /app/src/lib/settings/rules.ts ./
 
     ENV PATH="/start/node_modules/.bin:$PATH"
     # No calls home from the Prisma CLI

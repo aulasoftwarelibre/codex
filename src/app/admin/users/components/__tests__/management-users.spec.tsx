@@ -299,9 +299,11 @@ describe('ManagementUsers', () => {
       expect(sent.get('email')).toBe('alvaro.pineda@example.org')
       expect(sent.has('isMember')).toBe(true)
       expect(sent.has('isAdmin')).toBe(true)
-      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
-        scroll: false,
-      })
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
     })
 
     it('shows a repeated email next to the field and keeps the panel open', async () => {
@@ -526,9 +528,11 @@ describe('ManagementUsers', () => {
       expect(sent.get('id')).toBe('alvaro')
       expect(sent.get('email')).toBe('Alvaro.Pineda@example.org')
       expect(mocks.editUser).not.toHaveBeenCalled()
-      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
-        scroll: false,
-      })
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
     })
 
     it('says why a user with open loans cannot be deleted', async () => {

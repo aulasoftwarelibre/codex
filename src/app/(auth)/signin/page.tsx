@@ -23,5 +23,10 @@ export default async function Page({ searchParams }: PageProperties) {
     return redirect('/')
   }
 
-  return <SignIn linkFailed={!!(await searchParams).error} />
+  return (
+    <SignIn
+      linkFailed={!!(await searchParams).error}
+      webmailUrl={process.env.WEBMAIL_URL}
+    />
+  )
 }

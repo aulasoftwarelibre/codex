@@ -9,7 +9,7 @@ import {
 } from '@/app/(auth)/actions/app-code-actions'
 import { signInAction } from '@/app/(auth)/actions/sign-in-action'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Button, LinkButton } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
@@ -54,9 +54,10 @@ interface StepProperties {
   email: string
   linkFailed: boolean
   onRestart: (email: string) => void
+  webmailUrl?: string
 }
 
-function Step({ email, linkFailed, onRestart }: StepProperties) {
+function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
   const [state, action] = useActionState(
     signInAction,
     FormResponse.initialState({ email }),
@@ -74,6 +75,11 @@ function Step({ email, linkFailed, onRestart }: StepProperties) {
           en este dispositivo para entrar.
         </p>
         {isIos() && isInstalled() && <CodeForm />}
+        {webmailUrl && (
+          <LinkButton fullWidth href={webmailUrl} target="_blank">
+            Abrir UCOWebMail
+          </LinkButton>
+        )}
         <Button
           fullWidth
           onPress={() => onRestart(state.data.email ?? '')}
@@ -129,7 +135,12 @@ function Step({ email, linkFailed, onRestart }: StepProperties) {
   )
 }
 
-export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
+interface SignInProperties {
+  linkFailed?: boolean
+  webmailUrl?: string
+}
+
+export function SignIn({ linkFailed = false, webmailUrl }: SignInProperties) {
   const [attempt, setAttempt] = useState({ email: '', number: 0 })
 
   return (
@@ -142,6 +153,7 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
           onRestart={(email) =>
             setAttempt((current) => ({ email, number: current.number + 1 }))
           }
+          webmailUrl={webmailUrl}
         />
       </div>
       <Link href="/">Seguir como visitante y ver el catálogo</Link>

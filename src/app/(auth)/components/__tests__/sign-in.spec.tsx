@@ -63,6 +63,21 @@ describe('SignIn', () => {
     expect(screen.queryByPlaceholderText('Introduce tu email')).toBeNull()
   })
 
+  it('opens the webmail in a new tab once the link is sent', async () => {
+    vi.mocked(signInAction).mockResolvedValue(
+      FormResponse.success({ email: 'lucia@uco.es' }),
+    )
+    render(<SignIn webmailUrl="https://webmail.uco.test" />)
+
+    send('lucia@uco.es')
+
+    const webmail = await screen.findByRole('link', {
+      name: 'Abrir UCOWebMail',
+    })
+    expect(webmail.getAttribute('href')).toBe('https://webmail.uco.test')
+    expect(webmail.getAttribute('target')).toBe('_blank')
+  })
+
   it('goes back to the form, with the email to correct, from "Usar otro correo"', async () => {
     vi.mocked(signInAction).mockResolvedValue(
       FormResponse.success({ email: 'lucia@uco.es' }),

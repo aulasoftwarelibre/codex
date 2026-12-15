@@ -52,6 +52,7 @@ export async function editUser(
     return FormResponse.custom([refusal.field], refusal.message, typed)
 
   updateTag('users')
+  updateTag('books')
 
   return FormResponse.success(result.data, 'Usuario actualizado.')
 }

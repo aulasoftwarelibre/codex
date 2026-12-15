@@ -418,3 +418,22 @@ describe('editBook with an ISBN', () => {
     expect(container.editBook.with).toHaveBeenCalledOnce()
   })
 })
+
+describe('editBook when the book cannot be saved', () => {
+  it('should say so instead of throwing', async () => {
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+    vi.mocked(container.editBook.with).mockRejectedValue(new Error('gone'))
+
+    const result = await editBook(
+      FormResponse.initialState(book),
+      formData(book),
+    )
+
+    expect(result).toMatchObject({
+      errors: [
+        { message: 'No se ha podido actualizar el libro.', path: ['general'] },
+      ],
+      success: false,
+    })
+  })
+})

@@ -61,6 +61,26 @@ describe('book page', () => {
     ])
   })
 
+  it('shows a past borrower without a name by their email', async () => {
+    const book = await createAvailableBook()
+    const borrower = await prisma.user.create({
+      data: { email: 'noname@example.org', name: null },
+    })
+    await prisma.loanRegistry.create({
+      data: {
+        bookId: book.id.value,
+        finishedAt: new Date('2026-03-20'),
+        startsAt: new Date('2026-03-01'),
+        userId: borrower.id,
+      },
+    })
+    signInAs(borrower.id)
+
+    const [loan] = await getHistoricalLoans(book.id.value)
+
+    expect(loan?.user?.name).toBe('noname@example.org')
+  })
+
   describe('a withdrawn book', () => {
     const id = ulid()
 

@@ -39,7 +39,7 @@ const userOf = ({ user }: Row): ManagementLoan['user'] =>
         email: user.email ?? '',
         id: user.id,
         image: user.image || gravatar(user.email),
-        name: user.name ?? '',
+        name: user.name || user.email || '',
       }
     : undefined
 

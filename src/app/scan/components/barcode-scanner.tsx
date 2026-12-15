@@ -204,6 +204,8 @@ export function BarcodeScanner({
         }
 
         stop = () => controls.stop()
+        // zxing plays the new stream even while a result is shown
+        if (isFrozen.current) element.pause()
         setProblem(undefined)
         setLive(true)
         // Their names are only known once the camera is allowed

@@ -118,6 +118,17 @@ describe('findManagementLoans', () => {
       expect(result?.loans[0]?.startsAt).toBeInstanceOf(Date)
     })
 
+    it('shows a borrower without a name by their email', async () => {
+      const borrower = await prisma.user.create({
+        data: { email: 'noname@example.org', name: null },
+      })
+      await lend('Lent', borrower.id, daysAgo(3))
+
+      const result = await findManagementLoans(request())
+
+      expect(result?.loans[0]?.user?.name).toBe('noname@example.org')
+    })
+
     it('stands out from 90 days, not before', async () => {
       const marta = await user('Marta')
       await lend('Eighty nine', marta.id, daysAgo(89))

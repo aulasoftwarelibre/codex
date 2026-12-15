@@ -49,7 +49,7 @@ const BookResponse = {
               user: {
                 id: book.loan.user.id,
                 image: book.loan.user.image || gravatar(book.loan.user.email),
-                name: book.loan.user.name,
+                name: book.loan.user.name || book.loan.user.email || '',
               },
             },
           }

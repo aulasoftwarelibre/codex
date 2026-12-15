@@ -25,7 +25,7 @@ const HistoricalLoansResponse = {
         user: {
           id: loanRegistry.user.id,
           image: loanRegistry.user.image || gravatar(loanRegistry.user.email),
-          name: loanRegistry.user.name || '',
+          name: loanRegistry.user.name || loanRegistry.user.email || '',
         },
       }),
     }

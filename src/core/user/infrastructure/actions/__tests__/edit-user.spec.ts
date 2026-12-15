@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { updateTag } from 'next/cache'
 import { Client } from 'pg'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -136,6 +137,18 @@ describe('editUser', () => {
       expect.arrayContaining(['ROLE_USER', 'ROLE_MEMBER', 'ROLE_ADMIN']),
     )
     expect(saved.roles).toHaveLength(3)
+  })
+
+  it('refreshes the books, which show the borrower', async () => {
+    await user(ADMIN)
+    const target = await user()
+
+    await editUser(
+      initial,
+      form({ email: target.email as string, id: target.id, name: 'Renamed' }),
+    )
+
+    expect(updateTag).toHaveBeenCalledWith('books')
   })
 
   it('withdraws both roles, leaving the user without a role', async () => {

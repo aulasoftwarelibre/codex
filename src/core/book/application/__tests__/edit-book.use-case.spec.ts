@@ -97,4 +97,32 @@ describe('EditBookUseCase', () => {
     expect(saved.isbn).toBe(ISBN)
     expect(saved.state).toBe('LOANED')
   })
+
+  it('should edit a withdrawn book and keep it withdrawn', async () => {
+    const book = await createAvailableBook()
+    await prisma.book.update({
+      data: {
+        state: 'WITHDRAWN',
+        withdrawnAt: new Date(),
+        withdrawnReason: 'LOST',
+      },
+      where: { id: book.id.value },
+    })
+
+    await container.editBook.with(
+      EditBookRequest.with({
+        authors: ['Jane Doe'],
+        id: book.id.value,
+        isbn: ISBN,
+        title: 'A lost book',
+      }),
+    )
+
+    const saved = await prisma.book.findUniqueOrThrow({
+      where: { id: book.id.value },
+    })
+    expect(saved.title).toBe('A lost book')
+    expect(saved.state).toBe('WITHDRAWN')
+    expect(saved.withdrawnReason).toBe('LOST')
+  })
 })

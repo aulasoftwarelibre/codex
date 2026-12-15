@@ -63,7 +63,14 @@ export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
       onClose={onClose}
       title={user?.name ?? ''}
     >
-      {user && <UserForm onClose={onClose} user={user} />}
+      {user && (
+        // Remounts when the list changes a role, so the switches follow it
+        <UserForm
+          key={`${user.isMember}-${user.isAdmin}`}
+          onClose={onClose}
+          user={user}
+        />
+      )}
     </SidePanel>
   )
 }

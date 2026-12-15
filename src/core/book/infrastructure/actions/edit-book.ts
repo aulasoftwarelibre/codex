@@ -7,6 +7,7 @@ import { EditBookRequest } from '@/core/book/dto/requests/edit-book.request'
 import { SetBookCoverRequest } from '@/core/book/dto/requests/set-book-cover.request'
 import { OptionalIsbnSchema } from '@/core/book/infrastructure/actions/isbn-schema'
 import { readCover } from '@/core/book/infrastructure/actions/read-cover'
+import { DomainError } from '@/core/common/domain/errors/domain-error'
 import { Isbn } from '@/core/common/domain/value-objects/isbn'
 import { isAdmin } from '@/lib/auth/is-admin'
 import { container } from '@/lib/container'
@@ -65,14 +66,23 @@ export async function editBook(
     )
   }
 
-  await container.editBook.with(
-    EditBookRequest.with({
-      authors: result.data.authors.split(', '),
-      id: result.data.id,
-      isbn,
-      title: result.data.title,
-    }),
-  )
+  try {
+    await container.editBook.with(
+      EditBookRequest.with({
+        authors: result.data.authors.split(', '),
+        id: result.data.id,
+        isbn,
+        title: result.data.title,
+      }),
+    )
+  } catch (error) {
+    const message =
+      error instanceof DomainError && error.message !== 'invalid_id_format'
+        ? error.message
+        : 'No se ha podido actualizar el libro.'
+
+    return FormResponse.custom(['general'], message, previousState.data)
+  }
 
   const coverData =
     cover.data ??

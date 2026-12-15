@@ -20,7 +20,11 @@ export class EditBookUseCase {
     try {
       return await this.books.findAvailable(bookId)
     } catch {
-      return this.books.findLoaned(bookId)
+      try {
+        return await this.books.findLoaned(bookId)
+      } catch {
+        return this.books.findWithdrawn(bookId)
+      }
     }
   }
 

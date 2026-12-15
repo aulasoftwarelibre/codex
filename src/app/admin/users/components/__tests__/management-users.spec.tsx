@@ -248,6 +248,29 @@ describe('ManagementUsers', () => {
       ).toBe(false)
     })
 
+    it('follows a role changed from the list while open', () => {
+      const request = parseManagementUsersRequest({ edit: 'alvaro' })
+      const { rerender } = show(data(), request, alvaro())
+      const withdrawn = data({
+        users: data().users.map((user) =>
+          user.id === 'alvaro' ? { ...user, isMember: false } : user,
+        ),
+      })
+
+      rerender(
+        <ManagementUsers
+          data={withdrawn}
+          editing={alvaro({ isMember: false })}
+          request={request}
+        />,
+      )
+
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('switch', { name: 'Socio' })
+          .checked,
+      ).toBe(false)
+    })
+
     it('leaves the name empty for a user without one', () => {
       show(data(), parseManagementUsersRequest({ edit: 'noelia' }), {
         ...(data().users[2] as ManagementUserDetails),

@@ -320,6 +320,24 @@ describe('BarcodeScanner', () => {
     expect(decodeFromConstraints).toHaveBeenCalledTimes(2)
   })
 
+  it('should keep the picture frozen when the camera opens again', async () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
+    pause.mockReturnValue()
+    let state: DocumentVisibilityState = 'visible'
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => state)
+    await act(async () => render(<BarcodeScanner onCode={vi.fn()} paused />))
+
+    state = 'hidden'
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+    pause.mockClear()
+    state = 'visible'
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+
+    expect(decodeFromConstraints).toHaveBeenCalledTimes(2)
+    expect(pause).toHaveBeenCalled()
+    pause.mockRestore()
+  })
+
   it('should remember the chosen camera', async () => {
     stubCameras()
     await act(async () => render(<BarcodeScanner onCode={vi.fn()} />))

@@ -1,4 +1,5 @@
 export const CATALOG_PAGE_SIZE = 12
+const MAX_SHOWN = 1000
 
 export const catalogStates = ['all', 'free', 'lent', 'mine'] as const
 export const catalogScores = ['any', '4', '4.5'] as const
@@ -35,7 +36,10 @@ export function parseCatalogRequest(raw: Raw): CatalogRequest {
   return {
     query: first(raw.query)?.trim() ?? '',
     score: oneOf(catalogScores, first(raw.score)),
-    shown: Number.isInteger(shown) && shown > 0 ? shown : CATALOG_PAGE_SIZE,
+    shown:
+      Number.isInteger(shown) && shown > 0
+        ? Math.min(shown, MAX_SHOWN)
+        : CATALOG_PAGE_SIZE,
     sort: oneOf(catalogSorts, first(raw.sort)),
     state: oneOf(catalogStates, first(raw.state)),
   }

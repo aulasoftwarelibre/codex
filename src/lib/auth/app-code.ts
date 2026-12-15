@@ -46,7 +46,8 @@ export async function recordFailure(client: string): Promise<void> {
 /** Where the attempt comes from, as the proxy in front of Codex tells. */
 export function clientOf(headers: Headers): string {
   return (
-    headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    // The client writes the first entries; the proxy appends the last one
+    headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
     headers.get('x-real-ip') ||
     'unknown'
   )

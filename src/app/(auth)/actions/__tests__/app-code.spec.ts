@@ -211,6 +211,17 @@ describe('the code for the installed app', () => {
     expect(await typeCode(code)).toBe('signed-in')
   })
 
+  it('should block an address that forges the forwarded header', async () => {
+    const code = await newCode()
+    for (let attempt = 0; attempt < 5; attempt++) {
+      freshBrowser(`10.0.0.${attempt}, 203.0.113.7`)
+      await typeCode('11111111')
+    }
+    freshBrowser('10.0.0.99, 203.0.113.7')
+
+    expect(await typeCode(code)).not.toBe('signed-in')
+  })
+
   it('should not be reachable through the auth routes', async () => {
     const cookie = await signInByLink()
     const generate = await auth.handler(

@@ -290,6 +290,18 @@ describe('findCatalog', () => {
       )
     })
 
+    it('shows a borrower without a name by their email', async () => {
+      const borrower = await prisma.user.create({
+        data: { email: 'noname@example.org', id: 'user-noname', name: null },
+      })
+      await book('Lent', { borrower: borrower.id })
+      signInAs((await user('Other')).id)
+
+      expect((await findCatalog(request())).books[0]?.loan?.user?.name).toBe(
+        'noname@example.org',
+      )
+    })
+
     it('gives a book without cover no image, to draw it', async () => {
       await book('No cover')
 
@@ -330,6 +342,13 @@ describe('parseCatalogRequest', () => {
       sort: 'title',
       state: 'all',
     })
+  })
+
+  it('keeps the number of shown books within bounds', () => {
+    expect(parseCatalogRequest({ shown: '99999999999999999999' }).shown).toBe(
+      1000,
+    )
+    expect(parseCatalogRequest({ shown: '5000' }).shown).toBe(1000)
   })
 
   it('reads the address', () => {

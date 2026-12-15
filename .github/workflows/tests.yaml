@@ -9,9 +9,9 @@ jobs:
     name: Run tests
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Setup node and pnpm
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
       - name: Check that no key or plain production setting is committed

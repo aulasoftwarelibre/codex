@@ -12,16 +12,34 @@ export interface ScanPrefill {
   title: string
 }
 
+export interface ScanScore {
+  average: number
+  reviews: number
+}
+
+type Found<K extends string> = { book: BookResponse; kind: K; score: ScanScore }
+
 export type ScanResolution =
-  | { kind: 'already-loaned'; book: BookResponse }
-  | { kind: 'borrow'; book: BookResponse }
+  | Found<'already-loaned'>
+  | Found<'borrow'>
   | { kind: 'invalid' }
   | { kind: 'not-in-catalog' }
-  | { kind: 'only-members'; book: BookResponse }
+  | Found<'only-members'>
   | { kind: 'register'; prefill: ScanPrefill }
-  | { kind: 'return'; book: BookResponse }
-  | { kind: 'return-on-behalf'; book: BookResponse }
+  | Found<'return'>
+  | Found<'return-on-behalf'>
   | { kind: 'unauthenticated' }
+
+async function scoreOf(bookId: string): Promise<ScanScore> {
+  const stats = await container.getReviewsStats.with(bookId)
+  const reviews = stats.reduce((total, { reviews }) => total + reviews, 0)
+  const points = stats.reduce(
+    (total, { reviews, score }) => total + reviews * score,
+    0,
+  )
+
+  return { average: reviews > 0 ? points / reviews : 0, reviews }
+}
 
 function parseIsbn(code: string): Isbn | undefined {
   try {
@@ -66,18 +84,19 @@ export async function scanBook(code: string): Promise<ScanResolution> {
   }
 
   const book = await container.findBook.with(bookId)
+  const found = { book, score: await scoreOf(bookId) }
 
   if (!book.loan) {
     return user.roles.includes('ROLE_MEMBER')
-      ? { book, kind: 'borrow' }
-      : { book, kind: 'only-members' }
+      ? { ...found, kind: 'borrow' }
+      : { ...found, kind: 'only-members' }
   }
 
   if (book.loan.user?.id === user.id) {
-    return { book, kind: 'return' }
+    return { ...found, kind: 'return' }
   }
 
   return isAdmin
-    ? { book, kind: 'return-on-behalf' }
-    : { book, kind: 'already-loaned' }
+    ? { ...found, kind: 'return-on-behalf' }
+    : { ...found, kind: 'already-loaned' }
 }

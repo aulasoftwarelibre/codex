@@ -1,14 +1,17 @@
 'use client'
 
-import { Spinner } from '@heroui/react'
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { BarcodeFormat, DecodeHintType } from '@zxing/library'
 import { useEffect, useRef, useState } from 'react'
 
+import { CameraPicker, CameraView } from '@/components/ui/camera'
+import type { FieldOption } from '@/components/ui/fields'
 import { Isbn } from '@/core/common/domain/value-objects/isbn'
 
 interface BarcodeScannerProperties {
   onCode: (isbn: string) => void
+  /** A result is shown: the picture stops and codes are ignored. */
+  paused?: boolean
   searching?: string
 }
 
@@ -26,15 +29,40 @@ function toIsbn(text: string): string | undefined {
   }
 }
 
+async function listCameras(): Promise<FieldOption[]> {
+  const devices = (await navigator.mediaDevices.enumerateDevices?.()) ?? []
+
+  return devices
+    .filter((device) => device.kind === 'videoinput')
+    .map((device, index) => ({
+      id: device.deviceId,
+      label: device.label || `Cámara ${index + 1}`,
+    }))
+}
+
+function cameraOf(video: HTMLVideoElement): string | undefined {
+  const stream = video.srcObject as MediaStream | null
+
+  return stream?.getVideoTracks?.()[0]?.getSettings().deviceId
+}
+
 export function BarcodeScanner({
   onCode,
+  paused = false,
   searching,
 }: BarcodeScannerProperties) {
   const video = useRef<HTMLVideoElement>(null)
   const callback = useRef(onCode)
+  const frozen = !!searching || paused
+  const isFrozen = useRef(frozen)
   const [error, setError] = useState<string>()
+  const [live, setLive] = useState(false)
+  const [cameras, setCameras] = useState<FieldOption[]>([])
+  const [chosen, setChosen] = useState<string>()
+  const [current, setCurrent] = useState<string>()
 
   callback.current = onCode
+  isFrozen.current = frozen
 
   useEffect(() => {
     const element = video.current
@@ -42,7 +70,7 @@ export function BarcodeScanner({
     let cancelled = false
 
     if (!element || !navigator.mediaDevices?.getUserMedia) {
-      setError('La cámara no está disponible. Escriba el ISBN.')
+      setError('La cámara no está disponible. Escribe el ISBN.')
       return
     }
 
@@ -55,18 +83,33 @@ export function BarcodeScanner({
         const controls = await new BrowserMultiFormatReader(
           HINTS,
         ).decodeFromConstraints(
-          { video: { facingMode: 'environment' } },
+          {
+            video: chosen
+              ? { deviceId: { exact: chosen } }
+              : { facingMode: 'environment' },
+          },
           element,
           (result) => {
             const isbn = result && toIsbn(result.getText())
 
-            if (isbn && !cancelled) callback.current(isbn)
+            if (isbn && !cancelled && !isFrozen.current) callback.current(isbn)
           },
         )
-        if (cancelled) controls.stop()
-        else stop = () => controls.stop()
+        if (cancelled) {
+          controls.stop()
+          return
+        }
+
+        stop = () => controls.stop()
+        setLive(true)
+        // Their names are only known once the camera is allowed
+        setCameras(await listCameras())
+        setCurrent(cameraOf(element) ?? chosen)
       } catch {
-        setError('No se pudo acceder a la cámara. Escriba el ISBN.')
+        if (!cancelled) {
+          setLive(false)
+          setError('No se pudo acceder a la cámara. Escribe el ISBN.')
+        }
       }
     }
 
@@ -76,51 +119,44 @@ export function BarcodeScanner({
       cancelled = true
       stop?.()
     }
-  }, [])
+  }, [chosen])
 
   useEffect(() => {
     const element = video.current
     if (!element?.srcObject) return
 
-    if (searching) element.pause()
+    if (frozen) element.pause()
     else element.play().catch(() => {})
-  }, [searching])
+  }, [frozen])
+
+  function choose(id: string) {
+    if (id === current) return
+
+    setError(undefined)
+    setCurrent(id)
+    setChosen(id)
+  }
+
+  function switchCamera() {
+    const index = cameras.findIndex((camera) => camera.id === current)
+    const next = cameras[(index + 1) % cameras.length]
+
+    if (next) choose(next.id)
+  }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-xl">
-        <video
-          aria-label="Cámara"
-          className="aspect-4/3 w-full bg-black object-cover sm:aspect-video"
-          muted
-          playsInline
-          ref={video}
-        />
-        {!error && (
-          <div
-            aria-hidden="true"
-            className={`absolute inset-x-[10%] inset-y-1/4 rounded-xl border-4 transition-colors ${searching ? 'border-success' : 'border-white/70'}`}
-          >
-            {!searching && (
-              <div className="absolute inset-x-2 top-1/2 h-0.5 animate-[scan_2s_ease-in-out_infinite_alternate] bg-danger motion-reduce:animate-none" />
-            )}
-          </div>
-        )}
-        {searching && (
-          <p
-            className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/70 p-2 text-sm text-white"
-            role="status"
-          >
-            <Spinner aria-hidden="true" color="current" size="sm" />
-            Buscando {searching}…
-          </p>
-        )}
-      </div>
-      {error && (
-        <p className="text-sm text-danger" role="alert">
-          {error}
-        </p>
+    <>
+      <CameraView
+        error={error}
+        live={live && !error}
+        onSwitch={cameras.length > 1 ? switchCamera : undefined}
+        result={paused}
+        searching={searching}
+        videoRef={video}
+      />
+      {cameras.length > 0 && (
+        <CameraPicker cameras={cameras} onChange={choose} selected={current} />
       )}
-    </div>
+    </>
   )
 }

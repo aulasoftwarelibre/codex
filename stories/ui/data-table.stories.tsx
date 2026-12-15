@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { type Column, DataTable } from '@/components/ui/data-table'
 import { Pagination } from '@/components/ui/pagination'
 import { Switch } from '@/components/ui/switch'
@@ -49,7 +50,16 @@ const columns: Column<User>[] = [
 ]
 const card = (user: User) => (
   <>
-    {person(user)}
+    <Who
+      action={
+        <Button size="sm" variant="alt">
+          Editar
+        </Button>
+      }
+      details={[user.email]}
+      media={<Avatar name={user.name} size="s" />}
+      title={user.name}
+    />
     <Switch label="Socio" of={user.name} variant="compact" />
   </>
 )

@@ -1,0 +1,46 @@
+name: Deploy a version
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  # To go back to an earlier version
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to deploy, such as v2.1.0
+        required: true
+        type: string
+
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the image exists
+        env:
+          TAG: ${{ inputs.tag }}
+        run: docker manifest inspect "ghcr.io/aulasoftwarelibre/codex:$TAG" > /dev/null
+      # The deploy key is the only one the main ruleset lets push without a pull request
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+      - name: Point Fleet at the version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          sed -i "s/^\( *newTag:\).*/\1 $TAG/" deploy/kustomization.yaml
+          if git diff --quiet; then
+            echo "main already deploys $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: deploy $TAG"
+          git pull --rebase origin main
+          git push origin HEAD:main

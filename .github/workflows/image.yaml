@@ -2,6 +2,13 @@ name: Build docker image
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      tag:
+        required: true
+        type: string
 
 env:
   DOCKER_BUILDKIT: 1
@@ -9,9 +16,11 @@ env:
 jobs:
   images:
     runs-on: ubuntu-latest
-    if: github.event_name == 'release' && github.repository == 'aulasoftwarelibre/codex'
+    if: github.repository == 'aulasoftwarelibre/codex'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
@@ -20,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/.buildx-cache
-          key: ${{ runner.os }}-buildx-${{ github.sha }}
+          key: ${{ runner.os }}-buildx-${{ inputs.ref }}
           restore-keys: |
             ${{ runner.os }}-buildx-
       - name: Login to the GitHub registry
@@ -36,7 +45,7 @@ jobs:
           push: true
           tags: |
             ghcr.io/aulasoftwarelibre/codex:latest
-            ghcr.io/aulasoftwarelibre/codex:${{ github.event.release.tag_name }}
+            ghcr.io/aulasoftwarelibre/codex:${{ inputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max

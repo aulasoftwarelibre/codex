@@ -424,6 +424,10 @@ describe('ManagementUsers', () => {
         }).value,
       ).toBe('alvaro.pineda@example.org')
       expect(within(panel()).queryByRole('alert')).toBeNull()
+
+      act(() => refreshEditing(alvaro({ isMember: true })))
+
+      expect(within(panel()).queryByRole('alert')).toBeNull()
     })
 
     it('explains why an address in ADMIN_EMAILS keeps the admin role', () => {

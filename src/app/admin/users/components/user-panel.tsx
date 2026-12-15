@@ -65,11 +65,12 @@ function EditUserPanel({ onClose, user }: Omit<UserPanelProperties, 'isNew'>) {
   })
   const [state, action] = useActionState(editUser, initialState)
   const rolesKey = user && `${user.isMember}-${user.isAdmin}`
-  // Errors belong to the form that was sent, not to one remounted since
-  const [submittedKey, setSubmittedKey] = useState<string>()
-  const submit = (form: FormData) => {
-    setSubmittedKey(rolesKey)
-    action(form)
+  // A result from before the form remounted belongs to the old form
+  const [shownKey, setShownKey] = useState(rolesKey)
+  const [stale, setStale] = useState<typeof state>()
+  if (rolesKey !== shownKey) {
+    setShownKey(rolesKey)
+    setStale(state)
   }
 
   const saved = useEffectEvent(() => {
@@ -96,10 +97,10 @@ function EditUserPanel({ onClose, user }: Omit<UserPanelProperties, 'isNew'>) {
       {user && (
         // Remounts when the list changes a role, so the switches follow it
         <UserForm
-          action={submit}
+          action={action}
           key={rolesKey}
           onClose={onClose}
-          state={submittedKey === rolesKey ? state : initialState}
+          state={state === stale ? initialState : state}
           user={user}
         />
       )}

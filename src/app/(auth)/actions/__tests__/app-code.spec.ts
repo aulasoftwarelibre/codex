@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { redirect } from 'next/navigation'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createAppCode,
   signInWithCode,
@@ -134,6 +135,15 @@ describe('the code for the installed app', () => {
       'signed-in',
     )
     expect(await signedInUser()).toBe(EMAIL)
+  })
+
+  it('should go on to the passkey invitation', async () => {
+    const code = await newCode()
+    freshBrowser()
+
+    await typeCode(code)
+
+    expect(vi.mocked(redirect)).toHaveBeenCalledWith('/welcome?app')
   })
 
   it('should work only once', async () => {

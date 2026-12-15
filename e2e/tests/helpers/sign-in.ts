@@ -1,15 +1,35 @@
-import { type APIRequestContext, expect, type Page } from '@playwright/test'
+import {
+  type APIRequestContext,
+  type BrowserContext,
+  expect,
+  type Page,
+} from '@playwright/test'
 
 const MAIL = 'http://localhost:8025/api/v1/mailbox'
 
 const mailbox = (email: string) => `${MAIL}/${email.split('@')[0]}`
 
-/** Asks for a link and returns the one the email carries. */
+/** The invitation to create a passkey is not what the test is about: this device said "Ahora no". */
+export async function skipPasskeyInvitation(context: BrowserContext) {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'codex.passkey-invitation-dismissed',
+      String(Date.now()),
+    )
+  })
+}
+
+/**
+ * Asks for a link and returns the one the email carries. The passkey
+ * invitation is skipped unless the test is about it.
+ */
 export async function askForLink(
   page: Page,
   request: APIRequestContext,
   email: string,
+  { invitation = false } = {},
 ) {
+  if (!invitation) await skipPasskeyInvitation(page.context())
   await request.delete(mailbox(email))
   await page.goto('/signin')
   await page.getByPlaceholder('Introduce tu email').fill(email)

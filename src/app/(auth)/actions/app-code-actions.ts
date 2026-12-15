@@ -66,5 +66,5 @@ export async function signInWithCode(
 
   // Otherwise the frame keeps showing nobody signed in
   revalidatePath('/', 'layout')
-  redirect('/')
+  redirect('/welcome?app')
 }

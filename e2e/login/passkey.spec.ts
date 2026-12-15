@@ -139,6 +139,86 @@ test.describe('Signing in with a passkey', () => {
     await expectSignedInAs(page, email)
   })
 
+  test('invites to create a passkey after an email sign-in', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('invited')
+    await addVirtualAuthenticator(page)
+
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+    const invitation = page.getByRole('alertdialog')
+    await invitation.getByRole('button', { name: 'Crear llave' }).click()
+
+    await expect(page).toHaveURL('/books')
+    await page.goto('/settings/profile')
+    await expect(passkeys(page)).toHaveCount(1)
+  })
+
+  test('"Ahora no" keeps the invitation away at the next sign-in', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('notnow')
+
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Ahora no' })
+      .click()
+    await expect(page).toHaveURL('/books')
+
+    await page.context().clearCookies()
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+
+    await expect(page).toHaveURL('/books')
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  })
+
+  test('signing in with a passkey does not invite to create one', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('haskey')
+    await page.goto(await askForLink(page, request, email))
+    await page.goto('/settings/profile')
+    await addVirtualAuthenticator(page)
+    await addPasskey(page)
+    await page.context().clearCookies()
+    await page.goto('/signin')
+
+    await page
+      .getByRole('button', { name: 'Entrar con llave de acceso' })
+      .click()
+
+    await expectSignedInAs(page, email)
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  })
+
+  test('a browser without passkeys is not invited', async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, 'PublicKeyCredential')
+    })
+
+    await page.goto(
+      await askForLink(page, request, unique('nosupport'), {
+        invitation: true,
+      }),
+    )
+
+    await expect(page).toHaveURL('/books')
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  })
+
   test('a cancelled prompt says so and leaves the email link', async ({
     page,
   }) => {

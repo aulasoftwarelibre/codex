@@ -18,6 +18,8 @@ interface DeleteUserDialogProperties {
   isOpen: boolean
   onClose: () => void
   onDeleted: () => void
+  /** The person deleting their own account, not an admin deleting another's. */
+  own?: boolean
   user: { email: string; id: string; name: string; openLoans: number }
 }
 
@@ -27,6 +29,7 @@ export function DeleteUserDialog({
   isOpen,
   onClose,
   onDeleted,
+  own = false,
   user,
 }: DeleteUserDialogProperties) {
   const initial = FormResponse.initialState<DeleteUserForm>({
@@ -56,30 +59,38 @@ export function DeleteUserDialog({
   return (
     <ConfirmDialog
       action={confirm}
-      confirmLabel="Eliminar usuario"
+      confirmLabel={own ? 'Eliminar cuenta' : 'Eliminar usuario'}
       isConfirmDisabled={blocked || !matches}
       isOpen={isOpen}
       onClose={close}
       pendingLabel="Eliminando"
-      title={`¿Eliminar a ${user.name}?`}
+      title={own ? '¿Eliminar tu cuenta?' : `¿Eliminar a ${user.name}?`}
     >
       <p>
-        Se borra su cuenta y no podrá iniciar sesión. Sus reseñas se eliminan y
-        su histórico de préstamos se conserva sin nombre.
+        {own
+          ? 'Se borra tu cuenta y tus reseñas. Tu histórico de préstamos se conserva sin tu nombre. Si vuelves a entrar con este correo, se crea una cuenta nueva, sin roles ni historial.'
+          : 'Se borra su cuenta y no podrá iniciar sesión. Sus reseñas se eliminan y su histórico de préstamos se conserva sin nombre.'}
       </p>
       {blocked ? (
         <NoticeBox>
-          {`Tiene ${pluralize(user.openLoans, 'préstamo abierto', 'préstamos abiertos')}. Para eliminarlo, antes hay que registrar su devolución.`}
+          {own
+            ? `Tienes ${pluralize(user.openLoans, 'préstamo abierto', 'préstamos abiertos')}. Para eliminar tu cuenta, antes tienes que devolver los libros.`
+            : `Tiene ${pluralize(user.openLoans, 'préstamo abierto', 'préstamos abiertos')}. Para eliminarlo, antes hay que registrar su devolución.`}
         </NoticeBox>
       ) : (
         <>
           <p>
-            No se puede deshacer. Si solo quieres que deje de pedir libros,
-            quítale el rol de socio.
+            {own
+              ? 'No se puede deshacer.'
+              : 'No se puede deshacer. Si solo quieres que deje de pedir libros, quítale el rol de socio.'}
           </p>
           <TextField
             autoComplete="off"
-            label="Escribe su correo para confirmar"
+            label={
+              own
+                ? 'Escribe tu correo para confirmar'
+                : 'Escribe su correo para confirmar'
+            }
             name="email"
             onChange={setTyped}
             placeholder={user.email}

@@ -25,23 +25,31 @@ function group(mark: Mark) {
 
 type Fit = { by: 'width' | 'height' | 'diagonal'; share: number }
 
+type Canvas = { width: number; height: number; style?: string }
+
+const square = (size: number): Canvas => ({ height: size, width: size })
+
 /** The mark centred on paper, its width, height or diagonal a share of the canvas width. */
-function draw(mark: Mark, size: number, fit: Fit, style = light, tall = size) {
-  const { body, box, height, width } = group(mark)
-  const side = { diagonal: Math.hypot(width, height), height, width }[fit.by]
-  const scale = (fit.share * size) / side
-  const [w, h] = [width * scale, height * scale]
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${tall}" viewBox="0 0 ${size} ${tall}"><style>${style}</style><rect class="bg" width="${size}" height="${tall}"/><svg x="${(size - w) / 2}" y="${(tall - h) / 2}" width="${w}" height="${h}" viewBox="${box}">${body}</svg></svg>`
+function draw(mark: Mark, fit: Fit, { height, style = light, width }: Canvas) {
+  const shape = group(mark)
+  const side =
+    fit.by === 'diagonal'
+      ? Math.hypot(shape.width, shape.height)
+      : shape[fit.by]
+  const scale = (fit.share * width) / side
+  const [w, h] = [shape.width * scale, shape.height * scale]
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${style}</style><rect class="bg" width="${width}" height="${height}"/><svg x="${(width - w) / 2}" y="${(height - h) / 2}" width="${w}" height="${h}" viewBox="${shape.box}">${shape.body}</svg></svg>`
 }
 
 const favicon: Fit = { by: 'height', share: 0.84 }
 
 // The launcher crops a maskable icon to the 80 % circle at worst
 const icons = {
-  any: (size: number) => draw('wordmark', size, { by: 'width', share: 0.8 }),
-  favicon: (size: number) => draw('mark', size, favicon),
+  any: (size: number) =>
+    draw('wordmark', { by: 'width', share: 0.8 }, square(size)),
+  favicon: (size: number) => draw('mark', favicon, square(size)),
   maskable: (size: number) =>
-    draw('wordmark', size, { by: 'diagonal', share: 0.72 }),
+    draw('wordmark', { by: 'diagonal', share: 0.72 }, square(size)),
 }
 
 const png = (svg: string) => sharp(Buffer.from(svg)).png().toBuffer()
@@ -75,12 +83,16 @@ await write('icons/maskable-192.png', await png(icons.maskable(192)))
 await write('icons/maskable-512.png', await png(icons.maskable(512)))
 await write('icons/apple-180.png', await png(icons.any(180)))
 await write('icons/icon-32.png', await png(icons.favicon(32)))
-// The link preview's 1200 × 630 og:image
 await write(
   'images/share.png',
-  await png(draw('wordmark', 1200, { by: 'width', share: 0.6 }, light, 630)),
+  await png(
+    draw('wordmark', { by: 'width', share: 0.6 }, { height: 630, width: 1200 }),
+  ),
 )
-await write('icons/favicon.svg', draw('mark', 32, favicon, light + dark))
+await write(
+  'icons/favicon.svg',
+  draw('mark', favicon, { ...square(32), style: light + dark }),
+)
 await write(
   'favicon.ico',
   ico(

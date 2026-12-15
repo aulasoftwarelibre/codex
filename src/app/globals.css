@@ -844,6 +844,36 @@
     }
   }
 
+  .rr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .rr-h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    a {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
+  .rr-x {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .loans-bar {
     display: none;
     align-items: center;

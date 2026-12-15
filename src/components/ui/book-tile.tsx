@@ -5,7 +5,7 @@ import { Link } from 'react-aria-components'
 
 import { BookCover, MiniCover } from '@/components/ui/book-cover'
 import { Icon } from '@/components/ui/icon'
-import { Rating } from '@/components/ui/rating'
+import { Rating, Stars } from '@/components/ui/rating'
 import { StatusLabel } from '@/components/ui/status-label'
 import { Heading, Muted } from '@/components/ui/text'
 
@@ -176,6 +176,37 @@ export function LoanRow({ action, book, detail, href }: LoanRowProperties) {
         <p>{detail}</p>
       </div>
       {action}
+    </li>
+  )
+}
+
+interface ReviewRowProperties {
+  /** Edit and delete, if the person may. */
+  actions?: ReactNode
+  /** The book it is about. */
+  book: { id: string; title: string }
+  href: string
+  score: number
+  /** The review's own title. */
+  title: string
+}
+
+/** A review inside a list, led by the book it is about. */
+export function ReviewRow({
+  actions,
+  book,
+  href,
+  score,
+  title,
+}: ReviewRowProperties) {
+  return (
+    <li className="rr">
+      <div className="rr-h">
+        <Link href={href}>{book.title}</Link>
+        <Stars value={score} />
+      </div>
+      <p>{title}</p>
+      {actions && <div className="rr-x">{actions}</div>}
     </li>
   )
 }

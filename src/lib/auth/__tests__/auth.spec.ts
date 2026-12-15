@@ -173,6 +173,83 @@ describe('auth', () => {
     })
   })
 
+  describe('passkeys of the ADMIN_EMAILS accounts', () => {
+    const CREDENTIAL = 'admin-emails-credential'
+
+    const addPasskey = async () =>
+      prisma.passkey.create({
+        data: {
+          backedUp: false,
+          counter: 0,
+          credentialID: CREDENTIAL,
+          deviceType: 'singleDevice',
+          name: 'Portátil',
+          publicKey: 'key',
+          userId: (
+            await prisma.user.findUniqueOrThrow({ where: { email: EMAIL } })
+          ).id,
+        },
+      })
+
+    const passkeys = () =>
+      prisma.passkey.count({ where: { user: { email: EMAIL } } })
+
+    it('should refuse to register one', async () => {
+      const cookie = await signIn()
+      vi.stubEnv('ADMIN_EMAILS', EMAIL)
+
+      const response = await get('/passkey/generate-register-options', cookie)
+
+      expect(response.status).toBe(403)
+    })
+
+    it('should refuse to sign in with one and open no session', async () => {
+      await signIn()
+      await addPasskey()
+      const sessions = await prisma.session.count()
+      vi.stubEnv('ADMIN_EMAILS', EMAIL)
+
+      const response = await post('/passkey/verify-authentication', {
+        response: { id: CREDENTIAL },
+      })
+
+      expect(response.status).toBe(403)
+      expect(response.headers.getSetCookie()).toEqual([])
+      expect(await prisma.session.count()).toBe(sessions)
+    })
+
+    it('should remove them on the next email sign in', async () => {
+      await signIn()
+      await addPasskey()
+      vi.stubEnv('ADMIN_EMAILS', EMAIL)
+
+      await signIn()
+
+      expect(await passkeys()).toBe(0)
+    })
+
+    it('should keep them for an address that is not in ADMIN_EMAILS', async () => {
+      await signIn()
+      await addPasskey()
+      vi.stubEnv('ADMIN_EMAILS', 'someone-else@uco.es')
+
+      await signIn()
+
+      expect(await passkeys()).toBe(1)
+    })
+
+    it('should let the address register again once out of ADMIN_EMAILS', async () => {
+      const cookie = await signIn()
+      vi.stubEnv('ADMIN_EMAILS', EMAIL)
+      await get('/passkey/generate-register-options', cookie)
+      vi.stubEnv('ADMIN_EMAILS', '')
+
+      const response = await get('/passkey/generate-register-options', cookie)
+
+      expect(response.status).toBe(200)
+    })
+  })
+
   it('should only accept profile fields on update', async () => {
     const cookie = await signIn()
 

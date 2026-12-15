@@ -11,6 +11,7 @@ import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findMyReviews } from '@/core/review/infrastructure/actions/find-my-reviews'
 import { deleteMyAccount } from '@/core/user/infrastructure/actions/delete-my-account'
 import { me } from '@/core/user/infrastructure/actions/me'
+import { isAdminEmail } from '@/lib/auth/admin-emails'
 import { prisma } from '@/lib/prisma/prisma'
 import { gravatar } from '@/lib/utils/gravatar'
 
@@ -44,14 +45,16 @@ export default async function Page() {
             signOut={signOutAction}
             user={{ ...user, image: user.image || gravatar(user.email) }}
           />
-          <MyPasskeys
-            passkeys={passkeys.map(({ createdAt, id, lastUsedAt, name }) => ({
-              createdAt: createdAt ?? new Date(),
-              id,
-              lastUsedAt,
-              name: name || 'Llave de acceso',
-            }))}
-          />
+          {!isAdminEmail(user.email) && (
+            <MyPasskeys
+              passkeys={passkeys.map(({ createdAt, id, lastUsedAt, name }) => ({
+                createdAt: createdAt ?? new Date(),
+                id,
+                lastUsedAt,
+                name: name || 'Llave de acceso',
+              }))}
+            />
+          )}
         </div>
         <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-8 phone:order-first">
           <MyLoans history={history} loans={loans} />

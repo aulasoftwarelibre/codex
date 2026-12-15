@@ -32,6 +32,8 @@ export class PostgreSqlTestContainer {
 
     await this.initializePostgreSqlContainer()
     await this.initializeSchema()
+    // Migrated without it: only to copy the database for each worker
+    await this.execute(`ALTER ROLE ${ROLE_NAME} CREATEDB`)
   }
 
   public async stop(): Promise<void> {
@@ -57,27 +59,27 @@ export class PostgreSqlTestContainer {
       )
 
     this.container = await postgreSqlContainer.start()
-    await this.createDatabase(this.container)
+    // As in production (docs/instalacion.md): the role only owns its database
+    await this.execute(
+      `CREATE ROLE ${ROLE_NAME} LOGIN`,
+      `CREATE DATABASE ${DATABASE_NAME} OWNER ${ROLE_NAME} ENCODING 'UTF8' TEMPLATE template0`,
+      `REVOKE ALL ON DATABASE ${DATABASE_NAME} FROM PUBLIC`,
+    )
     this.configureDatabaseConnectionUrl(this.container)
   }
 
-  /** As in production (docs/instalacion.md): the role only owns its database. */
-  private async createDatabase(container: StartedTestContainer) {
-    const { exitCode, output } = await container.exec([
+  private async execute(...statements: string[]): Promise<void> {
+    const result = await this.container?.exec([
       'psql',
       '-U',
       'postgres',
       '-v',
       'ON_ERROR_STOP=1',
-      ...[
-        `CREATE ROLE ${ROLE_NAME} LOGIN`,
-        `CREATE DATABASE ${DATABASE_NAME} OWNER ${ROLE_NAME} ENCODING 'UTF8' TEMPLATE template0`,
-        `REVOKE ALL ON DATABASE ${DATABASE_NAME} FROM PUBLIC`,
-      ].flatMap((sql) => ['-c', sql]),
+      ...statements.flatMap((statement) => ['-c', statement]),
     ])
 
-    if (exitCode !== 0) {
-      throw new Error(`Error during creating database: ${output}`)
+    if (result?.exitCode !== 0) {
+      throw new Error(`Error during preparing the database: ${result?.output}`)
     }
   }
 

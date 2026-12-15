@@ -1,10 +1,12 @@
-import { env } from 'node:process'
 import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
 
 export async function POST(): Promise<NextResponse> {
-  // Not `process.env`: the build replaces it with "production", also in e2e tests
-  if (env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test') {
+  // Read at run time: the build writes "production" in place of `process.env.NODE_ENV`,
+  // also for e2e tests
+  const environment = Reflect.get(process.env, 'NODE_ENV')
+
+  if (environment !== 'development' && environment !== 'test') {
     return new NextResponse(null, { status: 404 })
   }
 

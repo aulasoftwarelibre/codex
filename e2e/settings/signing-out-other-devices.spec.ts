@@ -1,5 +1,6 @@
 import { expect, test } from '../tests/fixtures'
 import { prisma } from '../tests/helpers/prisma'
+import { skipPasskeyInvitation } from '../tests/helpers/sign-in'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -12,6 +13,7 @@ async function signIn(
 ) {
   const mailbox = `${MAIL}/${EMAIL.split('@')[0]}`
   await request.delete(mailbox)
+  await skipPasskeyInvitation(context)
   const page = await context.newPage()
   await page.goto('/signin')
   await page.getByPlaceholder('Introduce tu email').fill(EMAIL)

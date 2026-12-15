@@ -85,7 +85,7 @@
     "lodash.clonedeep": "^4.5.0",
     "prisma": "7.10.1",
     "rimraf": "^6.1.5",
-    "sharp": "0.35.6",
+    "sharp": "^0.35.6",
     "storybook": "^10.6.10",
     "tailwindcss": "^4.3.5",
     "testcontainers": "^11.14.0",

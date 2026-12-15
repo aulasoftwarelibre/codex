@@ -1,11 +1,13 @@
-// Draws every icon of Codex from codex.svg: pnpm icons
+// Draws the app icons and favicons from codex.svg: pnpm icons
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const PUBLIC = new URL('../../public/', import.meta.url)
 const source = await readFile(new URL('codex.svg', import.meta.url), 'utf8')
 
-const light = `${source.match(/<style>(.*?)<\/style>/s)?.[1]}.bg{fill:#f6f6f3}`
+const style = source.match(/<style>(.*?)<\/style>/s)?.[1]
+if (!style) throw new Error('codex.svg has no <style>')
+const light = `${style}.bg{fill:#f6f6f3}`
 // Only the SVG favicon follows the theme: launchers keep the light icon
 const dark =
   '@media (prefers-color-scheme:dark){.bg{fill:#1c1f1e}.ink{fill:#f1f3f0}.acc{fill:#5fdc9c}}'
@@ -21,28 +23,25 @@ function group(mark: Mark) {
   return { body: found[2], box: found[1], height, width }
 }
 
-/** The mark centred on paper, scaled to the width or diagonal given. */
-function draw(
-  mark: Mark,
-  size: number,
-  fit: { diagonal?: number; height?: number; width?: number },
-  style = light,
-) {
+type Fit = { by: 'width' | 'height' | 'diagonal'; share: number }
+
+/** The mark centred on paper, its width, height or diagonal a share of the side. */
+function draw(mark: Mark, size: number, fit: Fit, style = light) {
   const { body, box, height, width } = group(mark)
-  const scale = Math.min(
-    ((fit.width ?? 1) * size) / width,
-    ((fit.height ?? 1) * size) / height,
-    ((fit.diagonal ?? 2) * size) / Math.hypot(width, height),
-  )
+  const side = { diagonal: Math.hypot(width, height), height, width }[fit.by]
+  const scale = (fit.share * size) / side
   const [w, h] = [width * scale, height * scale]
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><style>${style}</style><rect class="bg" width="${size}" height="${size}"/><svg x="${(size - w) / 2}" y="${(size - h) / 2}" width="${w}" height="${h}" viewBox="${box}">${body}</svg></svg>`
 }
 
+const favicon: Fit = { by: 'height', share: 0.84 }
+
 // The launcher crops a maskable icon to the 80 % circle at worst
 const icons = {
-  any: (size: number) => draw('wordmark', size, { width: 0.8 }),
-  favicon: (size: number) => draw('mark', size, { height: 0.84 }),
-  maskable: (size: number) => draw('wordmark', size, { diagonal: 0.72 }),
+  any: (size: number) => draw('wordmark', size, { by: 'width', share: 0.8 }),
+  favicon: (size: number) => draw('mark', size, favicon),
+  maskable: (size: number) =>
+    draw('wordmark', size, { by: 'diagonal', share: 0.72 }),
 }
 
 const png = (svg: string) => sharp(Buffer.from(svg)).png().toBuffer()
@@ -76,10 +75,7 @@ await write('icons/maskable-192.png', await png(icons.maskable(192)))
 await write('icons/maskable-512.png', await png(icons.maskable(512)))
 await write('icons/apple-180.png', await png(icons.any(180)))
 await write('icons/icon-32.png', await png(icons.favicon(32)))
-await write(
-  'icons/favicon.svg',
-  draw('mark', 32, { height: 0.84 }, light + dark),
-)
+await write('icons/favicon.svg', draw('mark', 32, favicon, light + dark))
 await write(
   'favicon.ico',
   ico(

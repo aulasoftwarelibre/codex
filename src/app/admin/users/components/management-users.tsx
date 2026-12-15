@@ -7,8 +7,9 @@ import { useDebouncedCallback } from 'use-debounce'
 import { ManagementFrame } from '@/app/admin/components/management-frame'
 import { UserPanel } from '@/app/admin/users/components/user-panel'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Button, LinkButton } from '@/components/ui/button'
 import { type Column, DataTable } from '@/components/ui/data-table'
+import { Icon } from '@/components/ui/icon'
 import { Pagination } from '@/components/ui/pagination'
 import { RoleLabels } from '@/components/ui/role-labels'
 import { SearchField } from '@/components/ui/search-field'
@@ -86,6 +87,9 @@ const person = (
     title={user.name}
   />
 )
+
+/** In place of an id: the panel that registers someone. */
+const NEW = 'new'
 
 const defaults: ManagementUsersRequest = { page: 1, query: '', role: 'all' }
 
@@ -239,13 +243,20 @@ export function ManagementUsers({
 
   return (
     <ManagementFrame
+      actions={
+        <LinkButton href={addressOf({ ...request, edit: NEW })}>
+          <Icon name="plus" />
+          Añadir usuario
+        </LinkButton>
+      }
       current="/admin/users"
       summary={`${pluralize(data.library.users, 'usuario', 'usuarios')}, ${pluralize(data.library.members, 'socio', 'socios')} y ${pluralize(data.library.admins, 'administrador', 'administradores')}`}
     >
       <PanelLayout
         panel={
           <UserPanel
-            key={editing?.id}
+            isNew={request.edit === NEW}
+            key={editing?.id ?? request.edit}
             onClose={() => open(undefined)}
             user={editing}
           />

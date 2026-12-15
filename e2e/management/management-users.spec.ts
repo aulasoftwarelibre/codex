@@ -1,9 +1,11 @@
 import { ADMIN_AUTH_FILE, USER_AUTH_FILE } from '../tests/constants'
 import { expect, test } from '../tests/fixtures'
 import { prisma } from '../tests/helpers/prisma'
+import { LoginPage } from '../tests/pages/login.page'
 
 const EMAIL = 'managed.user@example.org'
 const MOVED = 'moved.user@example.org'
+const REGISTERED = 'registered.user@uco.es'
 
 test.describe('Management of users', () => {
   test.beforeEach(async () => {
@@ -13,7 +15,9 @@ test.describe('Management of users', () => {
   })
 
   test.afterEach(async () => {
-    await prisma.user.deleteMany({ where: { email: { in: [EMAIL, MOVED] } } })
+    await prisma.user.deleteMany({
+      where: { email: { in: [EMAIL, MOVED, REGISTERED] } },
+    })
   })
 
   test.describe('as an admin', () => {
@@ -110,6 +114,62 @@ test.describe('Management of users', () => {
           (await prisma.user.findUnique({ where: { email: EMAIL } }))?.name,
         ).toBe('Úrsula Gestionada')
       })
+    })
+
+    test('registers a user, who signs in with the usual link and finds the roles', async ({
+      browser,
+      page,
+    }) => {
+      test.slow()
+      await page.goto('/admin/users')
+
+      await page.getByRole('link', { name: 'Añadir usuario' }).click()
+      await expect(page).toHaveURL(/edit=new/)
+      const panel = page.getByRole('form', { name: 'Añadir usuario' })
+      await panel
+        .getByRole('textbox', { name: 'Nombre' })
+        .fill('Rita Registrada')
+      await panel.getByRole('textbox', { name: 'Correo' }).fill(REGISTERED)
+      await panel.getByRole('switch', { name: 'Socio' }).press('Space')
+      await panel.getByRole('button', { name: 'Guardar' }).click()
+
+      await expect(panel).toBeHidden()
+      await expect(page).not.toHaveURL(/edit=/)
+      await page
+        .getByRole('searchbox', { name: 'Buscar usuarios' })
+        .fill('registered.user')
+      await expect(
+        page
+          .getByRole('grid', { name: 'Usuarios' })
+          .getByRole('row', { name: /Rita Registrada/ }),
+      ).toContainText('Socio')
+
+      const visitor = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+      })
+      const visitorPage = await visitor.newPage()
+      await visitorPage.goto('/signin')
+      const signedIn = await new LoginPage(visitorPage).login(REGISTERED)
+      await signedIn.getByRole('button', { name: 'Menú de usuario' }).click()
+      await expect(signedIn.getByText('Rita Registrada')).toBeVisible()
+      await expect(signedIn.getByText('Socio', { exact: true })).toBeVisible()
+      await visitor.close()
+    })
+
+    test('refuses to register an email that already exists, ignoring capitals', async ({
+      page,
+    }) => {
+      await page.goto('/admin/users?edit=new')
+
+      const panel = page.getByRole('form', { name: 'Añadir usuario' })
+      await panel
+        .getByRole('textbox', { name: 'Correo' })
+        .fill(EMAIL.toUpperCase())
+      await panel.getByRole('button', { name: 'Guardar' }).click()
+
+      await expect(panel.getByRole('alert')).toHaveText(
+        'Ya hay otro usuario con este correo.',
+      )
     })
 
     test('filters by role through the address', async ({ page }) => {

@@ -24,6 +24,7 @@ import { FindUserUseCase } from '@/core/user/application/find-user.use-case'
 import { UpdateSettingUseCase } from '@/core/user/application/update-setting.use-case'
 import { UpdateUserUseCase } from '@/core/user/application/update-user.use-case'
 import { EditUserCommand } from '@/core/user/infrastructure/commands/edit-user.command'
+import { RegisterUserCommand } from '@/core/user/infrastructure/commands/register-user.command'
 import { FindManagementUsersQuery } from '@/core/user/infrastructure/queries/find-management-users.query'
 import { UsersPrisma } from '@/core/user/infrastructure/services/users-prisma.repository'
 import { prisma } from '@/lib/prisma/prisma'
@@ -59,6 +60,7 @@ const Container = {
       getReviews: new GetReviewsQuery(prisma),
       getReviewsStats: new GetReviewStatsQuery(prisma),
       loanBook: new LoanBookUseCase(unitOfWork),
+      registerUser: new RegisterUserCommand(prisma),
       returnBook: new ReturnBookUseCase(unitOfWork),
       setBookCover: new SetBookCoverUseCase(bookCovers),
       updateSetting: new UpdateSettingUseCase(users),

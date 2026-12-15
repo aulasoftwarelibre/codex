@@ -16,7 +16,9 @@ export default async function Page({ searchParams }: PageProperties) {
   const request = parseManagementUsersRequest(await searchParams)
   const [data, editing] = await Promise.all([
     findManagementUsers(request),
-    request.edit ? findManagementUser(request.edit) : undefined,
+    request.edit && request.edit !== 'new'
+      ? findManagementUser(request.edit)
+      : undefined,
   ])
 
   if (!data) notFound()

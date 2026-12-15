@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   enableUser: vi.fn(),
   push: vi.fn(),
   refresh: vi.fn(),
+  registerUser: vi.fn(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -27,6 +28,10 @@ vi.mock('@/core/user/infrastructure/actions/enable-user', () => ({
 }))
 vi.mock('@/core/user/infrastructure/actions/edit-user', () => ({
   editUser: mocks.editUser,
+}))
+
+vi.mock('@/core/user/infrastructure/actions/register-user', () => ({
+  registerUser: mocks.registerUser,
 }))
 
 afterEach(() => {
@@ -348,6 +353,119 @@ describe('ManagementUsers', () => {
 
       expect(mocks.editUser).not.toHaveBeenCalled()
       expect(mocks.push).toHaveBeenCalledWith('/admin/users?role=members', {
+        scroll: false,
+      })
+    })
+  })
+
+  describe('registering a user', () => {
+    const adding = (query = {}) =>
+      show(data(), parseManagementUsersRequest({ edit: 'new', ...query }))
+
+    const form = () => screen.getByRole('form', { name: 'Añadir usuario' })
+
+    it('opens an empty panel through the address, keeping the list as it was', () => {
+      show(data(), parseManagementUsersRequest({ role: 'members' }))
+
+      expect(
+        screen
+          .getByRole('link', { name: 'Añadir usuario' })
+          .getAttribute('href'),
+      ).toBe('/admin/users?role=members&edit=new')
+    })
+
+    it('shows empty fields and both roles off', () => {
+      adding()
+
+      expect(
+        within(form()).getByRole<HTMLInputElement>('textbox', {
+          name: 'Nombre',
+        }).value,
+      ).toBe('')
+      expect(
+        within(form()).getByRole<HTMLInputElement>('textbox', {
+          name: 'Correo',
+        }).value,
+      ).toBe('')
+      expect(
+        within(form()).getByRole<HTMLInputElement>('switch', { name: 'Socio' })
+          .checked,
+      ).toBe(false)
+      expect(
+        within(form()).queryByRole('button', { name: 'Eliminar' }),
+      ).toBeNull()
+    })
+
+    it('registers what was typed and closes the panel', async () => {
+      mocks.registerUser.mockResolvedValue({
+        data: {},
+        message: 'Usuario registrado.',
+        success: true,
+      })
+      adding()
+
+      await userEvent.type(
+        within(form()).getByRole('textbox', { name: 'Nombre' }),
+        'Ana López',
+      )
+      await userEvent.type(
+        within(form()).getByRole('textbox', { name: 'Correo' }),
+        'ana@example.org',
+      )
+      await userEvent.click(
+        within(form()).getByRole('switch', { name: 'Socio' }),
+      )
+      await userEvent.click(
+        within(form()).getByRole('button', { name: 'Guardar' }),
+      )
+
+      const sent = mocks.registerUser.mock.calls[0]?.[1] as FormData
+      expect(sent.get('name')).toBe('Ana López')
+      expect(sent.get('email')).toBe('ana@example.org')
+      expect(sent.has('isMember')).toBe(true)
+      expect(sent.has('isAdmin')).toBe(false)
+      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+        scroll: false,
+      })
+    })
+
+    it('shows a repeated email next to the field and keeps the panel open', async () => {
+      mocks.registerUser.mockResolvedValue({
+        data: {},
+        errors: [
+          {
+            code: 'custom',
+            message: 'Ya hay otro usuario con este correo.',
+            path: ['email'],
+          },
+        ],
+        success: false,
+      })
+      adding()
+
+      await userEvent.type(
+        within(form()).getByRole('textbox', { name: 'Correo' }),
+        'taken@example.org',
+      )
+      await userEvent.click(
+        within(form()).getByRole('button', { name: 'Guardar' }),
+      )
+
+      expect((await within(form()).findByRole('alert')).textContent).toBe(
+        'Ya hay otro usuario con este correo.',
+      )
+      expect(mocks.push).not.toHaveBeenCalled()
+    })
+
+    it('closes without registering', async () => {
+      adding()
+
+      await userEvent.click(
+        within(form()).getByRole('button', { name: 'Cancelar' }),
+      )
+
+      expect(mocks.registerUser).not.toHaveBeenCalled()
+      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
         scroll: false,
       })
     })

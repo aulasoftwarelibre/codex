@@ -14,6 +14,8 @@ export interface LookupBookForm {
   coverUrl?: string
   isbn: string
   title?: string
+  /** The ISBN belongs to a withdrawn book, which can be restored. */
+  withdrawn?: boolean
 }
 
 export async function lookupBook(
@@ -42,8 +44,14 @@ export async function lookupBook(
   const bookId = await container.findBookIdByIsbn.with(isbn.value)
 
   if (bookId && bookId !== result.data.id) {
+    const book = await container.findBook.with(bookId)
+
     return FormResponse.success(
-      { bookId, isbn: isbn.value },
+      {
+        bookId,
+        isbn: isbn.value,
+        ...(book?.withdrawal ? { withdrawn: true } : {}),
+      },
       'Este libro ya está registrado.',
     )
   }

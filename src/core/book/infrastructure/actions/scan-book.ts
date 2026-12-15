@@ -29,6 +29,7 @@ export type ScanResolution =
   | Found<'return'>
   | Found<'return-on-behalf'>
   | { kind: 'unauthenticated' }
+  | Found<'withdrawn'>
 
 async function scoreOf(bookId: string): Promise<ScanScore> {
   const stats = await container.getReviewsStats.with(bookId)
@@ -84,6 +85,14 @@ export async function scanBook(code: string): Promise<ScanResolution> {
   }
 
   const book = await container.findBook.with(bookId)
+
+  if (book.withdrawal) {
+    // Only admins can tell a withdrawn book from one that never existed
+    return isAdmin
+      ? { book, kind: 'withdrawn', score: await scoreOf(bookId) }
+      : { kind: 'not-in-catalog' }
+  }
+
   const found = { book, score: await scoreOf(bookId) }
 
   if (!book.loan) {

@@ -3,6 +3,10 @@
 import { type ReactNode, useActionState, useEffect, useState } from 'react'
 import { ulid } from 'ulid'
 
+import {
+  RestoreBook,
+  withdrawalReasons,
+} from '@/app/admin/books/components/withdraw-book'
 import { BookFields } from '@/app/books/components/book-fields'
 import { BookCover } from '@/components/ui/book-cover'
 import { Button, LinkButton } from '@/components/ui/button'
@@ -27,6 +31,7 @@ import type {
   ScanScore,
 } from '@/core/book/infrastructure/actions/scan-book'
 import { loanAction } from '@/core/loan/infrastructure/actions/loan-actions'
+import { longDate } from '@/lib/utils/dates'
 import { FormResponse, fieldError } from '@/lib/zod/form-response'
 
 type Shown = Exclude<ScanResolution, { kind: 'invalid' }>
@@ -177,6 +182,54 @@ function FoundBook({
   )
 }
 
+function WithdrawnBook({
+  onRestart,
+  resolution,
+}: {
+  onRestart: () => void
+  resolution: Found
+}) {
+  const { book, score } = resolution
+  const [restored, setRestored] = useState(false)
+  const { withdrawal } = book
+
+  return (
+    <Card className="flex flex-col gap-4 p-6">
+      <StatusLabel className="self-start" tone={restored ? 'ok' : undefined}>
+        {restored ? 'Disponible' : 'De baja'}
+      </StatusLabel>
+      <BookSummary book={book} score={score} />
+      {restored ? (
+        <p role="status">El libro se ha restaurado.</p>
+      ) : (
+        withdrawal && (
+          <NoticeBox>
+            Dado de baja el {longDate(withdrawal.at)}. Motivo:{' '}
+            {withdrawalReasons[withdrawal.reason]}.
+            {withdrawal.note ? ` ${withdrawal.note}` : ''}
+          </NoticeBox>
+        )
+      )}
+      {!restored && (
+        <RestoreBook
+          bookId={book.id}
+          className="w-full"
+          onRestored={() => setRestored(true)}
+          size="md"
+        />
+      )}
+      <div className="flex flex-wrap gap-3">
+        <LinkButton className="flex-1" href={`/books/${book.id}`} variant="alt">
+          Ver ficha
+        </LinkButton>
+        <Button className="flex-1" onPress={onRestart} variant="alt">
+          Escanear otro
+        </Button>
+      </div>
+    </Card>
+  )
+}
+
 function RegisterBook({
   onDone,
   prefill,
@@ -285,6 +338,9 @@ export function ScanResult({ onRestart, resolution }: ScanResultProperties) {
           </LinkButton>
         </Card>
       )
+    }
+    case 'withdrawn': {
+      return <WithdrawnBook onRestart={onRestart} resolution={resolution} />
     }
     default: {
       return <FoundBook onRestart={onRestart} resolution={resolution} />

@@ -176,4 +176,47 @@ describe('scanBook', () => {
       expect((await scanBook(ISBN)).kind).toBe('already-loaned')
     },
   )
+
+  describe('a withdrawn book', () => {
+    async function withdrawnBook() {
+      const book = await createAvailableBook()
+      await prisma.book.update({
+        data: {
+          isbn: ISBN,
+          state: 'WITHDRAWN',
+          withdrawnAt: new Date('2026-11-03T10:00:00Z'),
+          withdrawnNote: 'Se quedó en el aula',
+          withdrawnReason: 'LOST',
+        },
+        where: { id: book.id.value },
+      })
+
+      return book
+    }
+
+    it('should offer an admin to restore it, with its reason', async () => {
+      await actor(ADMIN)
+      const book = await withdrawnBook()
+
+      const result = await scanBook(ISBN)
+
+      expect(result.kind).toBe('withdrawn')
+      expect('book' in result && result.book.id).toBe(book.id.value)
+      expect('book' in result && result.book.withdrawal).toMatchObject({
+        note: 'Se quedó en el aula',
+        reason: 'LOST',
+      })
+      expect(container.bookLookup.find).not.toHaveBeenCalled()
+    })
+
+    it.each([[USER], [MEMBER]])(
+      'should tell %j it is not in the catalog, as for an unknown book',
+      async (roles) => {
+        await actor(roles)
+        await withdrawnBook()
+
+        expect(await scanBook(ISBN)).toEqual({ kind: 'not-in-catalog' })
+      },
+    )
+  })
 })

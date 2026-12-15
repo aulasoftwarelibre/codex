@@ -521,14 +521,17 @@ describe('ManagementUsers', () => {
         within(form()).getByRole('button', { name: 'Guardar' }),
       )
 
+      await vi.waitFor(() => expect(mocks.registerUser).toHaveBeenCalled())
       const sent = mocks.registerUser.mock.calls[0]?.[1] as FormData
       expect(sent.get('name')).toBe('Ana López')
       expect(sent.get('email')).toBe('ana@example.org')
       expect(sent.has('isMember')).toBe(true)
       expect(sent.has('isAdmin')).toBe(false)
-      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
-        scroll: false,
-      })
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
     })
 
     it('shows a repeated email next to the field and keeps the panel open', async () => {

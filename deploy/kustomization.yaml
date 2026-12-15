@@ -13,7 +13,7 @@ resources:
 
 images:
   - name: ghcr.io/aulasoftwarelibre/codex
-    newTag: v1.4.0
+    newTag: v2.0.0
 
 patches:
   - target:

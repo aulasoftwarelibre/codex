@@ -335,6 +335,26 @@ describe('ScanScreen', () => {
     )
   })
 
+  it('should show the cover found for an unknown book', async () => {
+    vi.mocked(scanBook).mockResolvedValue({
+      kind: 'register',
+      prefill: {
+        authors: 'Jane Doe',
+        coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
+        isbn: '9780306406157',
+        title: 'Found title',
+      },
+    })
+    render(<ScanScreen />)
+
+    await type('9780306406157')
+
+    const cover = await screen.findByRole('img', { name: 'Found title' })
+    expect(cover.querySelector('img')?.getAttribute('src')).toBe(
+      'https://covers.openlibrary.org/b/id/1-L.jpg',
+    )
+  })
+
   it('should resolve a code read by the camera', async () => {
     vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow', score })
     render(<ScanScreen />)

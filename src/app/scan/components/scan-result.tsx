@@ -273,9 +273,12 @@ function RegisterBook({
             book={{
               authors: prefill.authors.split(', '),
               id: prefill.isbn,
+              image: prefill.coverUrl || undefined,
               title: prefill.title,
             }}
             className={COVER}
+            sizes="96px"
+            unoptimized
           />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <BookFields state={state} values={state.data} />

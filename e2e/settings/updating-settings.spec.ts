@@ -14,6 +14,6 @@ test.describe('update user settings', () => {
 
     // Assert
     await expect(page).toHaveURL('/settings/profile')
-    await expect(page.getByLabel('name')).toHaveValue('John Doe')
+    await expect(page.getByLabel('Nombre visible')).toHaveValue('John Doe')
   })
 })

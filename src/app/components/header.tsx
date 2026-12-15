@@ -12,11 +12,13 @@ import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { useTheme } from '@/lib/hooks/use-theme'
 
 interface HeaderProperties {
+  /** Books the person has on loan. */
+  loans?: number
   signOut: () => Promise<void>
   user?: UserResponse
 }
 
-export function Header({ signOut, user }: HeaderProperties) {
+export function Header({ loans, signOut, user }: HeaderProperties) {
   const pathname = usePathname()
   const { isDark, setTheme } = useTheme()
 
@@ -61,7 +63,7 @@ export function Header({ signOut, user }: HeaderProperties) {
           onPress={() => setTheme(isDark ? 'light' : 'dark')}
         />
         {user ? (
-          <UserMenu signOut={signOut} user={user} />
+          <UserMenu loans={loans} signOut={signOut} user={user} />
         ) : (
           <LinkButton href="/signin" variant="alt">
             Iniciar sesión

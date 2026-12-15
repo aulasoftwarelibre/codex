@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import {
   BookGrid,
   BookTile,
+  LoanRow,
+  LoanRows,
   LoanStrip,
   LoansBar,
   LoanTile,
@@ -120,6 +122,27 @@ export const Loans: Story = {
         href="#"
         summary="Tienes 2 libros prestados"
       />
+    </div>
+  ),
+}
+
+export const Rows: Story = {
+  args: States.args,
+  render: () => (
+    <div className="w-130">
+      <LoanRows>
+        <LoanRow
+          action={<Button size="sm">Devolver</Button>}
+          book={book}
+          detail="Eric S. Raymond · desde el 27 de noviembre"
+          href="#"
+        />
+        <LoanRow
+          book={other}
+          detail="Richard M. Stallman · del 3 al 10 de noviembre"
+          href="#"
+        />
+      </LoanRows>
     </div>
   ),
 }

@@ -10,6 +10,7 @@ import { Header } from '@/app/components/header'
 import { UnauthorizedAlert } from '@/app/components/unauthorized-alert'
 import { fontVariables } from '@/app/fonts'
 import { Providers } from '@/app/providers'
+import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
 import { gravatar } from '@/lib/utils/gravatar'
@@ -33,12 +34,14 @@ export default async function RootLayout({ children }: RootLayoutProperties) {
     image: found.image || gravatar(found.email),
   }
 
+  const loans = user ? (await findMyLoans()).length : 0
+
   return (
     <html className={fontVariables} lang="es" suppressHydrationWarning>
       <body>
         <Providers>
           <div className="frame">
-            <Header signOut={signOutAction} user={user} />
+            <Header loans={loans} signOut={signOutAction} user={user} />
             <div className="frame-in">
               <div className="pg">
                 <UnauthorizedAlert user={user} />

@@ -46,7 +46,7 @@ test.describe('Bottom bar', () => {
 
         await bar(page).getByRole('link', { name: 'Mis préstamos' }).click()
 
-        await expect(page).toHaveURL('/settings/profile')
+        await expect(page).toHaveURL('/settings/profile#mis-prestamos')
         await expect(current).toHaveText('Mis préstamos')
       })
     }

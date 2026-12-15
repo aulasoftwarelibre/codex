@@ -62,15 +62,15 @@ const person = (...roles: string[]): UserResponse => ({
   roles: ['ROLE_USER', ...roles],
 })
 
-const page = (user?: UserResponse) => (
+const page = (user?: UserResponse, loans = 0) => (
   <ThemeProvider attribute="class" defaultTheme="system">
     <Notices />
-    <Header signOut={signOut} user={user} />
+    <Header loans={loans} signOut={signOut} user={user} />
   </ThemeProvider>
 )
 
-async function openMenu(user: UserResponse) {
-  render(page(user))
+async function openMenu(user: UserResponse, loans = 0) {
+  render(page(user, loans))
   await userEvent.click(screen.getByRole('button', { name: 'Menú de usuario' }))
   return screen.getByRole('menu', { name: 'Menú de usuario' })
 }
@@ -170,6 +170,28 @@ describe('User menu', () => {
     expect(screen.getByRole('group', { name: 'Administración' })).toBeTruthy()
     expect(screen.getByText('Socio')).toBeTruthy()
     expect(screen.getByText('Administrador')).toBeTruthy()
+  })
+
+  it('leads "Mis préstamos" to the loans of the profile', async () => {
+    await openMenu(person())
+
+    expect(
+      screen
+        .getByRole('menuitem', { name: 'Mis préstamos' })
+        .getAttribute('href'),
+    ).toBe('/settings/profile#mis-prestamos')
+  })
+
+  it('shows how many books they have on loan', async () => {
+    const menu = await openMenu(person('ROLE_MEMBER'), 2)
+
+    expect(items(menu)).toContain('Mis préstamos 2')
+  })
+
+  it('shows no number without books on loan', async () => {
+    const menu = await openMenu(person('ROLE_MEMBER'), 0)
+
+    expect(items(menu)).toContain('Mis préstamos')
   })
 
   it('shows the email once for someone without a name', async () => {

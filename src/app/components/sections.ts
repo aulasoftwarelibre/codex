@@ -15,7 +15,7 @@ const catalog: Section = {
 }
 
 const myLoans: Section = {
-  href: '/settings/profile',
+  href: '/settings/profile#mis-prestamos',
   icon: 'my-loans',
   label: 'Mis préstamos',
   pages: /^\/settings(\/|$)/,

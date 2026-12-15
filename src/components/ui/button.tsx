@@ -44,6 +44,13 @@ export function Button({
   )
 }
 
+export type TextButtonProperties = Omit<ButtonProps, 'className' | 'style'>
+
+/** An action that reads as a link inside a sentence. */
+export function TextButton(props: TextButtonProperties) {
+  return <RACButton {...props} className="lnk" />
+}
+
 export type LinkButtonProperties = Omit<LinkProps, 'className' | 'style'> & Look
 
 export function LinkButton({

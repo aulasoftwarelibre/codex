@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: codex
+spec:
+  rules:
+    - host: codex.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: codex
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - codex.example.org
+      secretName: codex-tls

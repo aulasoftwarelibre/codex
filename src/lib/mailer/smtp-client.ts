@@ -18,26 +18,16 @@ export class SmtpClient {
   }) {
     const { host } = new URL(url)
 
-    console.debug('sendVerificationRequest', identifier, url)
-
     if (!identifier.toLowerCase().endsWith('@uco.es')) {
       throw new Error('La dirección de correo electrónico no es válida.')
     }
 
-    try {
-      await this.transporter.sendMail({
-        from: process.env.MAIL_FROM as string,
-        html: html({ host, url }),
-        subject: `Verificación de inicio de sesión en Codex`,
-        text: text({ host, url }),
-        to: identifier,
-      })
-    } catch (error) {
-      if ((error as Error).message) {
-        console.error((error as Error).toString())
-      }
-
-      throw error
-    }
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM as string,
+      html: html({ host, url }),
+      subject: `Verificación de inicio de sesión en Codex`,
+      text: text({ host, url }),
+      to: identifier,
+    })
   }
 }

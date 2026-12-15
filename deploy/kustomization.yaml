@@ -1,0 +1,48 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: codex
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+# --- What changes on each installation ---
+
+images:
+  - name: ghcr.io/aulasoftwarelibre/codex
+    newTag: v1.4.0
+
+patches:
+  - target:
+      kind: Ingress
+      name: codex
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: codex.example.org
+      - op: replace
+        path: /spec/tls/0/secretName
+        value: codex-tls
+
+# --- The rest stays as it is ---
+
+# The name carries a hash of the content, so a new value restarts Codex
+configMapGenerator:
+  - name: codex-settings
+    files:
+      - .env.production
+
+replacements:
+  - source:
+      kind: Ingress
+      name: codex
+      fieldPath: spec.rules.0.host
+    targets:
+      - select:
+          kind: Ingress
+          name: codex
+        fieldPaths:
+          - spec.tls.0.hosts.0

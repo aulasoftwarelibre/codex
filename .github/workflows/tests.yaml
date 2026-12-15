@@ -14,6 +14,8 @@ jobs:
         uses: jdx/mise-action@v5
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check that no key or plain production setting is committed
+        run: node src/lib/settings/cli.ts guard
       - name: Generate prisma
         run: pnpm run prisma:generate
       - name: Run tests

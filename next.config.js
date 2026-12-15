@@ -3,7 +3,10 @@ const nextConfig = {
   allowedDevOrigins: process.env.DEV_ORIGINS?.split(','),
   experimental: {
     serverActions: {
-      allowedOrigins: ['localhost:3000', 'codex.aulasoftwarelibre.uco.es'],
+      // The production image sets it at start-up: src/lib/settings/start.ts
+      allowedOrigins: process.env.BETTER_AUTH_URL
+        ? [new URL(process.env.BETTER_AUTH_URL).host]
+        : [],
     },
   },
   images: {

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Codex is a library management system designed for the Free Software Club of the University of Córdoba. Built with a modern stack including Next.js, Prisma, and NextAuth, this project aims to streamline the management of library resources while ensuring a user-friendly experience.
+Codex is a library management system designed for the Free Software Club of the University of Córdoba. Built with a modern stack including Next.js, Prisma, and Better Auth, this project aims to streamline the management of library resources while ensuring a user-friendly experience.
 
 ## Features
 
@@ -29,16 +29,15 @@ Codex is a library management system designed for the Free Software Club of the 
 
 2. **Environment Configuration**
 
-   Copy the `.env` example file and customize the values:
+   The development settings in `.env` work as they are. To change any of them, copy the file and edit the copy:
 
    ```bash
    cp .env .env.local
    ```
 
-   Update the following keys in your `.env.local` file:
-
-    - `AUTH_SECRET`: A secret key for authentication.
     - `ADMIN_EMAILS`: Comma-separated emails that become admins when they sign in.
+    - `BETTER_AUTH_SECRET`: A secret key for the sessions.
+    - `BETTER_AUTH_URL`: Public address of Codex.
     - `DATABASE_URL`: URL for your PostgreSQL database.
     - `MAILER_DSN`: SMTP server details.
     - `MAIL_FROM`: The email address to send mails from.
@@ -52,13 +51,12 @@ Codex is a library management system designed for the Free Software Club of the 
    Use the provided `docker-compose.yaml` to set up the necessary services:
 
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
    This will start the necessary services:
     - SMTP server for email handling.
     - PostgreSQL database.
-    - The Codex application.
 
 4. **Running the Application**
 
@@ -71,6 +69,10 @@ Codex is a library management system designed for the Free Software Club of the 
    ```
 
    Visit `http://localhost:3000` to access the application.
+
+## Production
+
+The [installation guide](docs/instalacion.md) (in Spanish) goes from an empty database to the first admin signed in, on a Rancher cluster.
 
 ## License
 

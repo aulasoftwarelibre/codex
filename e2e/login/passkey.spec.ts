@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { prisma } from '../tests/helpers/prisma'
+import { setRoles } from '../tests/helpers/roles'
 import { addVirtualAuthenticator, askForLink } from '../tests/helpers/sign-in'
 
 const created: string[] = []
@@ -236,6 +237,54 @@ test.describe('Signing in with a passkey', () => {
       ),
     ).toBeVisible()
     await expect(page.getByPlaceholder('Introduce tu email')).toBeVisible()
+  })
+
+  test('an ADMIN_EMAILS account is neither invited nor offered passkeys', async ({
+    page,
+    request,
+  }) => {
+    // The address .env.test lists in ADMIN_EMAILS
+    const email = 'rescue@uco.es'
+    created.push(email)
+    await addVirtualAuthenticator(page)
+
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+
+    await expect(page).toHaveURL('/books')
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await page.goto('/settings/profile')
+    await expect(page.getByRole('region', { name: 'Ajustes' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Llaves de acceso' }),
+    ).toHaveCount(0)
+  })
+
+  test('an admin promoted from the users panel is invited and adds passkeys', async ({
+    page,
+    request,
+  }) => {
+    const email = unique('promoted')
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+    await expect(page.getByRole('alertdialog')).toBeVisible()
+    await setRoles(email, ['ROLE_USER', 'ROLE_ADMIN'])
+    await page.context().clearCookies()
+    await addVirtualAuthenticator(page)
+
+    await page.goto(
+      await askForLink(page, request, email, { invitation: true }),
+    )
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Crear llave' })
+      .click()
+
+    await expect(page).toHaveURL('/books')
+    await page.goto('/settings/profile')
+    await expect(passkeys(page)).toHaveCount(1)
   })
 
   test('a browser without passkeys shows no passkey controls', async ({

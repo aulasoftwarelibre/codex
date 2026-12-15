@@ -50,6 +50,16 @@ test.describe('signing out the other devices', () => {
       where: { email: EMAIL },
     })
     expect(await prisma.session.count({ where: { userId: user.id } })).toBe(2)
+    const passkey = await prisma.passkey.create({
+      data: {
+        backedUp: false,
+        counter: 0,
+        credentialID: `devices-${Date.now()}`,
+        deviceType: 'singleDevice',
+        publicKey: 'key',
+        userId: user.id,
+      },
+    })
 
     await here
       .getByRole('button', { name: 'Cerrar sesión en los demás dispositivos' })
@@ -65,5 +75,8 @@ test.describe('signing out the other devices', () => {
     await here.reload()
     await expect(here.getByRole('heading', { name: 'Mi perfil' })).toBeVisible()
     expect(await prisma.session.count({ where: { userId: user.id } })).toBe(1)
+    expect(
+      await prisma.passkey.findUnique({ where: { id: passkey.id } }),
+    ).not.toBeNull()
   })
 })

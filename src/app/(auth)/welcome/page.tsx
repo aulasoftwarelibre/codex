@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-import { AppCodeOffer } from '@/app/(auth)/components/app-code-offer'
 import { PasskeyInvitation } from '@/app/(auth)/components/passkey-invitation'
+import { Welcome } from '@/app/(auth)/components/welcome'
 import { isAdminEmail } from '@/lib/auth/admin-emails'
 import { auth } from '@/lib/auth/auth'
 
@@ -37,10 +37,5 @@ export default async function Page({ searchParams }: PageProperties) {
     return <PasskeyInvitation eligible={eligible} then="/" />
   }
 
-  return (
-    <>
-      <AppCodeOffer />
-      <PasskeyInvitation eligible={eligible} />
-    </>
-  )
+  return <Welcome eligible={eligible} />
 }

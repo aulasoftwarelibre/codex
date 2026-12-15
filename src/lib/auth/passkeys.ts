@@ -55,7 +55,13 @@ export async function addPasskey(): Promise<string | undefined> {
 
 /** Signs in with whichever passkey the person picks. Returns what went wrong, if anything. */
 export async function signInWithPasskey(): Promise<string | undefined> {
-  const { error } = await authClient.signIn.passkey()
+  const first = await authClient.signIn.passkey()
+  const aborted =
+    first.error && 'code' in first.error
+      ? first.error.code === 'ERROR_CEREMONY_ABORTED'
+      : false
+  // An email-field offer already fetching its options when pressed aborts this prompt
+  const { error } = aborted ? await authClient.signIn.passkey() : first
   if (!error) return undefined
 
   return 'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.'

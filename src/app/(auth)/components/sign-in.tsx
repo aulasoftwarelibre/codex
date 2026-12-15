@@ -57,40 +57,52 @@ function CodeForm() {
   )
 }
 
-/** The browser offers the passkeys when the email field is focused. */
-function useEmailFieldPasskeys() {
+/**
+ * The browser offers the passkeys when the email field is focused. Paused
+ * while the button's prompt is open: only one ceremony can be pending.
+ */
+function useEmailFieldPasskeys(paused: boolean) {
   const router = useRouter()
   const available = usePasskeyAutofill()
 
   useEffect(() => {
-    if (!available) return
+    if (!available || paused) return
     void signInWithPasskeyAutofill().then((signedIn) => {
       if (!signedIn) return
       router.replace('/')
       router.refresh()
     })
-  }, [available, router])
+  }, [available, paused, router])
 
   return available
 }
 
 /** Without the email: the browser offers the passkeys it keeps for Codex. */
-function PasskeySignIn() {
+function PasskeySignIn({
+  onBusyChange,
+}: {
+  onBusyChange: (busy: boolean) => void
+}) {
   const router = useRouter()
   const [failure, setFailure] = useState<string>()
   const [isPending, startTransition] = useTransition()
 
   if (!usePasskeySupport()) return null
 
-  const onPress = () =>
+  const onPress = () => {
+    onBusyChange(true)
     startTransition(async () => {
       setFailure(undefined)
       const error = await signInWithPasskey()
-      if (error) return setFailure(error)
+      if (error) {
+        onBusyChange(false)
+        return setFailure(error)
+      }
 
       router.replace('/')
       router.refresh()
     })
+  }
 
   return (
     <div className="mt-4.5 flex flex-col gap-3 border-t border-line pt-4.5">
@@ -114,7 +126,8 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
     signInAction,
     FormResponse.initialState({ email }),
   )
-  const autofill = useEmailFieldPasskeys()
+  const [buttonBusy, setButtonBusy] = useState(false)
+  const autofill = useEmailFieldPasskeys(buttonBusy)
 
   if (state.success) {
     return (
@@ -185,7 +198,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
           un administrador del aula tiene que darte de alta como socio.
         </Muted>
       </Form>
-      <PasskeySignIn />
+      <PasskeySignIn onBusyChange={setButtonBusy} />
     </Card>
   )
 }

@@ -254,6 +254,71 @@ describe('SignIn', () => {
         ).toBeNull()
       })
 
+      describe('and the button', () => {
+        const ABORTED = {
+          data: null,
+          error: { code: 'ERROR_CEREMONY_ABORTED', message: 'aborted' },
+        }
+        const offers = () =>
+          passkey.mock.calls.filter(([options]) => options?.autoFill).length
+        let button: () => Promise<unknown>
+
+        beforeEach(() => {
+          // One ceremony at a time: each new one aborts the pending one
+          let abortPending: (() => void) | undefined
+          passkey.mockImplementation((options?: { autoFill?: boolean }) => {
+            abortPending?.()
+            abortPending = undefined
+            if (!options?.autoFill) return button()
+            return new Promise((resolve) => {
+              abortPending = () => resolve(ABORTED)
+            })
+          })
+        })
+
+        it('offers the passkeys to the field again after the button is cancelled', async () => {
+          let cancel = () => {}
+          button = () =>
+            new Promise((resolve) => {
+              cancel = () =>
+                resolve({
+                  data: null,
+                  error: { code: 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY' },
+                })
+            })
+          render(<SignIn />)
+          await waitFor(() => expect(offers()).toBe(1))
+
+          fireEvent.click(
+            screen.getByRole('button', { name: 'Entrar con llave de acceso' }),
+          )
+          await waitFor(() => expect(passkey).toHaveBeenCalledTimes(2))
+          expect(offers()).toBe(1)
+          cancel()
+
+          await screen.findByText(/No se ha podido entrar con la llave/)
+          await waitFor(() => expect(offers()).toBe(2))
+        })
+
+        it('is not stopped by an offer to the field that started late', async () => {
+          button = vi
+            .fn()
+            .mockResolvedValueOnce(ABORTED)
+            .mockResolvedValue({ data: {}, error: null })
+          render(<SignIn />)
+          await waitFor(() => expect(offers()).toBe(1))
+
+          fireEvent.click(
+            screen.getByRole('button', { name: 'Entrar con llave de acceso' }),
+          )
+
+          await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'))
+          expect(
+            screen.queryByText(/No se ha podido entrar con la llave/),
+          ).toBeNull()
+        })
+      })
+
       it('still sends the link when an email is typed', async () => {
         passkey.mockReturnValue(new Promise(() => {}))
         vi.mocked(signInAction).mockResolvedValue(

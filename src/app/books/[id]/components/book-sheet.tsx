@@ -198,7 +198,7 @@ function LoanHistory({
   const past: HistoryEntry[] = history.map((loan) => ({
     detail: `${shortDate(loan.startsAt)} → ${shortDate(loan.finishedAt)}`,
     id: loan.id,
-    title: loan.user.name,
+    title: loan.user?.name ?? 'Usuario eliminado',
   }))
   const entries = [...open, ...past]
 

@@ -24,6 +24,7 @@ const user = {
   roles: ['ROLE_USER', 'ROLE_MEMBER'],
 }
 const signOut = vi.fn<() => Promise<void>>()
+const deleteAccount = vi.fn()
 
 beforeEach(() => {
   localStorage.clear()
@@ -46,10 +47,15 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function show() {
+function show(openLoans = 0) {
   render(
     <ThemeProvider attribute="class" defaultTheme="system">
-      <ProfileForm signOut={signOut} user={user} />
+      <ProfileForm
+        deleteAccount={deleteAccount}
+        openLoans={openLoans}
+        signOut={signOut}
+        user={user}
+      />
     </ThemeProvider>,
   )
 }
@@ -117,5 +123,87 @@ describe('ProfileForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
 
     expect(signOut).toHaveBeenCalled()
+  })
+
+  describe('deleting the account', () => {
+    it('explains that the books must be returned first, and cannot confirm', async () => {
+      show(2)
+
+      expect(
+        screen.getByText(
+          'Para eliminar tu cuenta tienes que haber devuelto todos tus libros.',
+        ),
+      ).toBeTruthy()
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Eliminar mi cuenta' }),
+      )
+
+      expect(
+        await screen.findByText(/Tienes 2 préstamos abiertos/),
+      ).toBeTruthy()
+      expect(
+        screen
+          .getByRole('button', { name: 'Eliminar cuenta' })
+          .hasAttribute('disabled'),
+      ).toBe(true)
+      expect(deleteAccount).not.toHaveBeenCalled()
+    })
+
+    it('asks for the email, deletes, and signs out', async () => {
+      deleteAccount.mockResolvedValue(
+        FormResponse.success({ email: '', id: '1' }, 'Cuenta eliminada.'),
+      )
+      signOut.mockImplementation(() => new Promise(() => {}))
+      show()
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Eliminar mi cuenta' }),
+      )
+      const confirm = await screen.findByRole('button', {
+        name: 'Eliminar cuenta',
+      })
+      expect(confirm.hasAttribute('disabled')).toBe(true)
+      await userEvent.type(
+        screen.getByRole('textbox', {
+          name: 'Escribe tu correo para confirmar',
+        }),
+        'jane@example.org',
+      )
+      await userEvent.click(confirm)
+
+      await waitFor(() => expect(deleteAccount).toHaveBeenCalled())
+      const sent = deleteAccount.mock.lastCall?.[1] as FormData
+      expect(sent.get('email')).toBe('jane@example.org')
+      await waitFor(() => expect(signOut).toHaveBeenCalled())
+    })
+
+    it('shows why the server refuses, and stays signed in', async () => {
+      deleteAccount.mockResolvedValue(
+        FormResponse.custom(
+          ['id'],
+          'Codex necesita al menos un administrador.',
+          { email: '', id: '1' },
+        ),
+      )
+      show()
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Eliminar mi cuenta' }),
+      )
+      await userEvent.type(
+        await screen.findByRole('textbox', {
+          name: 'Escribe tu correo para confirmar',
+        }),
+        'jane@example.org',
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Eliminar cuenta' }),
+      )
+
+      expect(
+        await screen.findByText('Codex necesita al menos un administrador.'),
+      ).toBeTruthy()
+      expect(signOut).not.toHaveBeenCalled()
+    })
   })
 })

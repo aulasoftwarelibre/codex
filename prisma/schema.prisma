@@ -104,8 +104,9 @@ model LoanRegistry {
   version    Int      @default(0)
   startsAt   DateTime @db.Timestamptz
   finishedAt DateTime @db.Timestamptz
-  user       User     @relation(fields: [userId], references: [id])
-  userId     String
+  /// None once the borrower's account is deleted.
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId     String?
   book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
   bookId     String
 }

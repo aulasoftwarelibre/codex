@@ -246,6 +246,18 @@ describe('BookSheet', () => {
     expect(names()).toHaveLength(6)
   })
 
+  it('should show "Usuario eliminado" for a past loan whose borrower was deleted', () => {
+    const { user: _deleted, ...anonymous } = pastLoan(0)
+    show({ history: [anonymous], user: member })
+
+    const history = region('Histórico de préstamos')
+    expect(
+      within(history)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('b')?.textContent),
+    ).toEqual(['Usuario eliminado'])
+  })
+
   it('should show visitors no borrower and no history', () => {
     show({ sheet: lentToSomeone })
 

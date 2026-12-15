@@ -17,8 +17,10 @@ const include = {
   user: true,
 } satisfies Prisma.LoanInclude
 
-type Row = Prisma.LoanGetPayload<{ include: typeof include }>
-type Past = Row & { finishedAt: Date }
+type Open = Prisma.LoanGetPayload<{ include: typeof include }>
+// Without a borrower once their account is deleted
+type Past = Prisma.LoanRegistryGetPayload<{ include: typeof include }>
+type Row = Open | Past
 
 const bookOf = ({ book }: Row): ManagementLoan['book'] => ({
   authors: book.authors,

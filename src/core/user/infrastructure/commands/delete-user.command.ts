@@ -15,8 +15,8 @@ export type DeleteUserRefusal = {
 }
 
 /**
- * Removes the user with their sessions, accounts and reviews. Their past loans
- * stay without a borrower.
+ * Removes the user with their sessions, accounts, passkeys and reviews. Their
+ * past loans stay without a borrower.
  */
 export class DeleteUserCommand {
   constructor(private readonly prisma: PrismaClient) {}

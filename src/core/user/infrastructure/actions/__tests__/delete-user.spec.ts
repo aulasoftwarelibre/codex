@@ -177,6 +177,24 @@ describe('deleteUser', () => {
     expect(await prisma.account.count({ where: { userId: target.id } })).toBe(0)
   })
 
+  it('removes their passkeys, so no device can sign in as them', async () => {
+    const target = await user()
+    await prisma.passkey.create({
+      data: {
+        backedUp: false,
+        counter: 0,
+        credentialID: `credential-${target.id}`,
+        deviceType: 'singleDevice',
+        publicKey: 'key',
+        userId: target.id,
+      },
+    })
+
+    await deleteUser(initial, form(target.id, target.email ?? ''))
+
+    expect(await prisma.passkey.count({ where: { userId: target.id } })).toBe(0)
+  })
+
   describe('their history', () => {
     it('keeps their past loans without anything that identifies them', async () => {
       const target = await user()

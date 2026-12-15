@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useActionState, useState, useTransition } from 'react'
 
 import {
   type AppCodeForm,
@@ -15,6 +16,7 @@ import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { NoticeBox } from '@/components/ui/notice-box'
 import { Heading, Muted } from '@/components/ui/text'
+import { signInWithPasskey, usePasskeySupport } from '@/lib/auth/passkeys'
 import { isInstalled, isIos } from '@/lib/pwa/platform'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -47,6 +49,34 @@ function CodeForm() {
         Entrar con el código
       </SubmitButton>
     </Form>
+  )
+}
+
+/** Without the email: the browser offers the passkeys it keeps for Codex. */
+function PasskeySignIn() {
+  const router = useRouter()
+  const [failure, setFailure] = useState<string>()
+  const [isPending, startTransition] = useTransition()
+
+  if (!usePasskeySupport()) return null
+
+  const onPress = () =>
+    startTransition(async () => {
+      setFailure(undefined)
+      const error = await signInWithPasskey()
+      if (error) return setFailure(error)
+
+      router.replace('/')
+      router.refresh()
+    })
+
+  return (
+    <div className="mt-4.5 flex flex-col gap-3 border-t border-line pt-4.5">
+      {failure && <NoticeBox>{failure}</NoticeBox>}
+      <Button fullWidth isPending={isPending} onPress={onPress} variant="alt">
+        Entrar con llave de acceso
+      </Button>
+    </div>
   )
 }
 
@@ -131,6 +161,7 @@ function Step({ email, linkFailed, onRestart, webmailUrl }: StepProperties) {
           un administrador del aula tiene que darte de alta como socio.
         </Muted>
       </Form>
+      <PasskeySignIn />
     </Card>
   )
 }

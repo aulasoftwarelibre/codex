@@ -20,6 +20,14 @@ vi.mock('@/app/(auth)/actions/app-code-actions', () => ({
   signInWithCode: vi.fn(),
 }))
 
+const passkey = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/auth/auth-client', () => ({
+  authClient: { signIn: { passkey } },
+}))
+
+const router = vi.hoisted(() => ({ refresh: vi.fn(), replace: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
+
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'
 
@@ -48,6 +56,7 @@ describe('SignIn', () => {
     cleanup()
     vi.restoreAllMocks()
     Reflect.deleteProperty(navigator, 'standalone')
+    vi.unstubAllGlobals()
   })
 
   it('says which address the link was sent to', async () => {
@@ -163,5 +172,61 @@ describe('SignIn', () => {
 
     await screen.findByRole('heading', { name: 'Verifica tu correo' })
     expect(screen.queryByLabelText('Código para la app instalada')).toBeNull()
+  })
+
+  describe('with a passkey', () => {
+    const button = () =>
+      screen.queryByRole('button', { name: 'Entrar con llave de acceso' })
+
+    beforeEach(() => {
+      vi.stubGlobal('PublicKeyCredential', class {})
+    })
+
+    it('signs in without typing the email, and goes in', async () => {
+      passkey.mockResolvedValue({ data: {}, error: null })
+      render(<SignIn />)
+
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: 'Entrar con llave de acceso',
+        }),
+      )
+
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'))
+      expect(passkey).toHaveBeenCalled()
+      expect(signInAction).not.toHaveBeenCalled()
+    })
+
+    it('says so when the prompt is cancelled or fails, and keeps the email link', async () => {
+      passkey.mockResolvedValue({
+        data: null,
+        error: { code: 'AUTH_CANCELLED', message: 'Auth cancelled' },
+      })
+      render(<SignIn />)
+
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: 'Entrar con llave de acceso',
+        }),
+      )
+
+      await screen.findByText(
+        'No se ha podido entrar con la llave de acceso. Vuelve a intentarlo o usa el enlace por correo.',
+      )
+      expect(screen.queryByText('Auth cancelled')).toBeNull()
+      expect(router.replace).not.toHaveBeenCalled()
+      expect(input()).toBeTruthy()
+      expect(
+        screen.getByRole('button', { name: 'Continuar con el email' }),
+      ).toBeTruthy()
+    })
+
+    it('is not offered where the browser has no passkeys', () => {
+      vi.unstubAllGlobals()
+      render(<SignIn />)
+
+      expect(button()).toBeNull()
+      expect(input()).toBeTruthy()
+    })
   })
 })

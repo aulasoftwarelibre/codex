@@ -1,3 +1,4 @@
+import { passkey } from '@better-auth/passkey'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
@@ -7,6 +8,11 @@ import { revalidateTag } from 'next/cache'
 import { grantAdminRole } from '@/lib/auth/admin-emails'
 import { generateAppCode } from '@/lib/auth/app-code'
 import { prisma } from '@/lib/prisma/prisma'
+
+// Passkeys belong to this domain: made on one, they do not work on another
+const publicUrl = process.env.BETTER_AUTH_URL
+  ? new URL(process.env.BETTER_AUTH_URL)
+  : undefined
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -58,6 +64,11 @@ export const auth = betterAuth({
           throw new Error(`The mailer answered ${response.status}`)
         }
       },
+    }),
+    passkey({
+      origin: publicUrl?.origin,
+      rpID: publicUrl?.hostname,
+      rpName: 'Codex',
     }),
     oneTimeToken({
       expiresIn: 5,

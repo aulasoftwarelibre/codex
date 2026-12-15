@@ -65,7 +65,7 @@ export function ProfileForm({
     })
 
   return (
-    <Card as="section" className="flex-1 basis-85 p-6" aria-label="Ajustes">
+    <Card as="section" className="p-6" aria-label="Ajustes">
       <Form action={action} className="flex flex-col gap-5">
         <Heading as="h2">Ajustes de usuario</Heading>
         <div className="flex items-center gap-4">

@@ -35,7 +35,11 @@ vi.mock('@/components/ui/notices', () => ({
   notifyError: vi.fn(),
   notifySuccess: vi.fn(),
 }))
-vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+const navigation = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  redirect: vi.fn(),
+  useRouter: () => ({ push: navigation.push }),
+}))
 vi.mock('@/app/scan/components/barcode-scanner', () => ({
   BarcodeScanner: ({
     onCode,
@@ -105,6 +109,49 @@ function pendingScans() {
 describe('ScanScreen', () => {
   beforeEach(() => vi.clearAllMocks())
   afterEach(cleanup)
+
+  describe('to register a loan', () => {
+    it.each(['borrow', 'only-members'] as const)(
+      'should return to the loan panel with the book chosen (%s)',
+      async (kind) => {
+        vi.mocked(scanBook).mockResolvedValue({ book, kind, score })
+        render(<ScanScreen forLoan />)
+
+        await type('9780306406157')
+
+        await waitFor(() =>
+          expect(navigation.push).toHaveBeenCalledWith(
+            '/admin/loans?panel=new&book=book-id',
+          ),
+        )
+        expect(loanAction).not.toHaveBeenCalled()
+      },
+    )
+
+    it('should show a book already on loan as usual', async () => {
+      vi.mocked(scanBook).mockResolvedValue({
+        book: loanedBook,
+        kind: 'return-on-behalf',
+        score,
+      })
+      render(<ScanScreen forLoan />)
+
+      await type('9780306406157')
+
+      await screen.findByText('A book')
+      expect(navigation.push).not.toHaveBeenCalled()
+    })
+
+    it('should not leave the scanner when not registering a loan', async () => {
+      vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow', score })
+      render(<ScanScreen />)
+
+      await type('9780306406157')
+
+      await screen.findByText('A book')
+      expect(navigation.push).not.toHaveBeenCalled()
+    })
+  })
 
   it('should show the book and change nothing until confirmed', async () => {
     vi.mocked(scanBook).mockResolvedValue({ book, kind: 'borrow', score })

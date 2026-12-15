@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import {
   useCallback,
   useOptimistic,
@@ -42,7 +43,13 @@ function Waiting() {
   )
 }
 
-export function ScanScreen() {
+interface ScanScreenProperties {
+  /** An admin is choosing the book of a loan: an available one goes back to the panel. */
+  forLoan?: boolean
+}
+
+export function ScanScreen({ forLoan = false }: ScanScreenProperties) {
+  const router = useRouter()
   const [resolution, setResolution] = useState<ScanResolution>()
   // Each answer starts its result afresh, even for the same book
   const [answer, setAnswer] = useState(0)
@@ -65,6 +72,10 @@ export function ScanScreen() {
       setSearching(code)
       const next = await scanBook(code)
       if (next.kind === 'invalid') isLocked.current = false
+      if (forLoan && (next.kind === 'borrow' || next.kind === 'only-members')) {
+        router.push(`/admin/loans?panel=new&book=${next.book.id}`)
+        return
+      }
       setResolution(next)
       setAnswer((count) => count + 1)
     })

@@ -3,15 +3,21 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
-
 import { ManagementFrame } from '@/app/admin/components/management-frame'
+import {
+  LoanPanel,
+  type LoanPanelData,
+} from '@/app/admin/loans/components/loan-panel'
 import { LoanForm } from '@/app/books/components/loan-form'
 import { Avatar } from '@/components/ui/avatar'
 import { MiniCover } from '@/components/ui/book-cover'
+import { LinkButton } from '@/components/ui/button'
 import { type Column, DataTable } from '@/components/ui/data-table'
+import { Icon } from '@/components/ui/icon'
 import { Pagination } from '@/components/ui/pagination'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedFilter } from '@/components/ui/segmented'
+import { PanelLayout } from '@/components/ui/side-panel'
 import { StatusLabel } from '@/components/ui/status-label'
 import { Muted } from '@/components/ui/text'
 import { Who } from '@/components/ui/who'
@@ -158,6 +164,8 @@ function addressOf(request: ManagementLoansRequest) {
   if (request.query) params.set('query', request.query)
   if (request.tab !== defaults.tab) params.set('tab', request.tab)
   if (request.page !== defaults.page) params.set('page', String(request.page))
+  if (request.panel) params.set('panel', request.panel)
+  if (request.panel && request.book) params.set('book', request.book)
   const text = params.toString()
 
   return text ? `/admin/loans?${text}` : '/admin/loans'
@@ -172,10 +180,16 @@ const empty = (request: ManagementLoansRequest) =>
 
 interface ManagementLoansProperties {
   data: ManagementLoansResponse
+  /** Present while the panel to register a loan is open. */
+  panel?: LoanPanelData
   request: ManagementLoansRequest
 }
 
-export function ManagementLoans({ data, request }: ManagementLoansProperties) {
+export function ManagementLoans({
+  data,
+  panel,
+  request,
+}: ManagementLoansProperties) {
   const router = useRouter()
   const [text, setText] = useState(request.query)
   const [shownQuery, setShownQuery] = useState(request.query)
@@ -187,6 +201,11 @@ export function ManagementLoans({ data, request }: ManagementLoansProperties) {
 
   const go = (patch: Partial<ManagementLoansRequest>) =>
     router.push(addressOf({ ...request, page: 1, ...patch }), {
+      scroll: false,
+    })
+
+  const close = () =>
+    router.push(addressOf({ ...request, book: undefined, panel: undefined }), {
       scroll: false,
     })
 
@@ -203,10 +222,16 @@ export function ManagementLoans({ data, request }: ManagementLoansProperties) {
 
   return (
     <ManagementFrame
+      actions={
+        <LinkButton href={addressOf({ ...request, panel: 'new' })}>
+          <Icon name="plus" />
+          Registrar préstamo
+        </LinkButton>
+      }
       current="/admin/loans"
       summary={`${pluralize(data.counts.open, 'préstamo abierto', 'préstamos abiertos')} y ${data.counts.past} en el histórico`}
     >
-      <div className="flex min-w-0 flex-col gap-4">
+      <PanelLayout panel={<LoanPanel data={panel} onClose={close} />}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedFilter
             label="Vista"
@@ -249,7 +274,7 @@ export function ManagementLoans({ data, request }: ManagementLoansProperties) {
             a partir de 90 días para que sea fácil reclamar el libro.
           </Muted>
         )}
-      </div>
+      </PanelLayout>
     </ManagementFrame>
   )
 }

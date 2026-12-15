@@ -7,7 +7,7 @@ import { LoginPage } from '../tests/pages/login.page'
 
 const OWN = ['Mi perfil', 'Mis préstamos', 'Escanear']
 const MANAGEMENT = ['Libros', 'Usuarios', 'Préstamos']
-const END = ['Tema oscuro', 'Cerrar sesión']
+const END = ['Tema oscuro', 'Acerca de', 'Cerrar sesión']
 
 async function openMenu(page: Page) {
   await page.getByRole('button', { name: 'Menú de usuario' }).click()

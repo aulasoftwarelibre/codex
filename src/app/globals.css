@@ -292,15 +292,6 @@
     padding-block: 20px;
   }
 
-  .ft-credits {
-    display: contents;
-  }
-
-  /* Shown only on phones */
-  .ft-about {
-    display: none;
-  }
-
   /* Last on the page when there is no bottom bar */
   .ft:last-child {
     padding-bottom: var(--sa-b);
@@ -329,9 +320,13 @@
 
   @variant phone {
     .pg,
-    .hd-in,
-    .ft-in {
+    .hd-in {
       --gut: 16px;
+    }
+
+    /* With a bottom bar the credits go in the user menu, to leave it room */
+    .ft:not(:last-child) {
+      display: none;
     }
 
     .pg {
@@ -341,20 +336,6 @@
 
     .hd-in > .logo {
       margin-right: auto;
-    }
-
-    /* The credits go in «Acerca de», to leave room above the bottom bar */
-    .ft-in {
-      justify-content: center;
-      padding-block: 8px;
-    }
-
-    .ft-credits {
-      display: none;
-    }
-
-    .ft-about {
-      display: block;
     }
 
     .nv {

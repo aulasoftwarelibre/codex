@@ -20,9 +20,12 @@ test.describe('Loaning books', () => {
     // Act
     await catalogPage.loan('A example book')
     // Assert
+    await catalogPage.expectStatus('A example book', 'Lo tienes tú')
     await expect(
-      page.getByRole('listitem', { name: 'A example book' }).getByRole('link'),
-    ).toHaveClass(/border-t-zinc-600/)
+      page
+        .getByRole('region', { name: 'Tus préstamos' })
+        .getByRole('link', { name: 'A example book' }),
+    ).toBeVisible()
   })
 
   test('Return a book', async ({ catalogPage, page }) => {
@@ -32,8 +35,11 @@ test.describe('Loaning books', () => {
     // Act
     await catalogPage.return('A example book')
     // Assert
+    await catalogPage.expectStatus('A example book', 'Disponible')
     await expect(
-      page.getByRole('listitem', { name: 'A example book' }).getByRole('link'),
-    ).toHaveClass(/border-t-green-600/)
+      page
+        .getByRole('region', { name: 'Tus préstamos' })
+        .getByRole('link', { name: 'A example book' }),
+    ).toHaveCount(0)
   })
 })

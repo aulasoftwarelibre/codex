@@ -656,6 +656,157 @@
     }
   }
 
+  /* ---------- Books and loans in the catalog ---------- */
+
+  .books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 32px 24px;
+
+    @variant phone {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+  }
+
+  .bk {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+
+    h3 {
+      display: -webkit-box;
+      overflow: hidden;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    p {
+      overflow: hidden;
+      color: var(--mut);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .bk-h {
+    min-height: 62px;
+  }
+
+  .bk-s {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .bk-x {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    margin-top: auto;
+  }
+
+  .bk-o {
+    color: var(--mut);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .loans {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px 14px;
+
+    @variant phone {
+      display: none;
+    }
+  }
+
+  .loans-h {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 14px;
+
+    @variant tablet {
+      flex: 1 1 100%;
+      padding: 0;
+    }
+  }
+
+  .lt {
+    display: flex;
+    flex: 1 1 250px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    max-width: 380px;
+    padding: 10px 12px 10px 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surf);
+    box-shadow: var(--sh);
+  }
+
+  .lt-t {
+    flex: 1;
+    min-width: 0;
+
+    a {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    p {
+      overflow: hidden;
+      color: var(--mut);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .loans-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surf);
+    color: var(--ink);
+    font-weight: 600;
+
+    @variant phone {
+      display: flex;
+    }
+  }
+
+  .stack {
+    display: flex;
+
+    .mini {
+      width: 28px;
+      height: 40px;
+      margin-right: -10px;
+      border: 2px solid var(--surf);
+    }
+  }
+
   /* ---------- Book cover ---------- */
 
   .cv {

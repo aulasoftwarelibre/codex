@@ -20,7 +20,7 @@ type BookResponse = DeepReadonly<{
   title: string
 }>
 
-const GENERIC_COVER = '/images/book.jpeg'
+export const GENERIC_COVER = '/images/book.jpeg'
 
 const BookResponse = {
   fromType: (book: BookType): BookResponse => {

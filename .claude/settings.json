@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env.keys*)",
+      "Edit(**/.env.keys*)",
+      "Bash(*.env.keys*)",
+      "Bash(mise run settings:key*)",
+      "Bash(mise run settings:show*)",
+      "Bash(mise run settings:run*)",
+      "Bash(*dotenvx get*)",
+      "Bash(*dotenvx decrypt*)",
+      "Bash(*DOTENV_PRIVATE_KEY*)"
+    ]
+  }
+}

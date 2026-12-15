@@ -22,10 +22,10 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: codex.example.org
-      - op: replace
-        path: /spec/tls/0/secretName
-        value: codex-tls
+        value: codex.aulasoftwarelibre.uco.es
+      # HTTPS ends at the nginx in front of the cluster, which forwards HTTP
+      - op: remove
+        path: /spec/tls
 
 # --- The rest stays as it is ---
 
@@ -35,14 +35,3 @@ configMapGenerator:
     files:
       - .env.production
 
-replacements:
-  - source:
-      kind: Ingress
-      name: codex
-      fieldPath: spec.rules.0.host
-    targets:
-      - select:
-          kind: Ingress
-          name: codex
-        fieldPaths:
-          - spec.tls.0.hosts.0

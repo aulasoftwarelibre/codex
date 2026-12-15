@@ -153,6 +153,7 @@ model Passkey {
   transports   String?
   createdAt    DateTime? @default(now())
   aaguid       String?
+  lastUsedAt   DateTime?
 
   @@index([userId])
   @@index([credentialID])

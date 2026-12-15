@@ -1,4 +1,3 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
@@ -13,7 +12,7 @@ import { findMyReviews } from '@/core/review/infrastructure/actions/find-my-revi
 import { deleteMyAccount } from '@/core/user/infrastructure/actions/delete-my-account'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { isAdminEmail } from '@/lib/auth/admin-emails'
-import { auth } from '@/lib/auth/auth'
+import { prisma } from '@/lib/prisma/prisma'
 import { gravatar } from '@/lib/utils/gravatar'
 
 export default async function Page() {
@@ -26,7 +25,10 @@ export default async function Page() {
     findMyLoans(),
     findMyLoanHistory(),
     findMyReviews(),
-    auth.api.listPasskeys({ headers: await headers() }),
+    prisma.passkey.findMany({
+      orderBy: { createdAt: 'asc' },
+      where: { userId: user.id },
+    }),
   ])
 
   return (
@@ -45,9 +47,10 @@ export default async function Page() {
           />
           {!isAdminEmail(user.email) && (
             <MyPasskeys
-              passkeys={passkeys.map(({ createdAt, id, name }) => ({
-                createdAt,
+              passkeys={passkeys.map(({ createdAt, id, lastUsedAt, name }) => ({
+                createdAt: createdAt ?? new Date(),
                 id,
+                lastUsedAt,
                 name: name || 'Llave de acceso',
               }))}
             />

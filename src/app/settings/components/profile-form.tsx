@@ -110,6 +110,10 @@ export function ProfileForm({
           </Button>
           <SignOutOthers />
           <Muted size="hint">
+            Eliminar una llave de acceso no cierra sesiones: para eso, usa este
+            botón.
+          </Muted>
+          <Muted size="hint">
             Para eliminar tu cuenta tienes que haber devuelto todos tus libros.
           </Muted>
           <Button onPress={() => setDeleting(true)} size="sm" variant="bad">

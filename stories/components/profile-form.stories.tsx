@@ -14,6 +14,8 @@ type Story = StoryObj<typeof meta>
 
 export const Basic: Story = {
   args: {
+    deleteAccount: async (previousState) => previousState,
+    openLoans: 0,
     signOut: async () => {},
     user: {
       email: 'jane.doe@example.org',

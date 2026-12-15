@@ -16,7 +16,7 @@ const meta = {
     ),
     first: 3,
     items,
-    label: (hidden: number) => `Ver los ${hidden} restantes`,
+    label: (hidden: number, _total: number) => `Ver los ${hidden} restantes`,
   },
   component: ShowMore<string>,
   decorators: [bothThemes],

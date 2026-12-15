@@ -1,5 +1,4 @@
-import { Card } from '@heroui/react'
-
+import { NoticeBox } from '@/components/ui/notice-box'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
 
 interface UnauthorizedAlertProperties {
@@ -17,15 +16,13 @@ export function UnauthorizedAlert(properties: UnauthorizedAlertProperties) {
   }
 
   return (
-    <Card className="container mx-auto bg-default px-4 py-2">
-      <Card.Header className="font-bold">
-        Préstamo de libros no disponible para este usuario.
-      </Card.Header>
-      <Card.Content>
+    <NoticeBox>
+      <b>Préstamo de libros no disponible para este usuario.</b>
+      <p>
         Tu usuario no está autorizado para pedir libros prestados. Contacta con
         el equipo de coordinación del Aula de Software Libre para autorizar tu
         cuenta.
-      </Card.Content>
-    </Card>
+      </p>
+    </NoticeBox>
   )
 }

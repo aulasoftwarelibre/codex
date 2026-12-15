@@ -6,6 +6,11 @@ import { prisma } from '../helpers/prisma'
 export class BookPage {
   constructor(private readonly page: Page) {}
 
+  // The header has a search box with similar words
+  private get main() {
+    return this.page.getByRole('main')
+  }
+
   async goto(id?: string) {
     if (!id) {
       await this.page.goto('/books/new')
@@ -39,11 +44,11 @@ export class BookPage {
   }
 
   async editAuthors(authors: string[]) {
-    await this.page.getByPlaceholder('Autores').fill(authors.join(', '))
+    await this.main.getByPlaceholder('Autores').fill(authors.join(', '))
   }
 
   async editTitle(title: string) {
-    await this.page.getByPlaceholder('Título').fill(title)
+    await this.main.getByPlaceholder('Título').fill(title)
   }
 
   async submit() {
@@ -51,7 +56,7 @@ export class BookPage {
   }
 
   async lookupIsbn(isbn: string) {
-    await this.page.getByPlaceholder('ISBN').first().fill(isbn)
+    await this.main.getByPlaceholder('ISBN').first().fill(isbn)
     await this.page.getByRole('button', { name: 'Enviar' }).first().click()
   }
 

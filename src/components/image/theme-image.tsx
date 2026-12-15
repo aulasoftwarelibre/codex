@@ -10,7 +10,7 @@ type ThemeImageProperties = Omit<ImageProps, 'src'> & {
 }
 
 export function ThemeImage(properties: ThemeImageProperties) {
-  const { mounted, theme } = useTheme()
+  const { isDark, mounted } = useTheme()
   const { alt, srcDark, srcLight, ...rest } = properties
 
   if (!mounted)
@@ -22,7 +22,7 @@ export function ThemeImage(properties: ThemeImageProperties) {
       />
     )
 
-  if (theme === 'light') {
+  if (!isDark) {
     return <Image alt={alt} {...rest} src={srcLight} />
   }
 

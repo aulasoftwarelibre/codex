@@ -2,7 +2,10 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ManagementBooks } from '@/app/admin/books/components/management-books'
+import {
+  ManagementBooks,
+  type ManagementBooksPanel,
+} from '@/app/admin/books/components/management-books'
 import {
   type ManagementBooksRequest,
   parseManagementBooksRequest,
@@ -13,6 +16,15 @@ const navigation = vi.hoisted(() => ({ push: vi.fn() }))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: navigation.push }),
+}))
+vi.mock('@/core/book/infrastructure/actions/create-book', () => ({
+  createBook: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
+  editBook: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/lookup-book', () => ({
+  lookupBook: vi.fn(),
 }))
 
 afterEach(() => {
@@ -56,7 +68,8 @@ const data = (
 const show = (
   response = data(),
   request: ManagementBooksRequest = parseManagementBooksRequest({}),
-) => render(<ManagementBooks data={response} request={request} />)
+  panel?: ManagementBooksPanel,
+) => render(<ManagementBooks data={response} panel={panel} request={request} />)
 
 const table = () => screen.getByRole('grid', { name: 'Libros' })
 
@@ -80,22 +93,24 @@ describe('ManagementBooks', () => {
     expect(screen.getByText(/60 libros, 12 prestados/)).toBeDefined()
   })
 
-  it('has no checkboxes and leads to the edit page of each book', () => {
-    show()
+  it('has no checkboxes and opens the panel of each book in the address', () => {
+    show(data(), parseManagementBooksRequest({ page: '2', state: 'free' }))
 
     expect(screen.queryAllByRole('checkbox')).toEqual([])
     const links = screen.getAllByRole('link', { name: 'Editar Clean Code' })
     for (const link of links) {
-      expect(link.getAttribute('href')).toBe('/books/clean/edit')
+      expect(link.getAttribute('href')).toBe(
+        '/admin/books?state=free&page=2&panel=clean',
+      )
     }
   })
 
-  it('leads to registering a book and to scanning', () => {
-    show()
+  it('leads to registering a book in the panel and to scanning', () => {
+    show(data(), parseManagementBooksRequest({ query: 'perl' }))
 
     expect(
       screen.getByRole('link', { name: 'Añadir libro' }).getAttribute('href'),
-    ).toBe('/books/new')
+    ).toBe('/admin/books?query=perl&panel=new')
     expect(
       screen.getByRole('link', { name: 'Escanear ISBN' }).getAttribute('href'),
     ).toBe('/scan')
@@ -139,6 +154,48 @@ describe('ManagementBooks', () => {
     expect(navigation.push).toHaveBeenCalledWith('/admin/books?page=2', {
       scroll: false,
     })
+  })
+
+  it('opens the panel for a new book from the address', () => {
+    show(data(), parseManagementBooksRequest({ panel: 'new' }), 'new')
+
+    const panel = screen.getByRole('region', { name: 'Añadir libro' })
+    expect(within(panel).getByLabelText<HTMLInputElement>('Título').value).toBe(
+      '',
+    )
+  })
+
+  it('opens the panel of a book filled in with its data', () => {
+    show(data(), parseManagementBooksRequest({ panel: 'clean' }), {
+      authors: ['Robert C. Martin'],
+      id: 'clean',
+      image: '/images/book.jpeg',
+      isbn: '9780132350884',
+      title: 'Clean Code',
+    })
+
+    const panel = screen.getByRole('region', { name: 'Editar libro' })
+    expect(within(panel).getByLabelText<HTMLInputElement>('ISBN').value).toBe(
+      '9780132350884',
+    )
+    expect(within(panel).getByLabelText<HTMLInputElement>('Título').value).toBe(
+      'Clean Code',
+    )
+  })
+
+  it('closes the panel back to the same list', async () => {
+    show(
+      data(),
+      parseManagementBooksRequest({ page: '2', panel: 'new', state: 'free' }),
+      'new',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(navigation.push).toHaveBeenCalledWith(
+      '/admin/books?state=free&page=2',
+      { scroll: false },
+    )
   })
 
   it('says so when nothing matches', () => {

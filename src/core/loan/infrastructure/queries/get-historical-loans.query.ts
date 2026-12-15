@@ -13,6 +13,7 @@ export class GetHistoricalLoansQuery {
         include: {
           user: true,
         },
+        orderBy: { startsAt: 'desc' },
         where: {
           bookId,
         },

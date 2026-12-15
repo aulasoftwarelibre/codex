@@ -7,9 +7,13 @@ import {
   type ManagementUsersRequest,
   parseManagementUsersRequest,
 } from '@/core/user/dto/requests/management-users.request'
-import type { ManagementUsersResponse } from '@/core/user/dto/responses/management-users.response'
+import type {
+  ManagementUserDetails,
+  ManagementUsersResponse,
+} from '@/core/user/dto/responses/management-users.response'
 
 const mocks = vi.hoisted(() => ({
+  editUser: vi.fn(),
   enableUser: vi.fn(),
   push: vi.fn(),
   refresh: vi.fn(),
@@ -20,6 +24,9 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/core/user/infrastructure/actions/enable-user', () => ({
   enableUser: mocks.enableUser,
+}))
+vi.mock('@/core/user/infrastructure/actions/edit-user', () => ({
+  editUser: mocks.editUser,
 }))
 
 afterEach(() => {
@@ -72,7 +79,24 @@ const data = (
 const show = (
   response = data(),
   request: ManagementUsersRequest = parseManagementUsersRequest({}),
-) => render(<ManagementUsers data={response} request={request} />)
+  editing?: ManagementUserDetails,
+) =>
+  render(
+    <ManagementUsers data={response} editing={editing} request={request} />,
+  )
+
+const alvaro = (
+  patch: Partial<ManagementUserDetails> = {},
+): ManagementUserDetails => ({
+  ...(data().users[0] as ManagementUserDetails),
+  keepsAdminRole: false,
+  ...patch,
+})
+
+const editing = (patch: Partial<ManagementUserDetails> = {}) =>
+  show(data(), parseManagementUsersRequest({ edit: 'alvaro' }), alvaro(patch))
+
+const panel = () => screen.getByRole('region', { name: 'Álvaro Pineda' })
 
 const table = () => screen.getByRole('grid', { name: 'Usuarios' })
 
@@ -172,5 +196,160 @@ describe('ManagementUsers', () => {
     )
 
     expect(screen.getByText('Ningún usuario coincide.')).toBeDefined()
+  })
+
+  describe('editing a user', () => {
+    it('opens the panel through the address, keeping the list as it was', async () => {
+      show(data(), parseManagementUsersRequest({ page: '2', role: 'members' }))
+
+      await userEvent.click(
+        within(table()).getByRole('button', { name: 'Editar Álvaro Pineda' }),
+      )
+
+      expect(mocks.push).toHaveBeenCalledWith(
+        '/admin/users?role=members&page=2&edit=alvaro',
+        { scroll: false },
+      )
+    })
+
+    it('shows the details and roles of the user', () => {
+      editing()
+
+      expect(
+        within(panel()).getByText('Alta el 12 de septiembre de 2025'),
+      ).toBeDefined()
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('textbox', {
+          name: 'Nombre',
+        }).value,
+      ).toBe('Álvaro Pineda')
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('textbox', {
+          name: 'Correo',
+        }).value,
+      ).toBe('alvaro.pineda@example.org')
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('switch', { name: 'Socio' })
+          .checked,
+      ).toBe(true)
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('switch', {
+          name: 'Administrador',
+        }).checked,
+      ).toBe(false)
+    })
+
+    it('leaves the name empty for a user without one', () => {
+      show(data(), parseManagementUsersRequest({ edit: 'noelia' }), {
+        ...(data().users[2] as ManagementUserDetails),
+        keepsAdminRole: false,
+      })
+
+      const form = screen.getByRole('form', { name: 'Editar usuario' })
+      expect(
+        within(form).getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+          .value,
+      ).toBe('')
+    })
+
+    it('warns that the user has books on loan', () => {
+      editing({ openLoans: 1 })
+
+      expect(panel().textContent).toContain(
+        'Tiene 1 préstamo abierto. Si deja de ser socio, sigue siendo el prestatario hasta que devuelva el libro.',
+      )
+    })
+
+    it('does not warn when the user has no loans', () => {
+      editing({ openLoans: 0 })
+
+      expect(panel().textContent).not.toContain('préstamo abierto')
+    })
+
+    it('saves what was typed and closes the panel', async () => {
+      mocks.editUser.mockResolvedValue({
+        data: {},
+        message: 'Usuario actualizado.',
+        success: true,
+      })
+      editing()
+
+      const name = within(panel()).getByRole('textbox', { name: 'Nombre' })
+      await userEvent.clear(name)
+      await userEvent.type(name, 'Álvaro P.')
+      await userEvent.click(
+        within(panel()).getByRole('switch', { name: 'Administrador' }),
+      )
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Guardar' }),
+      )
+
+      const sent = mocks.editUser.mock.calls[0]?.[1] as FormData
+      expect(sent.get('id')).toBe('alvaro')
+      expect(sent.get('name')).toBe('Álvaro P.')
+      expect(sent.get('email')).toBe('alvaro.pineda@example.org')
+      expect(sent.has('isMember')).toBe(true)
+      expect(sent.has('isAdmin')).toBe(true)
+      expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+        scroll: false,
+      })
+    })
+
+    it('shows a repeated email next to the field and keeps the panel open', async () => {
+      mocks.editUser.mockResolvedValue({
+        data: {},
+        errors: [
+          {
+            code: 'custom',
+            message: 'Ya hay otro usuario con este correo.',
+            path: ['email'],
+          },
+        ],
+        success: false,
+      })
+      editing()
+
+      const email = within(panel()).getByRole('textbox', { name: 'Correo' })
+      await userEvent.clear(email)
+      await userEvent.type(email, 'taken@example.org')
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Guardar' }),
+      )
+
+      expect((await within(panel()).findByRole('alert')).textContent).toBe(
+        'Ya hay otro usuario con este correo.',
+      )
+      expect(email).toHaveProperty('value', 'taken@example.org')
+      expect(mocks.push).not.toHaveBeenCalled()
+    })
+
+    it('explains why an address in ADMIN_EMAILS keeps the admin role', () => {
+      editing({ isAdmin: true, keepsAdminRole: true })
+
+      const admin = within(panel()).getByRole<HTMLInputElement>('switch', {
+        name: 'Administrador',
+      })
+      expect(admin.disabled).toBe(true)
+      expect(panel().textContent).toContain(
+        'Su correo está en ADMIN_EMAILS: recupera el rol cada vez que inicia sesión.',
+      )
+    })
+
+    it('closes without saving', async () => {
+      show(
+        data(),
+        parseManagementUsersRequest({ edit: 'alvaro', role: 'members' }),
+        alvaro(),
+      )
+
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Cancelar' }),
+      )
+
+      expect(mocks.editUser).not.toHaveBeenCalled()
+      expect(mocks.push).toHaveBeenCalledWith('/admin/users?role=members', {
+        scroll: false,
+      })
+    })
   })
 })

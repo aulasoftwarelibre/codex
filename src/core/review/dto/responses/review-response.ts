@@ -9,6 +9,7 @@ type ReviewResponse = DeepReadonly<{
   score: number
   title: string
   user: {
+    id: string
     image: string
     name: string
   }
@@ -23,6 +24,7 @@ const ReviewResponse = {
       score: review.score,
       title: review.title,
       user: {
+        id: review.user.id,
         image: review.user.image as string,
         name: review.user.name as string,
       },

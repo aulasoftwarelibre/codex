@@ -21,3 +21,8 @@ export async function grantAdminRole(
 
   return count > 0
 }
+
+/** Such an address gets the admin role back each time it signs in. */
+export function isAdminEmail(email: string): boolean {
+  return adminEmails().includes(email.trim().toLowerCase())
+}

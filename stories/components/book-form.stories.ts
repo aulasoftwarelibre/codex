@@ -1,26 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { BookViewForm } from '@/app/books/components/book-view-form'
+import { BookForm } from '@/app/admin/books/components/book-form'
 
 const meta = {
-  component: BookViewForm,
+  args: { onCancel: () => {}, onSaved: () => {} },
+  component: BookForm,
   title: 'Components/BookForm',
-} satisfies Meta<typeof BookViewForm>
+} satisfies Meta<typeof BookForm>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Basic: Story = {
-  args: {},
-}
+export const Registering: Story = {}
 
 export const Editing: Story = {
   args: {
     book: {
-      authors: ['Jane Doe'],
+      authors: ['Robert C. Martin'],
       id: '01HZX0000000000000000000000',
       image: '/images/book.jpeg',
-      title: 'A book',
+      isbn: '9780132350884',
+      title: 'Clean Code',
     },
   },
 }

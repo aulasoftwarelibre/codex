@@ -22,6 +22,8 @@ interface BookCoverProperties {
   onLoan?: boolean
   /** Width on screen, as in the `sizes` of an image. */
   sizes?: string
+  /** For an image not stored yet, such as a chosen file or one found online. */
+  unoptimized?: boolean
 }
 
 export function BookCover({
@@ -31,6 +33,7 @@ export function BookCover({
   href,
   onLoan,
   sizes = '(max-width: 640px) 50vw, 280px',
+  unoptimized,
 }: BookCoverProperties) {
   const { layout, palette } = coverDesign(book.id)
   const size = titleSize(book.title)
@@ -44,7 +47,13 @@ export function BookCover({
   const content = (
     <>
       {book.image ? (
-        <Image alt="" fill sizes={sizes} src={book.image} />
+        <Image
+          alt=""
+          fill
+          sizes={sizes}
+          src={book.image}
+          unoptimized={unoptimized}
+        />
       ) : (
         <span className="cv-in">
           <span className={cx('cv-t', size !== 'm' && size)}>{book.title}</span>

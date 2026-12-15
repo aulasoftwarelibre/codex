@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 
 interface WhoProperties {
+  /** A button at the end of the line. */
+  action?: ReactNode
   /** Each one in its own line. */
   details?: readonly string[]
   /** An avatar or a small cover. */
@@ -11,6 +13,7 @@ interface WhoProperties {
 
 /** A person or a book in a list, with its picture. */
 export function Who({
+  action,
   details = [],
   media,
   title,
@@ -27,6 +30,7 @@ export function Who({
           <small key={detail}>{detail}</small>
         ))}
       </div>
+      {action}
     </div>
   )
 }

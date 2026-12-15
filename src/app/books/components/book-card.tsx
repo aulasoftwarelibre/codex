@@ -39,7 +39,7 @@ export function BookCard(properties: BookCardProperties) {
         className="group relative w-full max-w-[320px] list-none"
       >
         <Link
-          href={`/books/${book.id}/reviews`}
+          href={`/books/${book.id}`}
           prefetch
           className={`block border-t-4 ${cardColor}`}
         >

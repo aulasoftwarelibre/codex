@@ -3,6 +3,10 @@
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
 
+import {
+  type AppCodeForm,
+  signInWithCode,
+} from '@/app/(auth)/actions/app-code-actions'
 import { signInAction } from '@/app/(auth)/actions/sign-in-action'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -10,7 +14,40 @@ import { Card } from '@/components/ui/card'
 import { TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { Heading, Muted } from '@/components/ui/text'
+import { isInstalled, isIos } from '@/lib/pwa/platform'
 import { FormResponse } from '@/lib/zod/form-response'
+
+/** The installed app on an iPhone does not share the session with Safari. */
+function CodeForm() {
+  const [state, action] = useActionState(
+    signInWithCode,
+    FormResponse.initialState<AppCodeForm>({ code: '' }),
+  )
+
+  return (
+    <Form
+      action={action}
+      aria-label="Entrar con un código"
+      className="flex w-full flex-col gap-3"
+    >
+      <Muted>
+        En el iPhone, el enlace se abre en Safari. Después, pide allí el código
+        para la app instalada y escríbelo aquí.
+      </Muted>
+      <TextField
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        label="Código para la app instalada"
+        name="code"
+        placeholder="1234 5678"
+        state={state}
+      />
+      <SubmitButton fullWidth pendingLabel="Entrando">
+        Entrar con el código
+      </SubmitButton>
+    </Form>
+  )
+}
 
 interface StepProperties {
   email: string
@@ -34,6 +71,7 @@ function Step({ email, onRestart }: StepProperties) {
           Hemos enviado un enlace de acceso a <b>{state.data.email}</b>. Ábrelo
           en este dispositivo para entrar.
         </p>
+        {isIos() && isInstalled() && <CodeForm />}
         <Button
           fullWidth
           onPress={() => onRestart(state.data.email ?? '')}

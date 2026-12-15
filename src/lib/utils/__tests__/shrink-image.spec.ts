@@ -4,11 +4,11 @@ import { fitWithin } from '@/lib/utils/shrink-image'
 
 describe('fitWithin', () => {
   it('should shrink a phone photo keeping its proportions', () => {
-    expect(fitWithin(4032, 3024)).toEqual({ height: 900, width: 1200 })
+    expect(fitWithin(4032, 3024)).toEqual({ height: 600, width: 800 })
   })
 
   it('should shrink portrait photos by their height', () => {
-    expect(fitWithin(3024, 4032)).toEqual({ height: 1200, width: 900 })
+    expect(fitWithin(3024, 4032)).toEqual({ height: 800, width: 600 })
   })
 
   it('should not enlarge small images', () => {

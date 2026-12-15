@@ -262,6 +262,24 @@ describe('BookLookup', () => {
       expect(data?.byteLength).toBe(4000)
     })
 
+    it('should wait longer for a cover than for book data', async () => {
+      const fetch = vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((resolve, reject) => {
+            setTimeout(() => resolve(image(jpeg())), 100)
+            init?.signal?.addEventListener('abort', () =>
+              reject(init.signal?.reason),
+            )
+          }),
+      )
+
+      const data = await lookup(fetch as ReturnType<typeof network>).fetchCover(
+        OPEN_LIBRARY_COVER,
+      )
+
+      expect(data?.byteLength).toBe(4000)
+    })
+
     it('should refuse other hosts without requesting them', async () => {
       const fetch = network({})
 

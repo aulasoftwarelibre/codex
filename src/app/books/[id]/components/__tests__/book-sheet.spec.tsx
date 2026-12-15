@@ -68,7 +68,7 @@ function review(index: number) {
     id: `review-${index}`,
     score: 4,
     title: `Review ${index}`,
-    user: { image: '', name: `Reader ${index}` },
+    user: { id: `reader-${index}`, image: '', name: `Reader ${index}` },
   } as ReviewResponse
 }
 
@@ -330,5 +330,40 @@ describe('BookSheet', () => {
 
     show({ sheet: lentToLucia, user: member })
     expect(screen.queryByRole('button', { name: /Pedir|Devolver/ })).toBeNull()
+  })
+
+  describe('deleting reviews', () => {
+    const reviews = [0, 1].map(review)
+
+    it('should offer an admin to delete any review', () => {
+      show({ reviews, user: admin })
+
+      expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(
+        2,
+      )
+    })
+
+    it('should leave a user their own review to the form, and nobody else', () => {
+      show({
+        reviews,
+        user: person('reader-1', ['ROLE_USER', 'ROLE_MEMBER']),
+      })
+
+      expect(screen.queryByRole('button', { name: /^Eliminar/ })).toBeNull()
+    })
+
+    it('should not offer an admin to delete their own review from the list', () => {
+      show({ reviews, user: person('reader-1', ['ROLE_USER', 'ROLE_ADMIN']) })
+
+      expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(
+        1,
+      )
+    })
+
+    it('should not offer visitors to delete any', () => {
+      show({ reviews })
+
+      expect(screen.queryByRole('button', { name: /^Eliminar/ })).toBeNull()
+    })
   })
 })

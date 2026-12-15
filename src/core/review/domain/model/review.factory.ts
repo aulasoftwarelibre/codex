@@ -5,10 +5,10 @@ import { Score } from '@/core/common/domain/value-objects/score'
 import { Title } from '@/core/common/domain/value-objects/title'
 import { UserId } from '@/core/common/domain/value-objects/user-id'
 import { Review } from '@/core/review/domain/model/review.entity'
-import type { CreateReviewRequest } from '@/core/review/dto/requests/create-review.request'
+import type { SaveReviewRequest } from '@/core/review/dto/requests/save-review.request'
 
 export const ReviewFactory = {
-  create: (reviewResponse: CreateReviewRequest): Review => {
+  create: (reviewResponse: SaveReviewRequest): Review => {
     const reviewId = ReviewId.create(reviewResponse.id)
     const bookId = BookId.create(reviewResponse.bookId)
     const userId = UserId.create(reviewResponse.userId)

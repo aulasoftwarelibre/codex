@@ -11,6 +11,14 @@ export class ReviewsPrisma implements Reviews {
     this.publisher = new ReviewPublisher(prisma)
   }
 
+  async remove(id: string, authorId?: string): Promise<boolean> {
+    const { count } = await this.prisma.review.deleteMany({
+      where: { id, ...(authorId && { userId: authorId }) },
+    })
+
+    return count > 0
+  }
+
   async save(review: Review): Promise<void> {
     return this.publisher.mergeObjectContext(review).commit()
   }

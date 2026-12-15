@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MyPasskeys } from '@/app/settings/components/my-passkeys'
 
 const addPasskey = vi.hoisted(() => vi.fn())
+const updatePasskey = vi.hoisted(() => vi.fn())
+const deletePasskey = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/auth/auth-client', () => ({
-  authClient: { passkey: { addPasskey } },
+  authClient: { passkey: { addPasskey, deletePasskey, updatePasskey } },
 }))
 const router = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
@@ -23,11 +25,13 @@ const passkeys = [
   {
     createdAt: new Date('2026-03-03T10:00:00Z'),
     id: 'pk-1',
+    lastUsedAt: new Date('2026-12-01T10:00:00Z'),
     name: 'Chrome en Android',
   },
   {
     createdAt: new Date('2026-11-20T10:00:00Z'),
     id: 'pk-2',
+    lastUsedAt: null,
     name: 'Safari en Mac',
   },
 ]
@@ -53,9 +57,15 @@ describe('MyPasskeys', () => {
 
     await waitFor(() => expect(section()).toBeTruthy())
     expect(screen.getByText('Chrome en Android')).toBeTruthy()
-    expect(screen.getByText('Añadida el 3 de marzo de 2026')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Añadida el 3 de marzo de 2026 · Último uso el 1 de diciembre de 2026',
+      ),
+    ).toBeTruthy()
     expect(screen.getByText('Safari en Mac')).toBeTruthy()
-    expect(screen.getByText('Añadida el 20 de noviembre de 2026')).toBeTruthy()
+    expect(
+      screen.getByText('Añadida el 20 de noviembre de 2026 · Nunca usada'),
+    ).toBeTruthy()
   })
 
   it('says when there is none yet', async () => {
@@ -122,5 +132,63 @@ describe('MyPasskeys', () => {
 
     expect(section()).toBeNull()
     expect(screen.queryByText('Chrome en Android')).toBeNull()
+  })
+
+  it('renames one and keeps the new name', async () => {
+    updatePasskey.mockResolvedValue({ data: {}, error: null })
+    render(<MyPasskeys passkeys={passkeys} />)
+    await waitFor(() => expect(section()).toBeTruthy())
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Renombrar Chrome en Android' }),
+    )
+    const field = screen.getByRole('textbox', { name: 'Nombre' })
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Móvil')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    await waitFor(() =>
+      expect(updatePasskey).toHaveBeenCalledWith({ id: 'pk-1', name: 'Móvil' }),
+    )
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled())
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('asks before removing one, and removes it once confirmed', async () => {
+    deletePasskey.mockResolvedValue({ data: { status: true }, error: null })
+    render(<MyPasskeys passkeys={passkeys} />)
+    await waitFor(() => expect(section()).toBeTruthy())
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Eliminar Safari en Mac' }),
+    )
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
+    expect(deletePasskey).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+
+    await waitFor(() =>
+      expect(deletePasskey).toHaveBeenCalledWith({ id: 'pk-2' }),
+    )
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled())
+  })
+
+  it('removes nothing when the confirmation is cancelled', async () => {
+    render(<MyPasskeys passkeys={passkeys} />)
+    await waitFor(() => expect(section()).toBeTruthy())
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Eliminar Safari en Mac' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(deletePasskey).not.toHaveBeenCalled()
+  })
+
+  it('says that removing one does not end any session', async () => {
+    render(<MyPasskeys passkeys={passkeys} />)
+
+    expect(
+      await screen.findByText(/Eliminar una llave no cierra ninguna sesión/),
+    ).toBeTruthy()
   })
 })

@@ -4,19 +4,56 @@ on:
   push:
     branches:
       - "main"
-    tags:
-      - v[0-9]+.[0-9]+.[0-9]+
   pull_request: ~
+  # The deploy pull request is opened by GITHUB_TOKEN, which starts no workflow
+  # on its own: the release dispatches this one to give it its checks
+  workflow_dispatch: ~
+  release:
+    types:
+      - published
 
 jobs:
+  # The release commit already passed them on main
   call-tests:
+    if: github.event_name != 'release'
     uses: ./.github/workflows/tests.yaml
   call-e2e:
+    if: github.event_name != 'release'
     uses: ./.github/workflows/e2e.yaml
   call-image:
-    needs: [call-tests, call-e2e]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'release'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/image.yaml
+  deploy-pr:
+    needs: call-image
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Open the pull request that deploys the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          sed -i "s/^\( *newTag:\).*/\1 $TAG/" deploy/kustomization.yaml
+          if git diff --quiet; then
+            echo "main already deploys $TAG"
+            exit 0
+          fi
+          branch="deploy/$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore: deploy $TAG"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore: deploy $TAG" \
+            --body "Fleet deploys $TAG once this is merged. Codex stops for a few seconds and the migrations cannot be undone: back up the database first."
+          gh workflow run ci-cd.yaml --ref "$branch"

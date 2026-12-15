@@ -1,0 +1,6 @@
+# Fleet applies this folder from main: see docs/instalacion.md
+helm:
+  # The first installation was applied with kubectl
+  takeOwnership: true
+# Removing the GitRepo must not delete the namespace, and codex-key with it
+keepResources: true

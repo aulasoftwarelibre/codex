@@ -12,7 +12,7 @@ Necesitas:
 - Un servidor PostgreSQL 16 y una cuenta de administrador en él.
 - Un nombre de dominio que apunte al clúster y su certificado HTTPS, o cert-manager en el clúster.
 - Un servicio de correo: uno propio que acepte las peticiones de Codex o un servidor SMTP (paso 4).
-- Permiso para publicar etiquetas en el repositorio.
+- Permiso para publicar releases en el repositorio.
 - En tu equipo: `git`, `kubectl`, [mise](https://mise.jdx.dev) y las herramientas de PostgreSQL (`psql`, `pg_dump` y `pg_restore`) en la versión 16, la del servidor. Las posteriores no sirven para restaurar: usan opciones que PostgreSQL 16 rechaza.
 
 Clona el repositorio e instala las herramientas. `pnpm install` activa también la comprobación que impide confirmar claves o valores sin cifrar.
@@ -164,9 +164,15 @@ DOTENV_PRIVATE_KEY_PRODUCTION=la-clave
 
 Se cambian en un solo lugar, al principio de [`deploy/kustomization.yaml`](../deploy/kustomization.yaml):
 
-- `newTag`: la versión que vas a publicar.
+- `newTag`: la versión desplegada. La cambia el PR que abre cada release.
 - `/spec/rules/0/host`: el dominio, el mismo de `BETTER_AUTH_URL`.
-- `/spec/tls/0/secretName`: el nombre del certificado. Puedes dejar `codex-tls`.
+- `/spec/tls`: el certificado. El parche lo quita porque, en el clúster del Aula, el HTTPS termina en un proxy que envía HTTP a Traefik. Si el certificado va en el clúster, cambia esa operación por esta:
+
+```yaml
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: codex.example.org
+```
 
 Guarda los cambios en el repositorio:
 
@@ -178,12 +184,9 @@ git push
 
 ### Publicar la imagen
 
-Cada etiqueta de versión publica una imagen en el registro de GitHub cuando pasan las pruebas:
+Cada release publica una imagen en el registro de GitHub. En el repositorio, abre **Releases → Draft a new release**, crea la etiqueta de la versión (por ejemplo, `v2.1.0`) sobre `main` y pulsa **Publish release**. Las pruebas no se repiten: el commit ya las pasó en `main`.
 
-```bash
-git tag v1.4.0
-git push origin v1.4.0
-```
+Cuando la imagen está publicada, se abre un PR `chore: deploy v2.1.0` que cambia `newTag`. Sus comprobaciones tardan unos minutos en aparecer. Fundirlo despliega la versión (paso 8).
 
 Sigue el proceso en la pestaña **Actions** del repositorio. La primera vez, comprueba en **Packages → codex → Package settings** que el paquete es público; si no lo es, el clúster no podrá descargarlo.
 
@@ -198,7 +201,7 @@ kubectl -n codex create secret generic codex-key \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
-Añade el certificado:
+Si el certificado va en el clúster, añádelo:
 
 ```bash
 kubectl -n codex create secret tls codex-tls --cert=codex.crt --key=codex.key
@@ -225,10 +228,37 @@ kubectl -n codex rollout status deployment/codex
 1. Genera un único archivo con todo: `kubectl kustomize deploy > codex.yaml`. No contiene secretos, pero no lo añadas al repositorio.
 2. En el clúster, pulsa **Import YAML**, carga `codex.yaml` e impórtalo. El despliegue esperará a la clave.
 3. En **Storage → Secrets**, crea en el espacio de nombres `codex` un secreto **Opaque** llamado `codex-key`, con la clave `DOTENV_PRIVATE_KEY_PRODUCTION` y, como valor, la salida de `mise run settings:key`.
-4. En la misma pantalla, crea un secreto **TLS Certificate** llamado `codex-tls` con tu certificado, salvo que uses cert-manager.
+4. Si el certificado va en el clúster, crea en la misma pantalla un secreto **TLS Certificate** llamado `codex-tls`, salvo que uses cert-manager.
 5. En **Workloads → Deployments**, espera a que `codex` aparezca como **Active**.
 
 Para actualizar, repite los dos primeros pasos.
+
+### Desplegar con Fleet
+
+Fleet aplica la carpeta `deploy/` cada vez que cambia en `main`. Se configura una vez, después del primer despliegue con comandos, que crea `codex-key`:
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: codex
+  namespace: fleet-local
+spec:
+  repo: https://github.com/aulasoftwarelibre/codex
+  branch: main
+  paths:
+    - deploy
+EOF
+```
+
+`fleet-local` es el espacio de Fleet para el clúster donde corre Rancher; para otro clúster, usa `fleet-default` y añade `targets`. Con [`deploy/fleet.yaml`](../deploy/fleet.yaml), Fleet adopta lo que se creó con comandos y, si se borra el GitRepo, no borra el espacio de nombres ni `codex-key`.
+
+Comprueba que aparece como `1/1`:
+
+```bash
+kubectl -n fleet-local get gitrepo codex
+```
 
 ## 7. Comprobar la instalación
 
@@ -246,20 +276,22 @@ Después, en el navegador:
 
 ## 8. Mantenimiento
 
+Con Fleet, cada cambio en `deploy/` se aplica al fundirlo en `main`, y los `kubectl apply -k deploy` de esta sección sobran.
+
 ### Actualizar
 
-Publica la nueva versión como en el paso 6, cambia `newTag` en `deploy/kustomization.yaml` y aplica:
+Haz una copia de seguridad (paso 9), publica la release (paso 6) y funde su PR `chore: deploy`. Sin Fleet, aplica después:
 
 ```bash
 kubectl apply -k deploy
 kubectl -n codex rollout status deployment/codex
 ```
 
-Codex deja de responder unos segundos: la versión anterior se para antes de que la nueva modifique la base de datos. Haz antes una copia de seguridad (paso 9).
+Codex deja de responder unos segundos: la versión anterior se para antes de que la nueva modifique la base de datos.
 
 ### Volver a la versión anterior
 
-Pon en `newTag` la versión anterior y repite los dos comandos. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
+Pon en `newTag` la versión anterior con un PR y fúndelo. Sin Fleet, aplica después con los dos comandos de arriba. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
 
 ### Cambiar un ajuste
 
@@ -350,6 +382,7 @@ kubectl -n codex logs deployment/codex
 | `/api/health` responde `{"status":"error"}` | Codex funciona, pero la base de datos no responde. Se recupera solo cuando vuelve. |
 | El pod espera con `CreateContainerConfigError` | Falta el secreto `codex-key`: créalo como en el paso 6. |
 | `ImagePullBackOff` | La versión de `newTag` no está publicada o el paquete no es público. |
+| El GitRepo `codex` no llega a `1/1` | `kubectl -n fleet-local get bundles` muestra el motivo. |
 | El correo no llega y el registro dice `The mailer answered …` | El servicio de `MAILER_URL` rechazó el envío. Con 401, `MAILER_SECRET` no coincide. Con 502 y el correo de Codex, el registro dice también `Mail not sent` y el motivo: revisa `MAILER_DSN` y `MAIL_FROM`. |
 | El correo no llega y el registro dice `fetch failed` | Codex no llega a `MAILER_URL`. |
 | El correo no llega y el registro no dice nada | El servicio lo aceptó: busca en la carpeta de correo no deseado y en el registro del servidor de correo. |

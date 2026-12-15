@@ -1889,6 +1889,92 @@
     }
   }
 
+  /* ---------- Book page: scores, reviews and loan history ---------- */
+
+  .dist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+
+      > :nth-child(1) {
+        width: 8px;
+      }
+
+      > :nth-child(3) {
+        width: 14px;
+        color: var(--mut);
+        text-align: right;
+      }
+    }
+  }
+
+  .score-big {
+    font-family: var(--serif);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--chip);
+
+    > span {
+      display: block;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--star);
+    }
+  }
+
+  .rv {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .rv-text {
+    max-width: 68ch;
+  }
+
+  .hist {
+    li {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    li::before {
+      content: "";
+      flex: none;
+      width: 10px;
+      height: 10px;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: var(--edge);
+    }
+
+    li.now::before {
+      background: var(--warn);
+    }
+  }
+
+  .hist-d {
+    color: var(--mut);
+    font-size: 13px;
+  }
+
   /* ---------- Camera ---------- */
 
   .cam {

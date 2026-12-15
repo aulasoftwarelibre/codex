@@ -8,6 +8,7 @@ import { Heading, Muted } from '@/components/ui/text'
 import { findMyLoanHistory } from '@/core/loan/infrastructure/actions/find-my-loan-history'
 import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findMyReviews } from '@/core/review/infrastructure/actions/find-my-reviews'
+import { deleteMyAccount } from '@/core/user/infrastructure/actions/delete-my-account'
 import { me } from '@/core/user/infrastructure/actions/me'
 import { gravatar } from '@/lib/utils/gravatar'
 
@@ -31,6 +32,8 @@ export default async function Page() {
       </div>
       <div className="flex flex-wrap items-start gap-8">
         <ProfileForm
+          deleteAccount={deleteMyAccount}
+          openLoans={loans.length}
           signOut={signOutAction}
           user={{ ...user, image: user.image || gravatar(user.email) }}
         />

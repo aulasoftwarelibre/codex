@@ -1,6 +1,8 @@
 'use client'
 
-import { useActionState, useEffect, useTransition } from 'react'
+import { useActionState, useEffect, useState, useTransition } from 'react'
+
+import { DeleteUserDialog } from '@/app/components/delete-user-dialog'
 
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -12,6 +14,7 @@ import { RoleLabels } from '@/components/ui/role-labels'
 import { SegmentedRadioGroup } from '@/components/ui/segmented'
 import { Heading, Muted } from '@/components/ui/text'
 import type { UserResponse } from '@/core/user/dto/responses/user.response'
+import type { DeleteUserForm } from '@/core/user/infrastructure/actions/delete-user'
 import { updateSetting } from '@/core/user/infrastructure/actions/update-setting'
 import { useTheme } from '@/lib/hooks/use-theme'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -25,15 +28,27 @@ const THEMES = [
 type ThemeChoice = (typeof THEMES)[number]['id']
 
 interface ProfileFormProperties {
+  /** Deletes the signed-in person's own account. */
+  deleteAccount: (
+    previousState: FormResponse<DeleteUserForm>,
+    formData: FormData,
+  ) => Promise<FormResponse<DeleteUserForm>>
+  openLoans: number
   /** It leaves the page unless it fails. */
   signOut: () => Promise<void>
   user: UserResponse
 }
 
-export function ProfileForm({ signOut, user }: ProfileFormProperties) {
+export function ProfileForm({
+  deleteAccount,
+  openLoans,
+  signOut,
+  user,
+}: ProfileFormProperties) {
   const { email, image, name, roles } = user
   const { setTheme, theme } = useTheme()
   const [, startTransition] = useTransition()
+  const [isDeleting, setDeleting] = useState(false)
   const [state, action] = useActionState(
     updateSetting,
     FormResponse.initialState({ field: 'name' as const, value: name }),
@@ -92,8 +107,22 @@ export function ProfileForm({ signOut, user }: ProfileFormProperties) {
           <Button onPress={onSignOut} variant="alt">
             Cerrar sesión
           </Button>
+          <Muted size="hint">
+            Para eliminar tu cuenta tienes que haber devuelto todos tus libros.
+          </Muted>
+          <Button onPress={() => setDeleting(true)} size="sm" variant="bad">
+            Eliminar mi cuenta
+          </Button>
         </div>
       </Form>
+      <DeleteUserDialog
+        action={deleteAccount}
+        isOpen={isDeleting}
+        onClose={() => setDeleting(false)}
+        onDeleted={onSignOut}
+        own
+        user={{ email, id: user.id, name, openLoans }}
+      />
     </Card>
   )
 }

@@ -55,5 +55,5 @@ jobs:
           git commit -am "chore: deploy $TAG"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "chore: deploy $TAG" \
-            --body "Fleet deploys $TAG once this is merged. Codex stops for a few seconds and the migrations cannot be undone: back up the database first."
+            --body "Fleet deploys $TAG once this is merged. The migrations cannot be undone: back up the database first."
           gh workflow run ci-cd.yaml --ref "$branch"

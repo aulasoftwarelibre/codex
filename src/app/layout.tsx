@@ -2,6 +2,7 @@ import './globals.css'
 
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
+import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
 import { BottomBar } from '@/app/components/bottom-bar'
@@ -11,24 +12,41 @@ import { InstalledApp } from '@/app/components/installed-app'
 import { UnauthorizedAlert } from '@/app/components/unauthorized-alert'
 import { fontVariables } from '@/app/fonts'
 import { Providers } from '@/app/providers'
+import { SITE_OPEN_GRAPH } from '@/app/shared-metadata'
 import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
 import { THEME_COLORS } from '@/lib/pwa/theme-colors'
 import { gravatar } from '@/lib/utils/gravatar'
 
-export const metadata: Metadata = {
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
-  applicationName: 'Codex',
-  description: 'Biblioteca del Aula de Software Libre',
-  icons: {
-    apple: '/icons/apple-180.png',
-    icon: [
-      { type: 'image/svg+xml', url: '/icons/favicon.svg' },
-      { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
-    ],
-  },
-  title: 'Codex',
+const DESCRIPTION = 'Biblioteca del Aula de Software Libre'
+
+export async function generateMetadata(): Promise<Metadata> {
+  // The image is built once for every environment: the domain is read at runtime
+  await connection()
+  const publicUrl = process.env.BETTER_AUTH_URL
+
+  return {
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
+    applicationName: 'Codex',
+    description: DESCRIPTION,
+    icons: {
+      apple: '/icons/apple-180.png',
+      icon: [
+        { type: 'image/svg+xml', url: '/icons/favicon.svg' },
+        { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
+      ],
+    },
+    metadataBase: publicUrl ? new URL(publicUrl) : undefined,
+    openGraph: {
+      ...SITE_OPEN_GRAPH,
+      description: DESCRIPTION,
+      title: 'Codex',
+      type: 'website',
+    },
+    title: 'Codex',
+    twitter: { card: 'summary' },
+  }
 }
 
 export const viewport: Viewport = {

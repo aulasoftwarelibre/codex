@@ -184,7 +184,7 @@ git push
 
 ### Preparar la publicación
 
-Se hace una vez. El workflow que publica sube el `digest` a `main` sin PR, con una clave de despliegue que, junto a los administradores, es la única excepción a la protección de `main`:
+Se hace una vez. El workflow que publica sube el `digest` a `main` sin PR, con una clave de despliegue que es la única excepción a la protección de `main`:
 
 1. Deja el token de los workflows en solo lectura y sin permiso para aprobar PR. Cada workflow declara lo que necesita:
 
@@ -221,7 +221,7 @@ Se hace una vez. El workflow que publica sube el `digest` a `main` sin PR, con u
    gh api --method DELETE repos/{owner}/{repo}/branches/main/protection
    ```
 
-   `main.json` exige un PR aprobado con las tres comprobaciones del CI. Se lo saltan la clave de despliegue y los administradores, que fusionan sus PR sin aprobación. `main-history.json` impide a todos borrar `main` o reescribir su historia.
+   `main.json` exige un PR con las tres comprobaciones del CI y solo se lo salta la clave de despliegue. `main-history.json` impide a todos borrar `main` o reescribir su historia.
 
    Si el ruleset ya existe, `POST` crearía otro: actualízalo.
 

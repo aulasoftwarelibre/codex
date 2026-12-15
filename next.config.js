@@ -42,6 +42,19 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'no-cache' }],
         source: '/sw.js',
       },
+      ...['/icons/:path*', '/favicon.ico', '/apple-touch-icon.png'].map(
+        (source) => ({
+          // Not immutable: the names stay when the brand changes
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+          source,
+        }),
+      ),
+    ]
+  },
+  async rewrites() {
+    // Where crawlers look for it without reading the page
+    return [
+      { destination: '/icons/apple-180.png', source: '/apple-touch-icon.png' },
     ]
   },
   async redirects() {

@@ -36,6 +36,32 @@ test.describe('The installed app', () => {
       ),
     ).toBe(true)
     for (const src of icons) expect((await request.get(src)).ok()).toBe(true)
+    for (const icon of manifest.icons) {
+      const png = await (await request.get(icon.src)).body()
+      expect(pngSize(png), icon.src).toBe(icon.sizes)
+    }
+  })
+
+  test('the tab and those who probe the usual paths get the icon', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/books')
+
+    const head = page.locator('head')
+    await expect(
+      head.locator('link[rel="icon"][type="image/svg+xml"]'),
+    ).toHaveCount(1)
+    const png = await head
+      .locator('link[rel="icon"][type="image/png"]')
+      .getAttribute('href')
+    await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveCount(1)
+
+    for (const path of [png ?? '', '/favicon.ico', '/apple-touch-icon.png']) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(200)
+      expect(response.headers()['content-type'], path).toMatch(/^image\//)
+    }
   })
 
   test('an iPhone gets its name, icon and full screen', async ({
@@ -170,4 +196,8 @@ async function storedKeys(page: Page) {
     local: Object.keys(localStorage).sort(),
     session: Object.keys(sessionStorage),
   }))
+}
+
+function pngSize(png: Buffer) {
+  return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`
 }

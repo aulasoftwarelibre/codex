@@ -55,9 +55,9 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
+     * - favicon.ico and apple-touch-icon.png, asked for without the page
      * - what the installed app needs: icons, service worker and manifest
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|icons/|sw.js|manifest.webmanifest).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|apple-touch-icon.png|icons/|sw.js|manifest.webmanifest).*)',
   ],
 }

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState, useTransition } from 'react'
 
 import { DeleteUserDialog } from '@/app/components/delete-user-dialog'
+import { SignOutOthers } from '@/app/settings/components/sign-out-others'
 
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -107,6 +108,7 @@ export function ProfileForm({
           <Button onPress={onSignOut} variant="alt">
             Cerrar sesión
           </Button>
+          <SignOutOthers />
           <Muted size="hint">
             Para eliminar tu cuenta tienes que haber devuelto todos tus libros.
           </Muted>

@@ -29,6 +29,17 @@ export class BookPage {
     })
   }
 
+  async withdraw(id: string) {
+    await prisma.book.update({
+      data: {
+        state: 'WITHDRAWN',
+        withdrawnAt: new Date(),
+        withdrawnReason: 'LOST',
+      },
+      where: { id },
+    })
+  }
+
   async addBook(title: string, authors: string[], isbn?: string) {
     const { id } = await prisma.book.create({
       data: {

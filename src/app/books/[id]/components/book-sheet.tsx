@@ -3,6 +3,11 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import {
+  RestoreBook,
+  WithdrawBook,
+  withdrawalReasons,
+} from '@/app/admin/books/components/withdraw-book'
 import { DeleteReview } from '@/app/books/[id]/components/delete-review'
 import { LoanForm } from '@/app/books/components/loan-form'
 import { Avatar } from '@/components/ui/avatar'
@@ -58,6 +63,20 @@ function LoanStatus({
   const isAdmin = !!user?.roles.includes('ROLE_ADMIN')
   const isMember = !!user?.roles.includes('ROLE_MEMBER')
 
+  if (book.withdrawal) {
+    return (
+      <Card className="flex w-full max-w-160 flex-col gap-1 px-5 py-4.5">
+        <b>
+          Dado de baja el {longDate(book.withdrawal.at)}. Motivo:{' '}
+          {withdrawalReasons[book.withdrawal.reason]}.
+        </b>
+        {book.withdrawal.note && (
+          <Muted size="small">{book.withdrawal.note}</Muted>
+        )}
+      </Card>
+    )
+  }
+
   if (!book.loan) {
     return isMember ? (
       <LoanForm action="loan" bookId={book.id} size="md" />
@@ -103,8 +122,10 @@ function Reviews({
   reviews,
   stats,
   user,
+  withdrawn,
 }: Pick<BookSheetProperties, 'reviewForm' | 'reviews' | 'stats' | 'user'> & {
   bookId: string
+  withdrawn: boolean
 }) {
   const isAdmin = !!user?.roles.includes('ROLE_ADMIN')
 
@@ -119,7 +140,9 @@ function Reviews({
       </Heading>
       <div className="flex flex-wrap items-start gap-6">
         <ScoreSpread className="flex-[1_1_200px]" counts={stats} />
-        {reviewForm && <div className="flex-[2_1_300px]">{reviewForm}</div>}
+        {reviewForm && !withdrawn && (
+          <div className="flex-[2_1_300px]">{reviewForm}</div>
+        )}
       </div>
       {reviews.length === 0 ? (
         <Muted>Todavía no hay reseñas.</Muted>
@@ -237,7 +260,9 @@ export function BookSheet({
           sizes="280px"
         />
         <div className="flex min-w-0 flex-[999_1_380px] flex-col items-start gap-4.5">
-          {book.loan ? (
+          {book.withdrawal ? (
+            <StatusLabel>De baja</StatusLabel>
+          ) : book.loan ? (
             <StatusLabel tone="out">
               {isMine ? 'Lo tienes tú' : 'Prestado'}
             </StatusLabel>
@@ -263,13 +288,20 @@ export function BookSheet({
               <Muted as="span" className="mr-1" size="small">
                 Gestión
               </Muted>
-              <LinkButton
-                href={`/admin/books?panel=${book.id}`}
-                size="sm"
-                variant="alt"
-              >
-                Editar
-              </LinkButton>
+              {book.withdrawal ? (
+                <RestoreBook bookId={book.id} />
+              ) : (
+                <>
+                  <LinkButton
+                    href={`/admin/books?panel=${book.id}`}
+                    size="sm"
+                    variant="alt"
+                  >
+                    Editar
+                  </LinkButton>
+                  <WithdrawBook book={book} now={now} />
+                </>
+              )}
             </div>
           )}
         </div>
@@ -281,6 +313,7 @@ export function BookSheet({
           reviews={reviews}
           stats={stats}
           user={user}
+          withdrawn={!!book.withdrawal}
         />
         {user && <LoanHistory book={book} history={history} />}
       </div>

@@ -45,12 +45,12 @@ _Avoid_: Withdraw (that is for books), disable
 ### Catalog
 
 **Catalog**:
-All the books registered in Codex, open to everyone, visitors included.
+The books registered in Codex that are not withdrawn, open to everyone, visitors included.
 _UI_: Catálogo
 _Avoid_: Inventory, collection
 
 **Book**:
-A single physical copy owned by the club. It is either available or on loan.
+A single physical copy owned by the club. It is available, on loan or withdrawn.
 _UI_: Libro
 _Avoid_: Copy, item, title (for the book itself)
 
@@ -58,6 +58,15 @@ _Avoid_: Copy, item, title (for the book itself)
 To add a book to the catalog.
 _UI_: Añadir
 _Avoid_: Create, import
+
+**Withdraw**:
+To take a book out of the catalog because it was lost, damaged, donated or removed, keeping its loans and reviews. Only an available book can be withdrawn. It records a reason, an optional note and the date.
+_UI_: Dar de baja
+_Avoid_: Delete, archive
+
+**Restore**:
+To put a withdrawn book back in the catalog, available again.
+_UI_: Restaurar
 
 **Cover**:
 The picture that identifies a book in the catalog.

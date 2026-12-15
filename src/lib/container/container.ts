@@ -1,8 +1,10 @@
 import { CreateBookUseCase } from '@/core/book/application/create-book.use-case'
 import { EditBookUseCase } from '@/core/book/application/edit-book.use-case'
 import { LoanBookUseCase } from '@/core/book/application/loan-book-use.case'
+import { RestoreBookUseCase } from '@/core/book/application/restore-book.use-case'
 import { ReturnBookUseCase } from '@/core/book/application/return-book.use-case'
 import { SetBookCoverUseCase } from '@/core/book/application/set-book-cover.use-case'
+import { WithdrawBookUseCase } from '@/core/book/application/withdraw-book.use-case'
 import { BookLookup } from '@/core/book/infrastructure/lookup/book-lookup'
 import { FindBookQuery } from '@/core/book/infrastructure/queries/find-book.query'
 import { FindBookCoverQuery } from '@/core/book/infrastructure/queries/find-book-cover.query'
@@ -69,10 +71,12 @@ const Container = {
       getReviewsStats: new GetReviewStatsQuery(prisma),
       loanBook: new LoanBookUseCase(unitOfWork),
       registerUser: new RegisterUserCommand(prisma),
+      restoreBook: new RestoreBookUseCase(books),
       returnBook: new ReturnBookUseCase(unitOfWork),
       setBookCover: new SetBookCoverUseCase(bookCovers),
       updateSetting: new UpdateSettingUseCase(users),
       updateUser: new UpdateUserUseCase(users),
+      withdrawBook: new WithdrawBookUseCase(books),
     }
   },
 }

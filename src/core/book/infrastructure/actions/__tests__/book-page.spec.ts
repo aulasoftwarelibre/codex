@@ -18,10 +18,10 @@ vi.mock('next/cache', () => ({
       fn(...args),
 }))
 
-function signInAs(id: string) {
+function signInAs(id: string, roles = ['ROLE_USER']) {
   vi.mocked(me).mockResolvedValue({
     id,
-    roles: ['ROLE_USER'],
+    roles,
   } as unknown as UserResponse)
 }
 
@@ -59,5 +59,44 @@ describe('book page', () => {
       middle.id,
       oldest.id,
     ])
+  })
+
+  describe('a withdrawn book', () => {
+    const id = ulid()
+
+    beforeEach(async () => {
+      await prisma.book.create({
+        data: {
+          authors: ['Jane Doe'],
+          id,
+          state: 'WITHDRAWN',
+          title: 'Lost one',
+          withdrawnAt: new Date('2026-11-03T10:00:00Z'),
+          withdrawnReason: 'DAMAGED',
+        },
+      })
+    })
+
+    it.each([
+      ['a visitor', undefined],
+      ['a user', ['ROLE_USER']],
+      ['a member', ['ROLE_USER', 'ROLE_MEMBER']],
+    ])('is not found by %s', async (_who, roles) => {
+      if (roles) signInAs('someone', roles)
+
+      await expect(findBook(id)).resolves.toBeUndefined()
+    })
+
+    it('is found by an admin, with its withdrawal', async () => {
+      signInAs('admin', ['ROLE_USER', 'ROLE_ADMIN'])
+
+      expect(await findBook(id)).toMatchObject({
+        title: 'Lost one',
+        withdrawal: {
+          at: new Date('2026-11-03T10:00:00Z'),
+          reason: 'DAMAGED',
+        },
+      })
+    })
   })
 })

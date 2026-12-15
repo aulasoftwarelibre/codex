@@ -185,7 +185,8 @@ interface ReviewRowProperties {
   actions?: ReactNode
   /** The book it is about. */
   book: { id: string; title: string }
-  href: string
+  /** Without it, the book is not linked. */
+  href?: string
   score: number
   /** The review's own title. */
   title: string
@@ -202,7 +203,7 @@ export function ReviewRow({
   return (
     <li className="rr">
       <div className="rr-h">
-        <Link href={href}>{book.title}</Link>
+        {href ? <Link href={href}>{book.title}</Link> : <b>{book.title}</b>}
         <Stars value={score} />
       </div>
       <p>{title}</p>

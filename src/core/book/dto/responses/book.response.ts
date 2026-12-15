@@ -1,5 +1,6 @@
 import type { DeepReadonly } from 'ts-essentials'
 
+import type { WithdrawalReason } from '@/core/book/domain/model/withdrawal'
 import type { BookType } from '@/core/book/infrastructure/persistence/book.type'
 import { gravatar } from '@/lib/utils/gravatar'
 
@@ -18,6 +19,14 @@ type BookResponse = DeepReadonly<{
     }
   }
   title: string
+  /** Only for a withdrawn book. */
+  withdrawal?: BookWithdrawal
+}>
+
+type BookWithdrawal = DeepReadonly<{
+  at: Date
+  note?: string
+  reason: `${WithdrawalReason}`
 }>
 
 export const GENERIC_COVER = '/images/book.jpeg'
@@ -45,6 +54,15 @@ const BookResponse = {
             },
           }
         : {}),
+      ...(book.withdrawnReason && book.withdrawnAt
+        ? {
+            withdrawal: {
+              at: book.withdrawnAt,
+              ...(book.withdrawnNote ? { note: book.withdrawnNote } : {}),
+              reason: book.withdrawnReason,
+            },
+          }
+        : {}),
     } as BookResponse
   },
   withoutBorrower: (book: BookResponse): BookResponse => {
@@ -58,4 +76,5 @@ const BookResponse = {
   },
 }
 
+export type { BookWithdrawal }
 export { BookResponse }

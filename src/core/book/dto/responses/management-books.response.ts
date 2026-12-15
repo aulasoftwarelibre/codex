@@ -8,7 +8,7 @@ export type ManagementBooksResponse = DeepReadonly<{
   /** How many books each filter leaves, with the search applied. */
   counts: Record<ManagementBookState, number>
   /** Of the whole library, whatever the search. */
-  library: { books: number; lent: number }
+  library: { books: number; lent: number; withdrawn: number }
   /** From 1; the last one when the request went past it. */
   page: number
   /** Books left by the filters, in every page. */

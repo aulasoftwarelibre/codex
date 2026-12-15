@@ -33,7 +33,12 @@ async function user(name: string) {
 
 async function book(
   title: string,
-  extra: { authors?: string[]; borrower?: string; isbn?: string } = {},
+  extra: {
+    authors?: string[]
+    borrower?: string
+    isbn?: string
+    withdrawn?: boolean
+  } = {},
 ) {
   counter += 1
   const created = await prisma.book.create({
@@ -41,8 +46,15 @@ async function book(
       authors: extra.authors ?? ['Jane Doe'],
       id: `book-${counter}`,
       isbn: extra.isbn,
-      state: extra.borrower ? 'LOANED' : 'AVAILABLE',
+      state: extra.borrower
+        ? 'LOANED'
+        : extra.withdrawn
+          ? 'WITHDRAWN'
+          : 'AVAILABLE',
       title,
+      ...(extra.withdrawn
+        ? { withdrawnAt: new Date(), withdrawnReason: 'LOST' }
+        : {}),
     },
   })
   if (extra.borrower) {
@@ -283,6 +295,27 @@ describe('findCatalog', () => {
 
       expect((await findCatalog(request())).books[0]?.image).toBeUndefined()
     })
+  })
+})
+
+describe('withdrawn books', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    signInAs('admin', ['ROLE_USER', 'ROLE_ADMIN'])
+  })
+
+  it('leaves them out of the catalog, its search and its counts', async () => {
+    await book('Lost code', { isbn: '9780132350884', withdrawn: true })
+    await book('Kept code')
+
+    expect(await titles()).toEqual(['Kept code'])
+    expect(await titles({ query: 'lost' })).toEqual([])
+    expect(await titles({ query: '9780132350884' })).toEqual([])
+    const result = await findCatalog(request())
+    expect(result.total).toBe(1)
+    expect(result.available).toBe(1)
+    expect(result.counts.state).toEqual({ all: 1, free: 1, lent: 0, mine: 0 })
+    expect(result.counts.score.any).toBe(1)
   })
 })
 

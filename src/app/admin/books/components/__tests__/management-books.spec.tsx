@@ -26,6 +26,10 @@ vi.mock('@/core/book/infrastructure/actions/edit-book', () => ({
 vi.mock('@/core/book/infrastructure/actions/lookup-book', () => ({
   lookupBook: vi.fn(),
 }))
+vi.mock('@/core/book/infrastructure/actions/withdraw-book', () => ({
+  restoreBook: vi.fn(),
+  withdrawBook: vi.fn(),
+}))
 
 afterEach(() => {
   cleanup()
@@ -57,9 +61,16 @@ const data = (
       reviews: 0,
       title: 'Free Software, Free Society',
     },
+    {
+      authors: ['Aula de Software Libre'],
+      id: 'notes',
+      reviews: 0,
+      title: 'Apuntes de Compiladores',
+      withdrawal: { at: startsAt, reason: 'LOST' },
+    },
   ],
-  counts: { all: 52, free: 40, lent: 12 },
-  library: { books: 60, lent: 12 },
+  counts: { all: 52, free: 40, lent: 12, withdrawn: 0 },
+  library: { books: 60, lent: 12, withdrawn: 4 },
   page: 1,
   total: 52,
   ...patch,
@@ -90,7 +101,44 @@ describe('ManagementBooks', () => {
   it('summarises the whole library', () => {
     show()
 
-    expect(screen.getByText(/60 libros, 12 prestados/)).toBeDefined()
+    expect(
+      screen.getByText('60 libros, 12 prestados y 4 dados de baja'),
+    ).toBeDefined()
+  })
+
+  it('offers to withdraw each book, and to restore a withdrawn one', () => {
+    show()
+
+    const clean = within(table()).getByRole('row', { name: /Clean Code/ })
+    expect(
+      within(clean).getByRole('button', { name: 'Dar de baja' }),
+    ).toBeDefined()
+    expect(
+      within(clean).queryByRole('button', { name: 'Restaurar' }),
+    ).toBeNull()
+    const notes = within(table()).getByRole('row', { name: /Apuntes/ })
+    expect(notes.textContent).toContain('De baja')
+    expect(
+      within(notes).getByRole('button', { name: 'Restaurar' }),
+    ).toBeDefined()
+    expect(within(notes).queryByRole('link', { name: /Editar/ })).toBeNull()
+    expect(
+      within(notes).queryByRole('button', { name: 'Dar de baja' }),
+    ).toBeNull()
+  })
+
+  it('filters the withdrawn books', async () => {
+    show(data({ counts: { all: 52, free: 40, lent: 8, withdrawn: 4 } }))
+
+    const states = screen.getByRole('radiogroup', { name: 'Estado' })
+    const withdrawn = within(states).getByRole('radio', { name: /De baja/ })
+    expect(withdrawn.textContent).toContain('4')
+    await userEvent.click(withdrawn)
+
+    expect(navigation.push).toHaveBeenCalledWith(
+      '/admin/books?state=withdrawn',
+      { scroll: false },
+    )
   })
 
   it('has no checkboxes and opens the panel of each book in the address', () => {
@@ -181,6 +229,18 @@ describe('ManagementBooks', () => {
     expect(within(panel).getByLabelText<HTMLInputElement>('Título').value).toBe(
       'Clean Code',
     )
+    expect(
+      within(panel).getByRole('button', { name: 'Dar de baja este libro' }),
+    ).toBeDefined()
+  })
+
+  it('offers no withdrawal in the panel of a new book', () => {
+    show(data(), parseManagementBooksRequest({ panel: 'new' }), 'new')
+
+    const panel = screen.getByRole('region', { name: 'Añadir libro' })
+    expect(
+      within(panel).queryByRole('button', { name: /Dar de baja/ }),
+    ).toBeNull()
   })
 
   it('closes the panel back to the same list', async () => {
@@ -200,7 +260,11 @@ describe('ManagementBooks', () => {
 
   it('says so when nothing matches', () => {
     show(
-      data({ books: [], counts: { all: 0, free: 0, lent: 0 }, total: 0 }),
+      data({
+        books: [],
+        counts: { all: 0, free: 0, lent: 0, withdrawn: 0 },
+        total: 0,
+      }),
       parseManagementBooksRequest({ query: 'zzz' }),
     )
 

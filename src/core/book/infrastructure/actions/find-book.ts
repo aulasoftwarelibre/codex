@@ -23,7 +23,10 @@ export async function findBook(
     },
   )
 
-  const book = await getCachedBook(bookId)
+  const [book, user] = await Promise.all([getCachedBook(bookId), me()])
 
-  return book && !(await me()) ? BookResponse.withoutBorrower(book) : book
+  if (!book) return undefined
+  if (book.withdrawal && !user?.roles.includes('ROLE_ADMIN')) return undefined
+
+  return user ? book : BookResponse.withoutBorrower(book)
 }

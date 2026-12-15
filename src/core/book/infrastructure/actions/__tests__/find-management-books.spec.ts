@@ -32,7 +32,12 @@ async function user(name: string) {
 
 async function book(
   title: string,
-  extra: { authors?: string[]; borrower?: string; isbn?: string } = {},
+  extra: {
+    authors?: string[]
+    borrower?: string
+    isbn?: string
+    withdrawn?: boolean
+  } = {},
 ) {
   counter += 1
   const created = await prisma.book.create({
@@ -40,8 +45,19 @@ async function book(
       authors: extra.authors ?? ['Jane Doe'],
       id: `book-${counter}`,
       isbn: extra.isbn,
-      state: extra.borrower ? 'LOANED' : 'AVAILABLE',
+      state: extra.borrower
+        ? 'LOANED'
+        : extra.withdrawn
+          ? 'WITHDRAWN'
+          : 'AVAILABLE',
       title,
+      ...(extra.withdrawn
+        ? {
+            withdrawnAt: new Date('2026-11-03T10:00:00Z'),
+            withdrawnNote: 'Se quedó en el aula',
+            withdrawnReason: 'LOST',
+          }
+        : {}),
     },
   })
   if (extra.borrower) {
@@ -124,8 +140,26 @@ describe('findManagementBooks', () => {
       expect(await titles({ state: 'free' })).toEqual(['Free one', 'Other'])
       expect(await titles({ state: 'lent' })).toEqual(['Lent one'])
       const result = await findManagementBooks(request({ query: 'one' }))
-      expect(result?.counts).toEqual({ all: 2, free: 1, lent: 1 })
-      expect(result?.library).toEqual({ books: 3, lent: 1 })
+      expect(result?.counts).toEqual({ all: 2, free: 1, lent: 1, withdrawn: 0 })
+      expect(result?.library).toEqual({ books: 3, lent: 1, withdrawn: 0 })
+    })
+
+    it('shows withdrawn books, with their own filter and count', async () => {
+      await book('Lost one', { withdrawn: true })
+      await book('Free one')
+      await book('Other')
+
+      expect(await titles()).toEqual(['Free one', 'Lost one', 'Other'])
+      expect(await titles({ state: 'free' })).toEqual(['Free one', 'Other'])
+      expect(await titles({ state: 'withdrawn' })).toEqual(['Lost one'])
+      const result = await findManagementBooks(request({ query: 'one' }))
+      expect(result?.counts).toEqual({ all: 2, free: 1, lent: 0, withdrawn: 1 })
+      expect(result?.library).toEqual({ books: 3, lent: 0, withdrawn: 1 })
+      expect(result?.books[1]?.withdrawal).toEqual({
+        at: new Date('2026-11-03T10:00:00Z'),
+        note: 'Se quedó en el aula',
+        reason: 'LOST',
+      })
     })
   })
 
@@ -176,5 +210,8 @@ describe('parseManagementBooksRequest', () => {
         state: 'lent',
       }),
     ).toEqual({ page: 2, query: 'perl', state: 'lent' })
+    expect(parseManagementBooksRequest({ state: 'withdrawn' }).state).toBe(
+      'withdrawn',
+    )
   })
 })

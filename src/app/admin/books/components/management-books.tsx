@@ -5,6 +5,10 @@ import { useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { BookForm } from '@/app/admin/books/components/book-form'
+import {
+  RestoreBook,
+  WithdrawBook,
+} from '@/app/admin/books/components/withdraw-book'
 import { ManagementFrame } from '@/app/admin/components/management-frame'
 import { MiniCover } from '@/components/ui/book-cover'
 import { LinkButton } from '@/components/ui/button'
@@ -35,25 +39,34 @@ const oneDecimal = new Intl.NumberFormat('es-ES', {
 const scoreOf = ({ reviews, score }: CatalogBook) =>
   score === undefined ? '—' : `${oneDecimal.format(score)} (${reviews})`
 
-const status = (book: CatalogBook) => (
-  <StatusLabel tone={book.loan ? 'out' : 'ok'}>
-    {book.loan ? 'Prestado' : 'Disponible'}
-  </StatusLabel>
-)
+const status = (book: CatalogBook) =>
+  book.withdrawal ? (
+    <StatusLabel>De baja</StatusLabel>
+  ) : (
+    <StatusLabel tone={book.loan ? 'out' : 'ok'}>
+      {book.loan ? 'Prestado' : 'Disponible'}
+    </StatusLabel>
+  )
 
 type EditHref = (book: CatalogBook) => string
 
-const edit = (book: CatalogBook, href: EditHref, className?: string) => (
-  <LinkButton
-    aria-label={`Editar ${book.title}`}
-    className={className}
-    href={href(book)}
-    size="sm"
-    variant="alt"
-  >
-    Editar
-  </LinkButton>
-)
+const actions = (book: CatalogBook, href: EditHref, isCard = false) =>
+  book.withdrawal ? (
+    <RestoreBook bookId={book.id} />
+  ) : (
+    <>
+      <LinkButton
+        aria-label={`Editar ${book.title}`}
+        className={isCard ? 'flex-1' : undefined}
+        href={href(book)}
+        size="sm"
+        variant="alt"
+      >
+        Editar
+      </LinkButton>
+      <WithdrawBook book={book} className={isCard ? 'flex-1' : undefined} />
+    </>
+  )
 
 const bookCell = (book: CatalogBook) => (
   <Who
@@ -97,10 +110,14 @@ const columns = (href: EditHref): Column<CatalogBook>[] => [
   },
   {
     align: 'end',
-    cell: (book) => edit(book, href),
+    cell: (book) => (
+      <div className="flex flex-nowrap justify-end gap-1.5">
+        {actions(book, href)}
+      </div>
+    ),
     header: 'Acciones',
     id: 'actions',
-    width: '10%',
+    width: '13%',
   },
 ]
 
@@ -120,9 +137,36 @@ const card = (href: EditHref) => (book: CatalogBook) => (
         </Muted>
       )}
     </div>
-    {edit(book, href, 'w-full')}
+    <div className="flex flex-nowrap gap-2">{actions(book, href, true)}</div>
   </>
 )
+
+function PanelWithdrawal({
+  book,
+  onDone,
+}: {
+  book: BookResponse
+  onDone: () => void
+}) {
+  return (
+    <div className="mt-4 flex flex-col items-start gap-2 border-line border-t pt-4">
+      <b>{book.withdrawal ? 'De baja' : 'Dar de baja'}</b>
+      <Muted size="hint">
+        Sale del catálogo, conserva préstamos y reseñas, y se puede restaurar.
+        Si está prestado, antes se registra la devolución.
+      </Muted>
+      {book.withdrawal ? (
+        <RestoreBook bookId={book.id} />
+      ) : (
+        <WithdrawBook
+          book={book}
+          label="Dar de baja este libro"
+          onWithdrawn={onDone}
+        />
+      )}
+    </div>
+  )
+}
 
 const defaults: ManagementBooksRequest = { page: 1, query: '', state: 'all' }
 
@@ -182,6 +226,7 @@ export function ManagementBooks({
     { count: data.counts.all, id: 'all', label: 'Todos' },
     { count: data.counts.free, id: 'free', label: 'Disponibles' },
     { count: data.counts.lent, id: 'lent', label: 'Prestados' },
+    { count: data.counts.withdrawn, id: 'withdrawn', label: 'De baja' },
   ]
 
   return (
@@ -199,7 +244,7 @@ export function ManagementBooks({
         </>
       }
       current="/admin/books"
-      summary={`${pluralize(data.library.books, 'libro', 'libros')}, ${pluralize(data.library.lent, 'prestado', 'prestados')}`}
+      summary={`${pluralize(data.library.books, 'libro', 'libros')}, ${pluralize(data.library.lent, 'prestado', 'prestados')} y ${pluralize(data.library.withdrawn, 'dado de baja', 'dados de baja')}`}
     >
       <PanelLayout
         panel={
@@ -210,6 +255,7 @@ export function ManagementBooks({
             title={editing ? 'Editar libro' : 'Añadir libro'}
           >
             <BookForm book={editing} onCancel={close} onSaved={close} />
+            {editing && <PanelWithdrawal book={editing} onDone={close} />}
           </SidePanel>
         }
       >

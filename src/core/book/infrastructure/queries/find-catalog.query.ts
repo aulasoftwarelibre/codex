@@ -6,6 +6,7 @@ import type {
   CatalogSort,
   CatalogState,
 } from '@/core/book/dto/requests/catalog.request'
+import type { ManagementBookState } from '@/core/book/dto/requests/management-books.request'
 import { BookResponse } from '@/core/book/dto/responses/book.response'
 import type {
   CatalogBook,
@@ -28,10 +29,15 @@ const orders: Record<CatalogSort, Prisma.Sql> = {
   title: Prisma.sql`${fold(Prisma.sql`title`)}, title`,
 }
 
-const inState = (state: CatalogState, userId?: string) => {
+type State = CatalogState | ManagementBookState
+
+const inState = (state: State, userId?: string) => {
   switch (state) {
     case 'free': {
-      return Prisma.sql`"loanId" IS NULL`
+      return Prisma.sql`NOT withdrawn AND "loanId" IS NULL`
+    }
+    case 'withdrawn': {
+      return Prisma.sql`withdrawn`
     }
     case 'lent': {
       return Prisma.sql`"loanId" IS NOT NULL`
@@ -63,6 +69,10 @@ interface Row {
   reviews: number
   score: number | null
   title: string
+  /** Milliseconds since the epoch. */
+  withdrawnAt: number | null
+  withdrawnNote: string | null
+  withdrawnReason: string | null
 }
 
 interface Result {
@@ -70,7 +80,7 @@ interface Result {
   books: Row[] | null
   counts: {
     score: Record<CatalogScore, number>
-    state: Record<CatalogState, number>
+    state: Record<State, number>
   }
   mine: Row[] | null
   total: number
@@ -97,6 +107,9 @@ function toBook(row: Row): CatalogBook {
         }
       : null,
     title: row.title,
+    withdrawnAt: row.withdrawnAt === null ? null : new Date(row.withdrawnAt),
+    withdrawnNote: row.withdrawnNote,
+    withdrawnReason: row.withdrawnReason,
   } as BookType)
 
   return {
@@ -107,14 +120,37 @@ function toBook(row: Row): CatalogBook {
   }
 }
 
+type WithWithdrawn = Omit<CatalogResponse, 'counts'> & {
+  counts: Result['counts']
+}
+
 /** Filters, sorts, pages and counts the catalog in a single statement. */
 export class FindCatalogQuery {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /** The catalog: withdrawn books are not in it. */
   async with(
     request: CatalogRequest,
     userId?: string,
   ): Promise<CatalogResponse> {
+    const { counts, ...result } = await this.run(request, false, userId)
+    const { withdrawn: _withdrawn, ...state } = counts.state
+
+    return { ...result, counts: { score: counts.score, state } }
+  }
+
+  /** Every book, withdrawn ones included, for the admins. */
+  async withWithdrawn(
+    request: Omit<CatalogRequest, 'state'> & { state: State },
+  ): Promise<WithWithdrawn> {
+    return this.run(request, true)
+  }
+
+  private async run(
+    request: Omit<CatalogRequest, 'state'> & { state: State },
+    withWithdrawn: boolean,
+    userId?: string,
+  ): Promise<WithWithdrawn> {
     const words = request.query.split(/\s+/).filter(Boolean)
     const state = inState(request.state, userId)
     const score = inScore(request.score)
@@ -136,7 +172,11 @@ export class FindCatalogQuery {
           coalesce(r.reviews, 0)::int AS reviews,
           round(r.average, 1)::float8 AS score,
           ${fold(Prisma.sql`concat_ws(' ', b.title, array_to_string(b.authors, ' '), b.isbn)`)} AS haystack,
-          lower(replace(coalesce(b.isbn, ''), '-', '')) AS digits
+          lower(replace(coalesce(b.isbn, ''), '-', '')) AS digits,
+          b.state = 'WITHDRAWN' AS withdrawn,
+          (extract(epoch FROM b."withdrawnAt") * 1000)::float8 AS "withdrawnAt",
+          b."withdrawnNote",
+          b."withdrawnReason"::text AS "withdrawnReason"
         FROM "Book" b
         LEFT JOIN "BookCover" c ON c."bookId" = b.id
         LEFT JOIN "Loan" l ON l."bookId" = b.id
@@ -146,6 +186,7 @@ export class FindCatalogQuery {
           FROM "Review"
           GROUP BY "bookId"
         ) r ON r."bookId" = b.id
+        WHERE ${withWithdrawn} OR b.state <> 'WITHDRAWN'
       ),
       found AS (
         SELECT * FROM library
@@ -170,7 +211,7 @@ export class FindCatalogQuery {
         WHERE "borrowerId" = ${userId ?? null}
       )
       SELECT
-        (SELECT count(*)::int FROM library WHERE "loanId" IS NULL) AS available,
+        (SELECT count(*)::int FROM library WHERE ${inState('free')}) AS available,
         (SELECT json_agg(page ORDER BY position) FROM page) AS books,
         (SELECT json_agg(mine ORDER BY position) FROM mine) AS mine,
         (SELECT count(*)::int FROM filtered) AS total,
@@ -180,7 +221,8 @@ export class FindCatalogQuery {
               'all', count(*),
               'free', count(*) FILTER (WHERE ${inState('free')}),
               'lent', count(*) FILTER (WHERE ${inState('lent')}),
-              'mine', count(*) FILTER (WHERE ${inState('mine', userId)})
+              'mine', count(*) FILTER (WHERE ${inState('mine', userId)}),
+              'withdrawn', count(*) FILTER (WHERE ${inState('withdrawn')})
             )
             FROM found WHERE ${score}
           ),

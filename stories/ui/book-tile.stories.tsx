@@ -180,6 +180,16 @@ export const ReviewRows: Story = {
           score={3}
           title="Se hace largo al final"
         />
+        <ReviewRow
+          actions={
+            <Button size="sm" variant="bad">
+              Eliminar
+            </Button>
+          }
+          book={{ id: 'book-3', title: 'Apuntes de Compiladores' }}
+          score={4}
+          title="De un libro dado de baja: sin enlace"
+        />
       </LoanRows>
     </div>
   ),

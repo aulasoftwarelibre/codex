@@ -18,8 +18,8 @@ export class FindManagementBooksQuery {
       sort: 'title',
     } as const
     const [found, library] = await Promise.all([
-      this.catalog.with({ ...everything, ...request }),
-      this.catalog.with({ ...everything, query: '', state: 'all' }),
+      this.catalog.withWithdrawn({ ...everything, ...request }),
+      this.catalog.withWithdrawn({ ...everything, query: '', state: 'all' }),
     ])
 
     const pages = Math.max(
@@ -35,10 +35,12 @@ export class FindManagementBooksQuery {
         all: found.counts.state.all,
         free: found.counts.state.free,
         lent: found.counts.state.lent,
+        withdrawn: found.counts.state.withdrawn,
       },
       library: {
         books: library.counts.state.all,
         lent: library.counts.state.lent,
+        withdrawn: library.counts.state.withdrawn,
       },
       page,
       total: found.total,

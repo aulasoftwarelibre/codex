@@ -53,6 +53,18 @@ export async function saveReview(
     return FormResponse.withError(result.error, typed)
   }
 
+  const book = await container.findBook
+    .with(result.data.bookId)
+    .catch(() => undefined)
+
+  if (!book || book.withdrawal) {
+    return FormResponse.custom(
+      ['general'],
+      'Este libro no está en el catálogo.',
+      typed,
+    )
+  }
+
   await container.saveReview.with(
     SaveReviewRequest.with({
       ...result.data,

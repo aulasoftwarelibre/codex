@@ -37,18 +37,20 @@ export function MyReviews({ reviews }: MyReviewsProperties) {
             <ReviewRow
               actions={
                 <>
-                  <Button
-                    onPress={() => setEditing(review)}
-                    size="sm"
-                    variant="alt"
-                  >
-                    Editar
-                  </Button>
+                  {!review.withdrawn && (
+                    <Button
+                      onPress={() => setEditing(review)}
+                      size="sm"
+                      variant="alt"
+                    >
+                      Editar
+                    </Button>
+                  )}
                   <DeleteReview bookId={review.bookId} id={review.id} />
                 </>
               }
               book={{ id: review.bookId, title: review.bookTitle }}
-              href={`/books/${review.bookId}`}
+              href={review.withdrawn ? undefined : `/books/${review.bookId}`}
               key={review.id}
               score={review.score}
               title={review.title}

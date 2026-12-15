@@ -10,6 +10,8 @@ type MyReviewResponse = DeepReadonly<{
   image?: string
   score: number
   title: string
+  /** Its book is no longer in the catalog. */
+  withdrawn: boolean
 }>
 
 interface MyReviewType {
@@ -17,6 +19,7 @@ interface MyReviewType {
     authors: string[]
     cover: { updatedAt: Date } | null
     id: string
+    state: string
     title: string
   }
   description: string
@@ -39,6 +42,7 @@ const MyReviewResponse = {
       : {}),
     score: review.score,
     title: review.title,
+    withdrawn: book.state === 'WITHDRAWN',
   }),
 }
 

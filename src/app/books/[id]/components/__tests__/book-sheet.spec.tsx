@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BookSheet } from '@/app/books/[id]/components/book-sheet'
@@ -20,6 +21,10 @@ import { FormResponse } from '@/lib/zod/form-response'
 vi.mock('server-only', () => ({}))
 vi.mock('@/core/loan/infrastructure/actions/loan-actions', () => ({
   loanAction: vi.fn(),
+}))
+vi.mock('@/core/book/infrastructure/actions/withdraw-book', () => ({
+  restoreBook: vi.fn(),
+  withdrawBook: vi.fn(),
 }))
 vi.mock('@/components/ui/notices', () => ({
   notifyError: vi.fn(),
@@ -86,13 +91,24 @@ const stats = [5, 4, 3, 2, 1].map((score) => ({
   score,
 }))
 
+const withdrawnBook = {
+  ...book,
+  withdrawal: {
+    at: new Date('2026-11-03T10:00:00Z'),
+    note: 'Se quedó en el aula',
+    reason: 'LOST',
+  },
+} as BookResponse
+
 function show({
   history = [],
+  reviewForm,
   reviews = [],
   sheet = book,
   user,
 }: {
   history?: HistoricalLoansResponse[]
+  reviewForm?: ReactNode
   reviews?: ReviewResponse[]
   sheet?: BookResponse
   user?: UserResponse
@@ -102,6 +118,7 @@ function show({
       book={sheet}
       history={history}
       now={NOW}
+      reviewForm={reviewForm}
       reviews={reviews}
       stats={stats}
       user={user}
@@ -260,6 +277,43 @@ describe('BookSheet', () => {
     expect(
       screen.getByRole('link', { name: 'Editar' }).getAttribute('href'),
     ).toBe('/admin/books?panel=book-id')
+  })
+
+  it('should give admins "Dar de baja", which asks first', () => {
+    show({ user: admin })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dar de baja' }))
+
+    expect(
+      screen.getByRole('alertdialog', {
+        name: '¿Dar de baja «Free Software, Free Society»?',
+      }),
+    ).toBeDefined()
+  })
+
+  it('should not offer "Dar de baja" to anyone else', () => {
+    show({ user: member })
+
+    expect(screen.queryByRole('button', { name: 'Dar de baja' })).toBeNull()
+  })
+
+  it('should show an admin a withdrawn book, why and since when, to restore it', () => {
+    show({
+      reviewForm: <p>Formulario de reseña</p>,
+      sheet: withdrawnBook,
+      user: { ...admin, roles: [...admin.roles, 'ROLE_MEMBER'] },
+    })
+
+    const sheet = region('Libro')
+    expect(within(sheet).getByText('De baja')).toBeDefined()
+    expect(sheet.textContent).toContain(
+      'Dado de baja el 3 de noviembre de 2026. Motivo: Perdido.',
+    )
+    expect(sheet.textContent).toContain('Se quedó en el aula')
+    expect(screen.getByRole('button', { name: 'Restaurar' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Dar de baja' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pedir prestado' })).toBeNull()
+    expect(screen.queryByText('Formulario de reseña')).toBeNull()
   })
 
   it('should give "Editar" to nobody else', () => {

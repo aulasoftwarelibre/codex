@@ -39,6 +39,7 @@ const reviews: MyReviewResponse[] = [
     id: 'r-1',
     score: 5,
     title: 'Imprescindible para entender el porqué',
+    withdrawn: false,
   },
   {
     authors: ['Robert C. Martin'],
@@ -48,6 +49,7 @@ const reviews: MyReviewResponse[] = [
     id: 'r-2',
     score: 4,
     title: 'Los primeros capítulos valen el libro entero',
+    withdrawn: false,
   },
 ]
 
@@ -72,6 +74,23 @@ describe('MyReviews', () => {
       within(section()).getByText(
         'Los primeros capítulos valen el libro entero',
       ),
+    ).toBeTruthy()
+  })
+
+  it('keeps the review of a withdrawn book, without leading to it or letting it change', () => {
+    render(
+      <MyReviews
+        reviews={[{ ...(reviews[1] as MyReviewResponse), withdrawn: true }]}
+      />,
+    )
+
+    expect(within(section()).getByText('Clean Code')).toBeTruthy()
+    expect(within(section()).queryByRole('link')).toBeNull()
+    expect(
+      within(section()).queryByRole('button', { name: 'Editar' }),
+    ).toBeNull()
+    expect(
+      within(section()).getByRole('button', { name: 'Eliminar' }),
     ).toBeTruthy()
   })
 

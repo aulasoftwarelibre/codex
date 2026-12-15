@@ -17,13 +17,19 @@ test.describe('Searching books', () => {
   test('Search a book', async ({ page }) => {
     // Arrange
     await page.goto('/')
-    await page.getByPlaceholder('Búsqueda rápida...').click()
+    const box = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
     // Act
-    await page.getByPlaceholder('Buscar libro').click()
-    await page.getByPlaceholder('Buscar libro').pressSequentially('example')
+    await box.fill('example')
+    await box.press('Enter')
     // Assert
-    await expect(page.getByLabel('Found books').first()).toBeVisible()
     await expect(page).toHaveURL('/search?query=example')
+    await expect(
+      page.getByRole('listitem', { name: 'A example book' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('listitem', { name: 'A listed book' }),
+    ).toHaveCount(0)
+    await expect(box).toHaveValue('example')
   })
 
   test('Show search page', async ({ page }) => {

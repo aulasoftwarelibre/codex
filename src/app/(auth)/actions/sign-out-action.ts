@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -18,5 +19,7 @@ export async function signOutAction(): Promise<void> {
 
     throw error
   }
+  // Otherwise the frame keeps showing who was signed in
+  revalidatePath('/', 'layout')
   redirect('/')
 }

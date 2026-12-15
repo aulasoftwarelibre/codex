@@ -23,7 +23,7 @@ test.describe('Scanning books', () => {
 
     test('Borrow and return a book with a typed ISBN', async ({ page }) => {
       await page.goto('/scan')
-      await page.getByPlaceholder('ISBN').fill(ISBN)
+      await page.getByRole('main').getByPlaceholder('ISBN').fill(ISBN)
       await page.getByRole('button', { name: 'Buscar' }).click()
 
       await expect(page.getByText('A scanned book')).toBeVisible()
@@ -31,7 +31,7 @@ test.describe('Scanning books', () => {
       await expect(page.getByText('Libro marcado como prestado.')).toBeVisible()
 
       await page.getByRole('button', { name: 'Escanear otro' }).click()
-      await page.getByPlaceholder('ISBN').fill(ISBN)
+      await page.getByRole('main').getByPlaceholder('ISBN').fill(ISBN)
       await page.getByRole('button', { name: 'Buscar' }).click()
       await page.getByRole('button', { name: 'Devolver' }).click()
 

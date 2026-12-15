@@ -15,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
     // Without it, what React Aria announces follows the browser's language
     <I18nProvider locale="es-ES">
       <RouterProvider navigate={router.push}>
-        <NextThemesProvider attribute="class" defaultTheme="dark">
+        <NextThemesProvider attribute="class" defaultTheme="system">
           <Notices />
           {children}
         </NextThemesProvider>

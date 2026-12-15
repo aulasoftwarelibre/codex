@@ -13,8 +13,7 @@ test.describe('Do login with email', () => {
     await page.goto('/')
 
     // Act
-    await page.getByRole('button', { name: 'Menú de usuario' }).click()
-    await page.getByText('Iniciar sesión').click()
+    await page.getByRole('link', { name: 'Iniciar sesión' }).click()
 
     // Assert
     await expect(page).toHaveURL('/signin')

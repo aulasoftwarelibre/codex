@@ -18,12 +18,14 @@ import type { UserResponse } from '@/core/user/dto/responses/user.response'
 import { useTheme } from '@/lib/hooks/use-theme'
 
 interface UserMenuProperties {
+  /** Books the person has on loan. */
+  loans?: number
   /** It leaves the page unless it fails. */
   signOut: () => Promise<void>
   user: UserResponse
 }
 
-export function UserMenu({ signOut, user }: UserMenuProperties) {
+export function UserMenu({ loans, signOut, user }: UserMenuProperties) {
   const { email, image, name, roles } = user
   const { isDark, setTheme } = useTheme()
   const [, startTransition] = useTransition()
@@ -63,7 +65,11 @@ export function UserMenu({ signOut, user }: UserMenuProperties) {
       <MenuItem href="/settings/profile" icon="user">
         Mi perfil
       </MenuItem>
-      <MenuItem href={sections.myLoans.href} icon="my-loans">
+      <MenuItem
+        count={loans || undefined}
+        href={sections.myLoans.href}
+        icon="my-loans"
+      >
         Mis préstamos
       </MenuItem>
       <MenuItem href="/scan" icon="scan">

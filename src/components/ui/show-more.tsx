@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button, TextButton } from '@/components/ui/button'
 
 interface ShowMoreProperties<T> {
   /** Draws the items shown so far. */
@@ -29,15 +29,22 @@ export function ShowMore<T>({
   return (
     <>
       {children(hidden > 0 ? items.slice(0, first) : items)}
-      {hidden > 0 && (
-        <Button
-          className="self-start"
-          onPress={() => setOpen(true)}
-          variant={variant}
-        >
-          {label(hidden, items.length)}
-        </Button>
-      )}
+      {hidden > 0 &&
+        (variant === 'link' ? (
+          <div>
+            <TextButton onPress={() => setOpen(true)}>
+              {label(hidden, items.length)}
+            </TextButton>
+          </div>
+        ) : (
+          <Button
+            className="self-start"
+            onPress={() => setOpen(true)}
+            variant="alt"
+          >
+            {label(hidden, items.length)}
+          </Button>
+        ))}
     </>
   )
 }

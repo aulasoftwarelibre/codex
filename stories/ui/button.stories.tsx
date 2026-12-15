@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { Button, LinkButton } from '@/components/ui/button'
+import { Button, LinkButton, TextButton } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { bothThemes } from './both-themes'
 
@@ -87,6 +87,10 @@ export const FullWidth: Story = {
   ),
 }
 
-export const AsLink: Story = {
-  render: () => <Button variant="link">Ver los 8 préstamos</Button>,
+export const InSentence: Story = {
+  render: () => (
+    <p className="text-mut">
+      Has devuelto 14 libros. <TextButton>Ver histórico</TextButton>
+    </p>
+  ),
 }

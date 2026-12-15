@@ -14,13 +14,10 @@ interface Look {
   className?: string
   fullWidth?: boolean
   size?: 'md' | 'sm'
-  /** `link`: looks like a link, for a minor action. */
-  variant?: 'primary' | 'alt' | 'bad' | 'danger' | 'link'
+  variant?: 'primary' | 'alt' | 'bad' | 'danger'
 }
 
 function look({ className, fullWidth, size, variant }: Look) {
-  if (variant === 'link') return cx('lnk', className)
-
   return cx(
     'btn',
     size === 'sm' && 'sm',
@@ -45,6 +42,13 @@ export function Button({
       className={look({ className, fullWidth, size, variant })}
     />
   )
+}
+
+export type TextButtonProperties = Omit<ButtonProps, 'className' | 'style'>
+
+/** An action that reads as a link inside a sentence. */
+export function TextButton(props: TextButtonProperties) {
+  return <RACButton {...props} className="lnk" />
 }
 
 export type LinkButtonProperties = Omit<LinkProps, 'className' | 'style'> & Look

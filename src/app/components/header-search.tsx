@@ -1,20 +1,25 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { useDebouncedCallback } from 'use-debounce'
 
 import { SearchField } from '@/components/ui/search-field'
 
+const CATALOG = '/books'
+
 export function HeaderSearch() {
   const router = useRouter()
-  const query = useSearchParams().get('query') ?? ''
+  const isCatalog = usePathname() === CATALOG
+  const params = useSearchParams()
+  const query = params.get('query') ?? ''
   const [shownQuery, setShownQuery] = useState(query)
   const [text, setText] = useState(query)
   const input = useRef<HTMLInputElement>(null)
 
   if (query !== shownQuery) {
     setShownQuery(query)
-    setText(query)
+    if (query !== text.trim()) setText(query)
   }
 
   useEffect(() => {
@@ -34,9 +39,31 @@ export function HeaderSearch() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  /** On the catalog, the search keeps its filters and sort. */
+  function addressFor(value: string) {
+    const next = new URLSearchParams(isCatalog ? params : undefined)
+    const words = value.trim()
+    next.delete('shown')
+    next.delete('query')
+    if (words) next.set('query', words)
+    const search = next.toString()
+
+    return search ? `${CATALOG}?${search}` : CATALOG
+  }
+
+  const filter = useDebouncedCallback((value: string) => {
+    if (value.trim() === query) return
+    router.replace(addressFor(value), { scroll: false })
+  }, 300)
+
+  function change(value: string) {
+    setText(value)
+    if (isCatalog) filter(value)
+  }
+
   function search() {
-    const words = text.trim()
-    router.push(words ? `/books?query=${encodeURIComponent(words)}` : '/books')
+    filter.cancel()
+    router.push(addressFor(text))
   }
 
   return (
@@ -44,7 +71,7 @@ export function HeaderSearch() {
       enterKeyHint="search"
       inputRef={input}
       label="Buscar en el catálogo"
-      onChange={setText}
+      onChange={change}
       onSubmit={search}
       placeholder="Busca por título, autor o ISBN"
       value={text}

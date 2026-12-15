@@ -21,9 +21,20 @@ export async function POST(request: Request) {
 
   const parameters = await request.json()
 
-  await new SmtpClient(
-    process.env.MAILER_DSN as string,
-  ).sendVerificationRequest(parameters)
+  try {
+    await new SmtpClient(
+      process.env.MAILER_DSN as string,
+    ).sendVerificationRequest(parameters)
+  } catch (error) {
+    // The message may carry the email or the link: log only the code
+    const { code = 'UNKNOWN' } = error as { code?: string }
+    console.error(`Mail not sent: ${code}`)
+
+    return Response.json(
+      { error: true, message: 'Mail not sent' },
+      { status: 502 },
+    )
+  }
 
   return Response.json({ success: true })
 }

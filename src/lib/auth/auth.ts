@@ -44,8 +44,8 @@ export const auth = betterAuth({
         })
 
         if (!response.ok) {
-          const body = await response.json()
-          throw new Error(JSON.stringify(body))
+          // Not the body: it may repeat the email or the link
+          throw new Error(`The mailer answered ${response.status}`)
         }
       },
     }),

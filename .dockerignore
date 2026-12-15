@@ -1,9 +1,15 @@
 Dockerfile
 .dockerignore
-node_modules
+**/node_modules
 npm-debug.log
 README.md
 .next
 .git
 .github
-.env.*
+**/.env*
+deploy
+docs
+coverage
+playwright*
+test-results
+.claude

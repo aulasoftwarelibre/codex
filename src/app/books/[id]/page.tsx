@@ -6,7 +6,7 @@ import {
   ReviewForm,
   ReviewInvitation,
 } from '@/app/books/[id]/components/review-form'
-import { SITE_OPEN_GRAPH } from '@/app/shared-metadata'
+import { SITE_NAME, SITE_OPEN_GRAPH } from '@/app/shared-metadata'
 import { findBook } from '@/core/book/infrastructure/actions/find-book'
 import { getHistoricalLoans } from '@/core/loan/infrastructure/actions/get-historical-loans'
 import { getReviewStats } from '@/core/review/infrastructure/actions/get-review-stats'
@@ -23,7 +23,7 @@ export async function generateMetadata({
   const book = await findBook((await params).id)
 
   if (!book) {
-    return { title: 'Codex' }
+    return { title: SITE_NAME }
   }
 
   const authors = book.authors.join(', ')
@@ -37,7 +37,7 @@ export async function generateMetadata({
       title: book.title,
       type: 'book',
     },
-    title: `${book.title} | Codex`,
+    title: `${book.title} | ${SITE_NAME}`,
     // Covers are portrait: the large card would crop them
     twitter: { card: 'summary' },
   }

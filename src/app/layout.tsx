@@ -12,7 +12,7 @@ import { InstalledApp } from '@/app/components/installed-app'
 import { UnauthorizedAlert } from '@/app/components/unauthorized-alert'
 import { fontVariables } from '@/app/fonts'
 import { Providers } from '@/app/providers'
-import { SITE_OPEN_GRAPH } from '@/app/shared-metadata'
+import { SITE_NAME, SITE_OPEN_GRAPH } from '@/app/shared-metadata'
 import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
@@ -27,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
   await connection()
 
   return {
-    appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
-    applicationName: 'Codex',
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: SITE_NAME },
+    applicationName: SITE_NAME,
     description: DESCRIPTION,
     icons: {
       apple: '/icons/apple-180.png',
@@ -42,10 +42,10 @@ export async function generateMetadata(): Promise<Metadata> {
       ...SITE_OPEN_GRAPH,
       description: DESCRIPTION,
       images: { height: 630, url: '/images/share.png', width: 1200 },
-      title: 'Codex',
+      title: SITE_NAME,
       type: 'website',
     },
-    title: 'Codex',
+    title: SITE_NAME,
     twitter: { card: 'summary_large_image' },
   }
 }

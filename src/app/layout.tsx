@@ -41,11 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       ...SITE_OPEN_GRAPH,
       description: DESCRIPTION,
+      images: { height: 630, url: '/images/share.png', width: 1200 },
       title: 'Codex',
       type: 'website',
     },
     title: 'Codex',
-    twitter: { card: 'summary' },
+    twitter: { card: 'summary_large_image' },
   }
 }
 

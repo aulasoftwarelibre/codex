@@ -9,6 +9,23 @@ const ORIGIN = process.env.BETTER_AUTH_URL as string
 test.describe('Sharing a book link', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
+  test('the catalog shows the branded image in a large card', async ({
+    request,
+  }) => {
+    const tags = await crawl(request, '/books')
+
+    expect(tags['og:title']).toBe('Codex')
+    expect(tags['og:site_name']).toBe('Codex')
+    expect(tags['og:locale']).toBe('es_ES')
+    expect(tags['twitter:card']).toBe('summary_large_image')
+    expect(tags['og:image']).toBe(`${ORIGIN}/images/share.png`)
+    const image = await expectImage(request, tags['og:image'])
+    // A PNG's IHDR holds its width and height at bytes 16 and 20
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([
+      1200, 630,
+    ])
+  })
+
   test('a book with a cover shows its title, authors and cover', async ({
     bookPage,
     request,
@@ -83,4 +100,5 @@ async function expectImage(request: APIRequestContext, url = '') {
   const response = await request.get(url)
   expect(response.status(), url).toBe(200)
   expect(response.headers()['content-type'], url).toMatch(/^image\//)
+  return response.body()
 }

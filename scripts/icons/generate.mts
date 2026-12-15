@@ -1,4 +1,4 @@
-// Draws the app icons and favicons from codex.svg: pnpm icons
+// Draws the app icons, favicons and share image from codex.svg: pnpm icons
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
@@ -25,13 +25,13 @@ function group(mark: Mark) {
 
 type Fit = { by: 'width' | 'height' | 'diagonal'; share: number }
 
-/** The mark centred on paper, its width, height or diagonal a share of the side. */
-function draw(mark: Mark, size: number, fit: Fit, style = light) {
+/** The mark centred on paper, its width, height or diagonal a share of the canvas width. */
+function draw(mark: Mark, size: number, fit: Fit, style = light, tall = size) {
   const { body, box, height, width } = group(mark)
   const side = { diagonal: Math.hypot(width, height), height, width }[fit.by]
   const scale = (fit.share * size) / side
   const [w, h] = [width * scale, height * scale]
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><style>${style}</style><rect class="bg" width="${size}" height="${size}"/><svg x="${(size - w) / 2}" y="${(size - h) / 2}" width="${w}" height="${h}" viewBox="${box}">${body}</svg></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${tall}" viewBox="0 0 ${size} ${tall}"><style>${style}</style><rect class="bg" width="${size}" height="${tall}"/><svg x="${(size - w) / 2}" y="${(tall - h) / 2}" width="${w}" height="${h}" viewBox="${box}">${body}</svg></svg>`
 }
 
 const favicon: Fit = { by: 'height', share: 0.84 }
@@ -75,6 +75,11 @@ await write('icons/maskable-192.png', await png(icons.maskable(192)))
 await write('icons/maskable-512.png', await png(icons.maskable(512)))
 await write('icons/apple-180.png', await png(icons.any(180)))
 await write('icons/icon-32.png', await png(icons.favicon(32)))
+// The link preview's 1200 × 630 og:image
+await write(
+  'images/share.png',
+  await png(draw('wordmark', 1200, { by: 'width', share: 0.6 }, light, 630)),
+)
 await write('icons/favicon.svg', draw('mark', 32, favicon, light + dark))
 await write(
   'favicon.ico',

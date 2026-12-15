@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { startTransition, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -392,6 +392,38 @@ describe('ManagementUsers', () => {
       )
       expect(email).toHaveProperty('value', 'taken@example.org')
       expect(mocks.push).not.toHaveBeenCalled()
+    })
+
+    it('drops a failed save error once the list changes a role', async () => {
+      mocks.editUser.mockResolvedValue({
+        data: {},
+        errors: [
+          {
+            code: 'custom',
+            message: 'Ya hay otro usuario con este correo.',
+            path: ['email'],
+          },
+        ],
+        success: false,
+      })
+      render(<RefreshingPage />)
+
+      const email = within(panel()).getByRole('textbox', { name: 'Correo' })
+      await userEvent.clear(email)
+      await userEvent.type(email, 'taken@example.org')
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Guardar' }),
+      )
+      await within(panel()).findByRole('alert')
+
+      act(() => refreshEditing(alvaro({ isMember: false })))
+
+      expect(
+        within(panel()).getByRole<HTMLInputElement>('textbox', {
+          name: 'Correo',
+        }).value,
+      ).toBe('alvaro.pineda@example.org')
+      expect(within(panel()).queryByRole('alert')).toBeNull()
     })
 
     it('explains why an address in ADMIN_EMAILS keeps the admin role', () => {

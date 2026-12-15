@@ -56,16 +56,21 @@ export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
 
 function EditUserPanel({ onClose, user }: Omit<UserPanelProperties, 'isNew'>) {
   // Above the keyed form, so a save that changes a role still closes it
-  const [state, action] = useActionState(
-    editUser,
-    FormResponse.initialState<EditUserForm>({
-      email: user?.email ?? '',
-      id: user?.id ?? '',
-      isAdmin: user?.isAdmin ?? false,
-      isMember: user?.isMember ?? false,
-      name: user?.name ?? '',
-    }),
-  )
+  const initialState = FormResponse.initialState<EditUserForm>({
+    email: user?.email ?? '',
+    id: user?.id ?? '',
+    isAdmin: user?.isAdmin ?? false,
+    isMember: user?.isMember ?? false,
+    name: user?.name ?? '',
+  })
+  const [state, action] = useActionState(editUser, initialState)
+  const rolesKey = user && `${user.isMember}-${user.isAdmin}`
+  // Errors belong to the form that was sent, not to one remounted since
+  const [submittedKey, setSubmittedKey] = useState<string>()
+  const submit = (form: FormData) => {
+    setSubmittedKey(rolesKey)
+    action(form)
+  }
 
   const saved = useEffectEvent(() => {
     notifySuccess('Usuario actualizado')
@@ -91,10 +96,10 @@ function EditUserPanel({ onClose, user }: Omit<UserPanelProperties, 'isNew'>) {
       {user && (
         // Remounts when the list changes a role, so the switches follow it
         <UserForm
-          action={action}
-          key={`${user.isMember}-${user.isAdmin}`}
+          action={submit}
+          key={rolesKey}
           onClose={onClose}
-          state={state}
+          state={submittedKey === rolesKey ? state : initialState}
           user={user}
         />
       )}

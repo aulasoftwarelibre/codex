@@ -38,9 +38,18 @@ The authorisation to borrow that an admin grants to or withdraws from a user.
 _Avoid_: Enabling, activation
 
 **Delete a user**:
-To remove a user's account with their sessions and reviews. Their past loans stay in the loan history without a name. Not possible while they have a book on loan, nor for the last admin.
+To remove a user's account with their sessions, passkeys and reviews. Their past loans stay in the loan history without a name. Not possible while they have a book on loan, nor for the last admin.
 _UI_: Eliminar
 _Avoid_: Withdraw (that is for books), disable
+
+**Passkey**:
+A credential kept on one of a user's devices that lets them sign in without the email link. A user may have several, one per device, and remove any of them. The admins named in the server configuration cannot have one: they always sign in by email.
+_UI_: Llave de acceso
+_Avoid_: WebAuthn, clave, contraseña
+
+**Sign out other devices**:
+To end every session of a user except the current one. Removing a passkey does not do it.
+_UI_: Cerrar sesión en los demás dispositivos
 
 ### Catalog
 

@@ -7,6 +7,7 @@ import {
   LoanStrip,
   LoansBar,
   LoanTile,
+  ReviewRow,
 } from '@/components/ui/book-tile'
 import { Button } from '@/components/ui/button'
 import { bothThemes } from './both-themes'
@@ -141,6 +142,43 @@ export const Rows: Story = {
           book={other}
           detail="Richard M. Stallman · del 3 al 10 de noviembre"
           href="#"
+        />
+      </LoanRows>
+    </div>
+  ),
+}
+
+export const ReviewRows: Story = {
+  args: {
+    book,
+    href: '#',
+    reviews: 0,
+    status: { label: 'Disponible', tone: 'ok' },
+  },
+  render: () => (
+    <div className="w-130">
+      <LoanRows>
+        <ReviewRow
+          actions={
+            <>
+              <Button size="sm" variant="alt">
+                Editar
+              </Button>
+              <Button size="sm" variant="bad">
+                Eliminar
+              </Button>
+            </>
+          }
+          book={other}
+          href="#"
+          score={5}
+          title="Imprescindible para entender el porqué"
+        />
+        <ReviewRow
+          book={book}
+          href="#"
+          score={3}
+          title="Se hace largo al final"
         />
       </LoanRows>
     </div>

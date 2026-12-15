@@ -1,10 +1,11 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect, useEffectEvent } from 'react'
 
 import { DeleteReview } from '@/app/books/[id]/components/delete-review'
-import { LinkButton } from '@/components/ui/button'
+import { Button, LinkButton } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { DialogActions } from '@/components/ui/dialog'
 import { TextAreaField, TextField } from '@/components/ui/fields'
 import { Form, SubmitButton } from '@/components/ui/form'
 import { notifySuccess } from '@/components/ui/notices'
@@ -18,6 +19,8 @@ import { FormResponse, fieldError } from '@/lib/zod/form-response'
 
 interface ReviewFormProperties {
   bookId: string
+  /** Inside a dialog: no card of its own, and a way out instead of deleting. */
+  dialog?: { onClose: () => void }
   /** The signed-in user's review of this book, if they have one. */
   own?: {
     description: string
@@ -28,7 +31,7 @@ interface ReviewFormProperties {
 }
 
 /** Writes the user's review, or changes it when there already is one. */
-export function ReviewForm({ bookId, own }: ReviewFormProperties) {
+export function ReviewForm({ bookId, dialog, own }: ReviewFormProperties) {
   const [state, action] = useActionState(
     async (previous: FormResponse<SaveReviewForm>, data: FormData) => {
       const response = await saveReview(previous, data)
@@ -47,51 +50,71 @@ export function ReviewForm({ bookId, own }: ReviewFormProperties) {
 
   const general = fieldError(state, 'general')
 
-  return (
-    <Card
-      as="section"
-      aria-label="Tu reseña"
-      className="flex flex-col gap-3 p-5"
-    >
-      <b>Tu reseña</b>
-      <Form action={action} className="flex flex-col gap-3">
-        <input name="bookId" type="hidden" value={bookId} />
-        <ScoreInput
-          defaultValue={Number(state.data.score)}
-          label="Valoración"
-          name="score"
-          state={state}
-        />
-        <TextField
-          defaultValue={state.data.title}
-          hideLabel
-          isRequired
-          label="Título de la reseña"
-          name="title"
-          placeholder="Título"
-          state={state}
-        />
-        <TextAreaField
-          defaultValue={state.data.description}
-          hideLabel
-          isRequired
-          label="Descripción"
-          name="description"
-          placeholder="Cuéntanos qué te ha parecido"
-          state={state}
-        />
-        {general && (
-          <p className="err" role="alert">
-            {general}
-          </p>
-        )}
+  const saved = useEffectEvent(() => dialog?.onClose())
+  useEffect(() => {
+    if (state.success) saved()
+  }, [state])
+
+  const form = (
+    <Form action={action} className="flex flex-col gap-3">
+      <input name="bookId" type="hidden" value={bookId} />
+      <ScoreInput
+        defaultValue={Number(state.data.score)}
+        label="Valoración"
+        name="score"
+        state={state}
+      />
+      <TextField
+        defaultValue={state.data.title}
+        hideLabel
+        isRequired
+        label="Título de la reseña"
+        name="title"
+        placeholder="Título"
+        state={state}
+      />
+      <TextAreaField
+        defaultValue={state.data.description}
+        hideLabel
+        isRequired
+        label="Descripción"
+        name="description"
+        placeholder="Cuéntanos qué te ha parecido"
+        state={state}
+      />
+      {general && (
+        <p className="err" role="alert">
+          {general}
+        </p>
+      )}
+      {dialog ? (
+        <DialogActions>
+          <Button onPress={dialog.onClose} variant="alt">
+            Cancelar
+          </Button>
+          <SubmitButton>Guardar cambios</SubmitButton>
+        </DialogActions>
+      ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {own ? <DeleteReview bookId={bookId} id={own.id} mine /> : <span />}
           <SubmitButton size="sm">
             {own ? 'Guardar cambios' : 'Publicar reseña'}
           </SubmitButton>
         </div>
-      </Form>
+      )}
+    </Form>
+  )
+
+  return dialog ? (
+    form
+  ) : (
+    <Card
+      as="section"
+      aria-label="Tu reseña"
+      className="flex flex-col gap-3 p-5"
+    >
+      <b>Tu reseña</b>
+      {form}
     </Card>
   )
 }

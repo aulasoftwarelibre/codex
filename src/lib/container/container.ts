@@ -18,6 +18,7 @@ import { FindMyLoansQuery } from '@/core/loan/infrastructure/queries/find-my-loa
 import { GetHistoricalLoansQuery } from '@/core/loan/infrastructure/queries/get-historical-loans.query'
 import { DeleteReviewUseCase } from '@/core/review/application/delete-review.use-case'
 import { SaveReviewUseCase } from '@/core/review/application/save-review.use-case'
+import { FindMyReviewsQuery } from '@/core/review/infrastructure/queries/find-my-reviews.query'
 import { GetReviewStatsQuery } from '@/core/review/infrastructure/queries/get-review-stats.query'
 import { GetReviewsQuery } from '@/core/review/infrastructure/queries/get-reviews.query'
 import { ReviewsPrisma } from '@/core/review/infrastructure/services/reviews-prisma.repository'
@@ -58,6 +59,7 @@ const Container = {
       findManagementLoans: new FindManagementLoansQuery(prisma),
       findManagementUsers: new FindManagementUsersQuery(prisma),
       findMyLoans: new FindMyLoansQuery(prisma),
+      findMyReviews: new FindMyReviewsQuery(prisma),
       findUser: new FindUserUseCase(users),
       getHistoricalLoans: new GetHistoricalLoansQuery(prisma),
       getReviews: new GetReviewsQuery(prisma),

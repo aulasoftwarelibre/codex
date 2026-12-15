@@ -36,7 +36,7 @@ export function HeaderSearch() {
 
   function search() {
     const words = text.trim()
-    router.push(words ? `/search?query=${encodeURIComponent(words)}` : '/books')
+    router.push(words ? `/books?query=${encodeURIComponent(words)}` : '/books')
   }
 
   return (

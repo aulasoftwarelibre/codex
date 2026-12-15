@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-
+import { parseCatalogRequest } from '@/core/book/dto/requests/catalog.request'
 import { SetBookCoverRequest } from '@/core/book/dto/requests/set-book-cover.request'
 import { container } from '@/lib/container'
 import { prisma } from '@/lib/prisma/prisma'
@@ -77,7 +77,7 @@ describe('SetBookCoverUseCase', () => {
       SetBookCoverRequest.with({ data: png, id: book.id.value }),
     )
 
-    const books = await container.findBooks.with()
+    const { books } = await container.findCatalog.with(parseCatalogRequest({}))
 
     const listed = books.find(({ id }) => id === book.id.value)
     expect(listed?.image).toContain(`/api/books/${book.id.value}/cover?v=`)

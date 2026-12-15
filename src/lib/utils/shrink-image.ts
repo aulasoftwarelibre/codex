@@ -1,4 +1,4 @@
-const MAX_SIDE = 1200
+const MAX_SIDE = 800
 const MAX_BYTES = 700 * 1024
 
 export function fitWithin(width: number, height: number, max = MAX_SIDE) {

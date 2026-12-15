@@ -8,6 +8,7 @@ import { FindBookQuery } from '@/core/book/infrastructure/queries/find-book.quer
 import { FindBookCoverQuery } from '@/core/book/infrastructure/queries/find-book-cover.query'
 import { FindBookIdByIsbnQuery } from '@/core/book/infrastructure/queries/find-book-id-by-isbn.query'
 import { FindCatalogQuery } from '@/core/book/infrastructure/queries/find-catalog.query'
+import { FindManagementBooksQuery } from '@/core/book/infrastructure/queries/find-management-books.query'
 import { BookCoversPrisma } from '@/core/book/infrastructure/services/book-covers-prisma.repository'
 import { BooksPrisma } from '@/core/book/infrastructure/services/books-prisma.repository'
 import { UnitOfWorkPrisma } from '@/core/common/infrastructure/services/unit-of-work-prisma'
@@ -31,6 +32,7 @@ const Container = {
     const bookCovers = new BookCoversPrisma(prisma)
     const reviews = new ReviewsPrisma(prisma)
     const unitOfWork = new UnitOfWorkPrisma(prisma)
+    const findCatalog = new FindCatalogQuery(prisma)
 
     return {
       bookLookup: new BookLookup({
@@ -43,7 +45,8 @@ const Container = {
       findBook: new FindBookQuery(prisma),
       findBookIdByIsbn: new FindBookIdByIsbnQuery(prisma),
       findBookCover: new FindBookCoverQuery(prisma),
-      findCatalog: new FindCatalogQuery(prisma),
+      findCatalog,
+      findManagementBooks: new FindManagementBooksQuery(findCatalog),
       findUser: new FindUserUseCase(users),
       findUsers: new FindAllUsersQuery(prisma),
       getHistoricalLoans: new GetHistoricalLoansQuery(prisma),

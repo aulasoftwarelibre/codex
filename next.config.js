@@ -30,6 +30,12 @@ const nextConfig = {
     ],
   },
   output: 'standalone',
+  async redirects() {
+    return [
+      { destination: '/signin', permanent: true, source: '/verify' },
+      { destination: '/', permanent: true, source: '/signout' },
+    ]
+  },
   typescript: {
     ignoreBuildErrors: process.env.NODE_ENV === 'test',
   },

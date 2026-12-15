@@ -1,7 +1,6 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
 import { auth } from '@/lib/auth/auth'
@@ -25,7 +24,9 @@ export async function signInAction(
   const result = FormSchema.safeParse(Object.fromEntries(formData))
 
   if (!result.success) {
-    return FormResponse.withError(result.error, previousState.data)
+    return FormResponse.withError(result.error, {
+      email: String(formData.get('email') ?? ''),
+    })
   }
 
   await auth.api.signInMagicLink({
@@ -36,5 +37,5 @@ export async function signInAction(
     },
   })
 
-  redirect('/verify')
+  return FormResponse.success({ email: result.data.email })
 }

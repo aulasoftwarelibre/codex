@@ -563,6 +563,12 @@
     }
   }
 
+  .rate-md {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .rate-lg {
     display: inline-flex;
     flex-wrap: wrap;
@@ -1688,6 +1694,154 @@
     }
   }
 
+  /* ---------- Camera ---------- */
+
+  .cam {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    background: radial-gradient(
+      120% 90% at 50% 40%,
+      #4a4f4c 0,
+      #232625 60%,
+      #141615 100%
+    );
+    overflow: hidden;
+
+    > video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .cam-fr {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 52%;
+    aspect-ratio: 16 / 9;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    box-shadow: 0 0 0 2000px rgba(10, 12, 11, 0.45);
+    transform: translate(-50%, -50%);
+  }
+
+  .cam-ln {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    left: 6%;
+    height: 2px;
+    background: #5fdc9c;
+    box-shadow: 0 0 12px 2px #5fdc9c;
+    animation: scan 2.2s ease-in-out infinite alternate;
+  }
+
+  .cam-tip {
+    position: absolute;
+    right: 0;
+    bottom: 16px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Without a picture: the message takes the middle */
+  .cam-msg {
+    position: relative;
+    max-width: 36ch;
+    padding: 0 24px;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .cam-top {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cam-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(20, 22, 21, 0.75);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+
+    > i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff6b5e;
+    }
+  }
+
+  button.cam-pill {
+    display: none;
+    margin-left: auto;
+  }
+
+  .cam-pick {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 12px;
+
+    > .fi {
+      flex: 1 1 220px;
+      width: auto;
+    }
+  }
+
+  @variant phone {
+    .cam {
+      width: auto;
+      margin: -20px -16px 0;
+      aspect-ratio: 3 / 4;
+      border-radius: 0;
+
+      &.res {
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    .cam-fr {
+      width: 78%;
+    }
+
+    button.cam-pill {
+      display: inline-flex;
+    }
+
+    .cam-pick {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn,
     .cv,
@@ -1696,6 +1850,7 @@
       transition: none;
     }
 
+    .cam-ln,
     .pn-f,
     .spinner {
       animation: none;
@@ -1721,12 +1876,11 @@
   }
 }
 
-/* Old scanner */
 @keyframes scan {
   from {
-    top: 5%;
+    top: 12%;
   }
   to {
-    top: 95%;
+    top: 88%;
   }
 }

@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,6 +21,31 @@ function stubCamera(mediaDevices: unknown) {
 function read(text: string) {
   const onResult = decodeFromConstraints.mock.calls[0]?.[2]
   act(() => onResult({ getText: () => text }, undefined, controls))
+}
+
+const CAMERAS = [
+  { deviceId: 'front', kind: 'videoinput', label: 'Cámara frontal' },
+  { deviceId: 'mic', kind: 'audioinput', label: 'Micrófono' },
+  { deviceId: 'back', kind: 'videoinput', label: 'Cámara trasera' },
+]
+
+function stubCameras(devices = CAMERAS, using = 'back') {
+  stubCamera({
+    enumerateDevices: vi.fn().mockResolvedValue(devices),
+    getUserMedia: vi.fn(),
+  })
+  decodeFromConstraints.mockImplementation(async (_constraints, element) => {
+    const deviceId = _constraints.video.deviceId?.exact ?? using
+    Object.defineProperty(element, 'srcObject', {
+      configurable: true,
+      value: { getVideoTracks: () => [{ getSettings: () => ({ deviceId }) }] },
+    })
+    return controls
+  })
+}
+
+function openedWith() {
+  return decodeFromConstraints.mock.calls.map(([constraints]) => constraints)
 }
 
 describe('BarcodeScanner', () => {
@@ -109,9 +135,13 @@ describe('BarcodeScanner', () => {
     play.mockResolvedValue()
     const onCode = vi.fn()
     const { rerender } = render(<BarcodeScanner onCode={onCode} />)
-    Object.defineProperty(screen.getByLabelText('Cámara'), 'srcObject', {
-      value: {},
-    })
+    Object.defineProperty(
+      screen.getByLabelText('Imagen de la cámara'),
+      'srcObject',
+      {
+        value: {},
+      },
+    )
 
     rerender(<BarcodeScanner onCode={onCode} searching="9780306406157" />)
     expect(screen.getByRole('status').textContent).toContain(
@@ -128,13 +158,65 @@ describe('BarcodeScanner', () => {
     play.mockRestore()
   })
 
+  it('should list the cameras and open the one chosen', async () => {
+    stubCameras()
+    const user = userEvent.setup()
+    await act(async () => render(<BarcodeScanner onCode={vi.fn()} />))
+
+    const picker = await screen.findByRole('button', { name: /Cámara trasera/ })
+    await user.click(picker)
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual(['Cámara frontal', 'Cámara trasera'])
+    await user.click(screen.getByRole('option', { name: 'Cámara frontal' }))
+
+    expect(controls.stop).toHaveBeenCalledOnce()
+    expect(openedWith()).toEqual([
+      { video: { facingMode: 'environment' } },
+      { video: { deviceId: { exact: 'front' } } },
+    ])
+  })
+
+  it('should change to the next camera on phones', async () => {
+    stubCameras()
+    await act(async () => render(<BarcodeScanner onCode={vi.fn()} />))
+
+    await act(async () =>
+      screen.getByRole('button', { name: 'Cambiar cámara' }).click(),
+    )
+
+    expect(openedWith().at(-1)).toEqual({
+      video: { deviceId: { exact: 'front' } },
+    })
+  })
+
+  it('should not offer to change with a single camera', async () => {
+    stubCameras([CAMERAS[0] as (typeof CAMERAS)[number]], 'front')
+    await act(async () => render(<BarcodeScanner onCode={vi.fn()} />))
+
+    expect(screen.getByText('Cámara activa')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Cambiar cámara' })).toBeNull()
+  })
+
+  it('should ignore codes while a result is shown', async () => {
+    const onCode = vi.fn()
+    const { rerender } = await act(async () =>
+      render(<BarcodeScanner onCode={onCode} />),
+    )
+
+    rerender(<BarcodeScanner onCode={onCode} paused />)
+    read('9780306406157')
+
+    expect(onCode).not.toHaveBeenCalled()
+  })
+
   it('should ask to type the ISBN without a camera', () => {
     stubCamera(undefined)
 
     render(<BarcodeScanner onCode={vi.fn()} />)
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'La cámara no está disponible. Escriba el ISBN.',
+      'La cámara no está disponible. Escribe el ISBN.',
     )
   })
 
@@ -144,7 +226,7 @@ describe('BarcodeScanner', () => {
     render(<BarcodeScanner onCode={vi.fn()} />)
 
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'No se pudo acceder a la cámara. Escriba el ISBN.',
+      'No se pudo acceder a la cámara. Escribe el ISBN.',
     )
   })
 })

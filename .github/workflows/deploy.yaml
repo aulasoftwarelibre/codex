@@ -20,6 +20,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # DEPLOY_KEY lives in this environment, open only to main
+    environment: production
     steps:
       - name: Check that the image exists
         env:

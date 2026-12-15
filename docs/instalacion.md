@@ -186,23 +186,42 @@ git push
 
 Se hace una vez. El workflow que publica sube `newTag` a `main` sin PR, con una clave de despliegue que es la única excepción a la protección de `main`:
 
-1. Crea la clave y dale permiso de escritura en el repositorio. La parte privada va a un secreto de Actions y se borra del equipo:
+1. Deja el token de los workflows en solo lectura y sin permiso para aprobar PR. Cada workflow declara lo que necesita:
+
+   ```bash
+   gh api --method PUT repos/{owner}/{repo}/actions/permissions/workflow \
+     -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+   ```
+
+2. Crea el environment `production`, abierto solo a `main`. Un workflow de otra rama no recibe sus secretos:
+
+   ```bash
+   echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
+     | gh api --method PUT repos/{owner}/{repo}/environments/production --input -
+   gh api --method POST repos/{owner}/{repo}/environments/production/deployment-branch-policies \
+     -f name=main -f type=branch
+   ```
+
+3. Crea la clave y dale permiso de escritura en el repositorio. La parte privada va al environment y se borra del equipo:
 
    ```bash
    ssh-keygen -t ed25519 -N "" -C "codex deploy" -f codex-deploy
    gh repo deploy-key add codex-deploy.pub --allow-write --title "Publicar versiones"
-   gh secret set DEPLOY_KEY < codex-deploy
+   gh secret set DEPLOY_KEY --env production < codex-deploy
    rm codex-deploy codex-deploy.pub
    ```
 
-2. Protege `main` con el ruleset de [`.github/rulesets/main.json`](../.github/rulesets/main.json) en lugar de la protección clásica. La clásica no admite excepciones para una clave de despliegue y se aplica a la vez que el ruleset, así que hay que quitarla:
+   No añadas otras claves de despliegue con escritura: el ruleset deja pasar a todas.
+
+4. Protege `main` con los rulesets de [`.github/rulesets/`](../.github/rulesets/) en lugar de la protección clásica. La clásica no admite excepciones para una clave de despliegue y se aplica a la vez que los rulesets, así que hay que quitarla:
 
    ```bash
    gh api --method POST repos/{owner}/{repo}/rulesets --input .github/rulesets/main.json
+   gh api --method POST repos/{owner}/{repo}/rulesets --input .github/rulesets/main-history.json
    gh api --method DELETE repos/{owner}/{repo}/branches/main/protection
    ```
 
-   El ruleset exige un PR con las tres comprobaciones del CI, impide borrar `main` o reescribir su historia y deja pasar solo a la clave de despliegue.
+   `main.json` exige un PR aprobado con las tres comprobaciones del CI. Se lo saltan la clave de despliegue y los administradores, que fusionan sus PR sin aprobación. `main-history.json` impide a todos borrar `main` o reescribir su historia.
 
 ### Publicar la versión
 

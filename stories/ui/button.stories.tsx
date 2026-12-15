@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { Button, LinkButton, TextButton } from '@/components/ui/button'
+import {
+  Button,
+  LinkButton,
+  ReloadLink,
+  TextButton,
+} from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { bothThemes } from './both-themes'
 
@@ -93,4 +98,9 @@ export const InSentence: Story = {
       Has devuelto 14 libros. <TextButton>Ver histórico</TextButton>
     </p>
   ),
+}
+
+/** On the page without a connection: it works before the scripts load. */
+export const Reload: Story = {
+  render: () => <ReloadLink>Reintentar</ReloadLink>,
 }

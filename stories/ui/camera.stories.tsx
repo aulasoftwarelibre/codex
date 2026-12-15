@@ -51,3 +51,22 @@ export const WithoutCamera: Story = {
     live: false,
   },
 }
+
+/** Before the phone asks for the first time. */
+export const Explaining: Story = {
+  args: {
+    action: { label: 'Activar la cámara', onPress: () => {} },
+    live: false,
+    notice:
+      'Codex usa la cámara solo en esta pantalla, para leer el código de barras de los libros. No guarda imágenes.',
+  },
+}
+
+export const Busy: Story = {
+  args: {
+    action: { label: 'Reintentar', onPress: () => {} },
+    error:
+      'Otra app está usando la cámara. Ciérrala y pulsa Reintentar, o escribe el ISBN.',
+    live: false,
+  },
+}

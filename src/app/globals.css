@@ -16,6 +16,11 @@
 
 @layer base {
   :root {
+    /* The notch and the gesture area, on phones that have them */
+    --sa-t: env(safe-area-inset-top, 0px);
+    --sa-r: env(safe-area-inset-right, 0px);
+    --sa-b: env(safe-area-inset-bottom, 0px);
+    --sa-l: env(safe-area-inset-left, 0px);
     --sans: var(--font-geist), system-ui, sans-serif;
     --serif: var(--font-fraunces), Georgia, serif;
   }
@@ -180,9 +185,11 @@
   .pg,
   .hd-in,
   .ft-in {
+    --gut: 48px;
     max-width: 1440px;
     margin: 0 auto;
-    padding-inline: 48px;
+    padding-inline: calc(var(--gut) + var(--sa-l))
+      calc(var(--gut) + var(--sa-r));
   }
 
   .pg {
@@ -195,6 +202,7 @@
   .hd {
     position: relative;
     z-index: 3;
+    padding-top: var(--sa-t);
     border-bottom: 1px solid var(--line);
     background: var(--surf);
   }
@@ -287,6 +295,11 @@
     padding-block: 20px;
   }
 
+  /* Last on the page when there is no bottom bar */
+  .ft:last-child {
+    padding-bottom: var(--sa-b);
+  }
+
   .tabbar {
     display: none;
   }
@@ -295,7 +308,7 @@
     .pg,
     .hd-in,
     .ft-in {
-      padding-inline: 28px;
+      --gut: 28px;
     }
 
     .pg {
@@ -312,7 +325,7 @@
     .pg,
     .hd-in,
     .ft-in {
-      padding-inline: 16px;
+      --gut: 16px;
     }
 
     .pg {
@@ -333,7 +346,8 @@
       bottom: 0;
       z-index: 2;
       display: flex;
-      padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+      padding: 4px calc(8px + var(--sa-r)) calc(4px + var(--sa-b))
+        calc(8px + var(--sa-l));
       border-top: 1px solid var(--line);
       background: var(--surf);
     }
@@ -593,8 +607,8 @@
 
   .ntcs {
     position: fixed;
-    right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    right: calc(16px + var(--sa-r));
+    bottom: calc(16px + var(--sa-b));
     z-index: 100;
     display: flex;
     flex-direction: column;
@@ -603,9 +617,9 @@
     outline: none;
 
     @media (max-width: 640px) {
-      right: 12px;
-      bottom: calc(80px + env(safe-area-inset-bottom));
-      left: 12px;
+      right: calc(12px + var(--sa-r));
+      bottom: calc(80px + var(--sa-b));
+      left: calc(12px + var(--sa-l));
       width: auto;
     }
   }
@@ -1672,7 +1686,8 @@
     z-index: 20;
     display: flex;
     height: var(--visual-viewport-height, 100%);
-    padding: 24px 16px;
+    padding: calc(24px + var(--sa-t)) calc(16px + var(--sa-r))
+      calc(24px + var(--sa-b)) calc(16px + var(--sa-l));
     background: rgba(20, 24, 22, 0.55);
     overflow-y: auto;
   }
@@ -1764,7 +1779,8 @@
       inset: 0 0 0 auto;
       width: 440px;
       max-width: 100%;
-      padding: 28px;
+      padding: calc(28px + var(--sa-t)) calc(28px + var(--sa-r))
+        calc(28px + var(--sa-b)) 28px;
       border-width: 0 0 0 1px;
       border-radius: 22px 0 0 22px;
       overflow-y: auto;
@@ -1773,8 +1789,8 @@
 
     .pn-x {
       position: absolute;
-      top: 20px;
-      right: 20px;
+      top: calc(20px + var(--sa-t));
+      right: calc(20px + var(--sa-r));
       display: inline-flex;
     }
 
@@ -1791,7 +1807,8 @@
     .pn-f {
       left: 0;
       width: auto;
-      padding: 20px 16px 0;
+      padding: calc(20px + var(--sa-t)) calc(16px + var(--sa-r)) 0
+        calc(16px + var(--sa-l));
       border: 0;
       border-radius: 0;
       box-shadow: none;
@@ -1801,8 +1818,9 @@
       position: sticky;
       bottom: 0;
       order: 99;
-      margin: auto -16px 0;
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      margin: auto calc(-16px - var(--sa-r)) 0 calc(-16px - var(--sa-l));
+      padding: 12px calc(16px + var(--sa-r)) calc(12px + var(--sa-b))
+        calc(16px + var(--sa-l));
       border-top: 1px solid var(--line);
       background: var(--surf);
 
@@ -2060,7 +2078,11 @@
   /* Without a picture: the message takes the middle */
   .cam-msg {
     position: relative;
-    max-width: 36ch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 44ch;
     padding: 0 24px;
     color: #fff;
     font-weight: 600;

@@ -33,7 +33,7 @@ export async function signInAction(
     headers: await headers(),
     body: {
       email: result.data.email,
-      callbackURL: '/',
+      callbackURL: '/welcome',
     },
   })
 

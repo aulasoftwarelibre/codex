@@ -1,3 +1,4 @@
+import { USER_AUTH_FILE } from '../tests/constants'
 import { expect, test } from '../tests/fixtures'
 
 test.describe('Searching books', () => {
@@ -14,27 +15,77 @@ test.describe('Searching books', () => {
     await bookPage.removeAll(index)
   })
 
-  test('Search a book', async ({ page }) => {
+  test('Search a book', async ({ catalogPage, page }) => {
     // Arrange
     await page.goto('/')
-    await page.getByPlaceholder('Búsqueda rápida...').click()
+    const box = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
     // Act
-    await page.getByPlaceholder('Buscar libro').click()
-    await page.getByPlaceholder('Buscar libro').pressSequentially('example')
+    await box.fill('example')
+    await box.press('Enter')
     // Assert
-    await expect(page.getByLabel('Found books').first()).toBeVisible()
-    await expect(page).toHaveURL('/search?query=example')
+    await expect(page).toHaveURL('/books?query=example')
+    await expect(catalogPage.book('A example book')).toBeVisible()
+    await expect(catalogPage.book('A listed book')).toHaveCount(0)
+    await expect(box).toHaveValue('example')
   })
 
-  test('Show search page', async ({ page }) => {
+  test('Lead an old search link to the catalog', async ({
+    catalogPage,
+    page,
+  }) => {
     // Arrange
     // Act
     await page.goto('/search?query=example')
     // Assert
-    await expect(
-      page.getByRole('heading', {
-        name: '1 resultado para la búsqueda:',
-      }),
-    ).toBeVisible()
+    await expect(page).toHaveURL('/books?query=example')
+    await expect(catalogPage.book('A example book')).toBeVisible()
+  })
+
+  test('Search as you type, filter and reload the same catalog', async ({
+    catalogPage,
+    page,
+  }) => {
+    // Arrange
+    await catalogPage.goto()
+    const box = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
+    // Act
+    await box.fill('example')
+    await expect(page).toHaveURL('/books?query=example')
+    await page.getByRole('radio', { name: /Disponibles/ }).click()
+    // Assert
+    await expect(page).toHaveURL('/books?query=example&state=free')
+    await page.reload()
+    await expect(box).toHaveValue('example')
+    await expect(page.getByRole('radio', { name: /Disponibles/ })).toBeChecked()
+    await expect(catalogPage.book('A example book')).toBeVisible()
+    await expect(catalogPage.book('A listed book')).toHaveCount(0)
+  })
+
+  test('Filter and reload the same catalog', async ({ catalogPage, page }) => {
+    // Arrange
+    await catalogPage.goto()
+    // Act
+    await page.getByRole('radio', { name: /Prestados/ }).click()
+    // Assert
+    await expect(page).toHaveURL('/books?state=lent')
+    await page.reload()
+    await expect(page.getByRole('radio', { name: /Prestados/ })).toBeChecked()
+    await expect(page.getByText('Ningún libro coincide')).toBeVisible()
+  })
+})
+
+test.describe('Searching books as a user', () => {
+  test.use({ storageState: USER_AUTH_FILE })
+
+  test('Remove the filters when nothing matches', async ({
+    catalogPage,
+    page,
+  }) => {
+    // Arrange
+    await catalogPage.goto('query=nothing-like-this')
+    // Act
+    await page.getByRole('button', { name: 'Quitar filtros' }).click()
+    // Assert
+    await expect(page).toHaveURL('/books')
   })
 })

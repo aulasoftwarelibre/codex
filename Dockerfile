@@ -46,21 +46,26 @@ FROM base AS runner
     COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
     COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-    # Prisma CLI, kept apart from the standalone bundle, to run the migrations
+    # Prisma and dotenvx, kept apart from the standalone bundle, to start up
     RUN apk add --no-cache openssl
-    COPY --from=builder /app/prisma /prisma/prisma
-    COPY --from=builder /app/prisma.config.ts /prisma/
-    RUN cd /prisma && npm install --no-save \
+    COPY --from=builder /app/mise.toml /app/prisma.config.ts /start/
+    COPY --from=builder /app/prisma /start/prisma
+    RUN cd /start && npm install --no-save \
       prisma@$(node -p "require('/app/package.json').devDependencies.prisma") \
-      dotenv@$(node -p "require('/app/package.json').devDependencies.dotenv")
+      dotenv@$(node -p "require('/app/package.json').devDependencies.dotenv") \
+      @dotenvx/dotenvx@$(sed -n 's/^dotenvx = "\(.*\)"/\1/p' mise.toml) \
+      && npm cache clean --force
+    WORKDIR /start
+    COPY --from=builder /app/src/lib/settings/start.ts /app/src/lib/settings/dotenvx.ts /app/src/lib/settings/rules.ts /app/src/lib/settings/package.json ./
 
+    ENV PATH="/start/node_modules/.bin:$PATH"
+    # No calls home from the Prisma CLI
+    ENV CHECKPOINT_DISABLE=1
 
     USER nextjs
 
     EXPOSE 3000
 
     ENV PORT=3000
-    # set hostname to localhost
-    ENV HOSTNAME="0.0.0.0"
 
-    CMD ["/bin/sh", "-c", "(cd /prisma && npx prisma migrate deploy) && node server.js"]
+    CMD ["node", "/start/start.ts"]

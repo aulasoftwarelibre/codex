@@ -70,6 +70,9 @@ model Book {
   title        String
   isbn         String?        @unique
   state        BookState      @default(AVAILABLE)
+  withdrawnReason WithdrawalReason?
+  withdrawnNote   String?
+  withdrawnAt     DateTime?         @db.Timestamptz
   loan         Loan?
   loanRegistry LoanRegistry[]
   Review       Review[]
@@ -101,8 +104,9 @@ model LoanRegistry {
   version    Int      @default(0)
   startsAt   DateTime @db.Timestamptz
   finishedAt DateTime @db.Timestamptz
-  user       User     @relation(fields: [userId], references: [id])
-  userId     String
+  /// None once the borrower's account is deleted.
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId     String?
   book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
   bookId     String
 }
@@ -110,6 +114,14 @@ model LoanRegistry {
 enum BookState {
   AVAILABLE
   LOANED
+  WITHDRAWN
+}
+
+enum WithdrawalReason {
+  LOST
+  DAMAGED
+  DONATED
+  OTHER
 }
 
 model Review {

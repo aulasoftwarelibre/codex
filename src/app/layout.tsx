@@ -1,50 +1,81 @@
 import './globals.css'
 
-import type { Metadata } from 'next'
-import { Nunito } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
+import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
+import { BottomBar } from '@/app/components/bottom-bar'
 import { Footer } from '@/app/components/footer'
 import { Header } from '@/app/components/header'
+import { InstalledApp } from '@/app/components/installed-app'
 import { UnauthorizedAlert } from '@/app/components/unauthorized-alert'
+import { fontVariables } from '@/app/fonts'
 import { Providers } from '@/app/providers'
+import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
-
-const inter = Nunito({ subsets: ['latin'] })
+import { THEME_COLORS } from '@/lib/pwa/theme-colors'
+import { gravatar } from '@/lib/utils/gravatar'
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
+  applicationName: 'Codex',
   description: 'Biblioteca del Aula de Software Libre',
+  icons: {
+    apple: '/icons/apple-180.png',
+    icon: { type: 'image/svg+xml', url: '/icons/any.svg' },
+  },
   title: 'Codex',
 }
 
-interface RootLayoutProperties {
-  children: ReactNode
-  modal: ReactNode
+export const viewport: Viewport = {
+  themeColor: [
+    { color: THEME_COLORS.light, media: '(prefers-color-scheme: light)' },
+    { color: THEME_COLORS.dark, media: '(prefers-color-scheme: dark)' },
+  ],
+  // The frame keeps clear of the notch and the gesture area by itself
+  viewportFit: 'cover',
 }
 
-export default async function RootLayout({
-  children,
-  modal,
-}: RootLayoutProperties) {
+// The browser may offer to install before React is there to catch it
+const CATCH_INSTALL = `addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__codexInstall=e})`
+
+interface RootLayoutProperties {
+  children: ReactNode
+}
+
+export default async function RootLayout({ children }: RootLayoutProperties) {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  const user = await findUser(session?.user?.email || '')
+  const found = await findUser(session?.user?.email || '')
+  const user = found && {
+    ...found,
+    image: found.image || gravatar(found.email),
+  }
+
+  const loans = user ? (await findMyLoans()).length : 0
 
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.className} bg-white text-slate-500 antialiased dark:bg-slate-900 dark:text-slate-400`}
-      >
+    <html className={fontVariables} lang="es" suppressHydrationWarning>
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant of ours */}
+        <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL }} />
+      </head>
+      <body>
         <Providers>
-          {modal}
-          <Header user={user} />
-          <div className="mt-4 flex min-h-[calc(100vh-185px)] flex-col">
-            <UnauthorizedAlert user={user} />
-            <div className="container mx-auto grow py-5">{children}</div>
+          <InstalledApp />
+          <div className="frame">
+            <Header loans={loans} signOut={signOutAction} user={user} />
+            <div className="frame-in">
+              <div className="pg">
+                <UnauthorizedAlert user={user} />
+                {children}
+              </div>
+            </div>
+            <Footer />
+            <BottomBar user={user} />
           </div>
-          <Footer />
         </Providers>
       </body>
     </html>

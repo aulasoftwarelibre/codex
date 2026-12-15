@@ -5,7 +5,6 @@ on:
 
 env:
   MAILER_SECRET: E2E
-  AUTH_SECRET: E2E
 
 jobs:
   run-tests:

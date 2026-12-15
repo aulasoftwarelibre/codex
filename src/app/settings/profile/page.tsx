@@ -1,74 +1,47 @@
-import { Avatar, Link } from '@heroui/react'
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { SettingsForm } from '@/app/settings/components/settings-form'
-import { SettingsFormInputText } from '@/app/settings/components/settings-form-input-text'
-import type { UserResponse } from '@/core/user/dto/responses/user.response'
-import { findUser } from '@/core/user/infrastructure/actions/find-user'
 
-import { auth } from '@/lib/auth/auth'
+import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
+import { MyLoans } from '@/app/settings/components/my-loans'
+import { MyReviews } from '@/app/settings/components/my-reviews'
+import { ProfileForm } from '@/app/settings/components/profile-form'
+import { Heading, Muted } from '@/components/ui/text'
+import { findMyLoanHistory } from '@/core/loan/infrastructure/actions/find-my-loan-history'
+import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
+import { findMyReviews } from '@/core/review/infrastructure/actions/find-my-reviews'
+import { deleteMyAccount } from '@/core/user/infrastructure/actions/delete-my-account'
+import { me } from '@/core/user/infrastructure/actions/me'
 import { gravatar } from '@/lib/utils/gravatar'
 
 export default async function Page() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
-  const email = session?.user?.email
-  if (!email) {
+  const user = await me()
+  if (!user) {
     return redirect('/')
   }
 
-  const user = (await findUser(email)) as UserResponse
+  const [loans, history, reviews] = await Promise.all([
+    findMyLoans(),
+    findMyLoanHistory(),
+    findMyReviews(),
+  ])
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <SettingsForm title="Imagen de perfil">
-        <div className="flex justify-between">
-          <div className="flex-1">
-            <p>Esta es tu imagen de perfil.</p>
-            <p>
-              Por el momento solo es posible cambiarla a través de{' '}
-              <Link href="https://gravatar.com">gravatar</Link> y asociando el
-              mismo correo con el que has iniciado sesión.
-            </p>
-          </div>
-          <Avatar size="lg">
-            <Avatar.Image src={user.image || gravatar(user.email)} />
-            <Avatar.Fallback>
-              {user.name
-                .split(' ')
-                .map((n) => n[0])
-                .join('')
-                .toUpperCase()
-                .slice(0, 2)}
-            </Avatar.Fallback>
-          </Avatar>
+    <>
+      <div>
+        <Heading as="h1">Mi perfil</Heading>
+        <Muted className="mt-2">Tus datos, tus préstamos y tus reseñas.</Muted>
+      </div>
+      <div className="flex flex-wrap items-start gap-8">
+        <ProfileForm
+          deleteAccount={deleteMyAccount}
+          openLoans={loans.length}
+          signOut={signOutAction}
+          user={{ ...user, image: user.image || gravatar(user.email) }}
+        />
+        <div className="flex min-w-0 flex-[2_1_380px] flex-col gap-8 phone:order-first">
+          <MyLoans history={history} loans={loans} />
+          <MyReviews reviews={reviews} />
         </div>
-      </SettingsForm>
-
-      <SettingsForm title="Nombre visible">
-        <div>Introduce tu nombre completo o con el que más se te conoce.</div>
-        <SettingsFormInputText
-          field="name"
-          inputProperties={{
-            isRequired: true,
-          }}
-          status="Máximo 64 caracteres."
-          user={user}
-        />
-      </SettingsForm>
-
-      <SettingsForm title="Dirección de correo electrónico">
-        <div>Esta es la dirección de acceso a la plataforma.</div>
-        <SettingsFormInputText
-          field="email"
-          inputProperties={{
-            isDisabled: true,
-          }}
-          status="Este campo no se puede modificar."
-          user={user}
-        />
-      </SettingsForm>
-    </div>
+      </div>
+    </>
   )
 }

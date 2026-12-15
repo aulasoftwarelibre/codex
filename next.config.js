@@ -3,7 +3,10 @@ const nextConfig = {
   allowedDevOrigins: process.env.DEV_ORIGINS?.split(','),
   experimental: {
     serverActions: {
-      allowedOrigins: ['localhost:3000', 'codex.aulasoftwarelibre.uco.es'],
+      // The production image sets it at start-up: src/lib/settings/start.ts
+      allowedOrigins: process.env.BETTER_AUTH_URL
+        ? [new URL(process.env.BETTER_AUTH_URL).host]
+        : [],
     },
   },
   images: {
@@ -27,8 +30,36 @@ const nextConfig = {
     ],
   },
   output: 'standalone',
-  typescript: {
-    ignoreBuildErrors: process.env.NODE_ENV === 'test',
+  async headers() {
+    return [
+      {
+        // Explicit, so that no proxy in front can take the camera from Codex
+        headers: [{ key: 'Permissions-Policy', value: 'camera=(self)' }],
+        source: '/:path*',
+      },
+      {
+        // A new version reaches the installed app without reinstalling it
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+        source: '/sw.js',
+      },
+    ]
+  },
+  async redirects() {
+    return [
+      { destination: '/signin', permanent: true, source: '/verify' },
+      { destination: '/', permanent: true, source: '/signout' },
+      // The book page had a tab for each
+      {
+        destination: '/books/:id',
+        permanent: true,
+        source: '/books/:id/reviews',
+      },
+      {
+        destination: '/books/:id',
+        permanent: true,
+        source: '/books/:id/loans',
+      },
+    ]
   },
 }
 

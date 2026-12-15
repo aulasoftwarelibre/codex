@@ -17,6 +17,7 @@ vi.mock('@/lib/container', () => ({
     bookLookup: { fetchCover: vi.fn(), find: vi.fn() },
     createBook: { with: vi.fn() },
     editBook: { with: vi.fn() },
+    findBook: { with: vi.fn() },
     findBookIdByIsbn: { with: vi.fn() },
     setBookCover: { with: vi.fn() },
   },
@@ -197,6 +198,21 @@ describe('lookupBook', () => {
     expect(container.bookLookup.find).not.toHaveBeenCalled()
   })
 
+  it('should say when the ISBN belongs to a withdrawn book', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('book-id')
+    vi.mocked(container.findBook.with).mockResolvedValue({
+      withdrawal: { at: new Date(), reason: 'LOST' },
+    } as never)
+
+    const result = await lookupBook(lookupState, typed(ISBN))
+
+    expect(result.success && result.data).toEqual({
+      bookId: 'book-id',
+      isbn: ISBN,
+      withdrawn: true,
+    })
+  })
+
   it('should return what was found for a new ISBN', async () => {
     vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(undefined)
     vi.mocked(container.bookLookup.find).mockResolvedValue({
@@ -212,6 +228,22 @@ describe('lookupBook', () => {
       coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
       isbn: ISBN,
       title: 'A book',
+    })
+  })
+
+  it('should look up the ISBN of the book being edited', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('book-id')
+    vi.mocked(container.bookLookup.find).mockResolvedValue({ title: 'Found' })
+    const data = typed(ISBN)
+    data.append('id', 'book-id')
+
+    const result = await lookupBook(lookupState, data)
+
+    expect(result.success && result.data).toEqual({
+      authors: '',
+      coverUrl: '',
+      isbn: ISBN,
+      title: 'Found',
     })
   })
 
@@ -312,5 +344,96 @@ describe('createBook with an ISBN', () => {
     expect(result.success).toBe(true)
     expect(container.bookLookup.fetchCover).not.toHaveBeenCalled()
     expect(container.setBookCover.with).toHaveBeenCalledOnce()
+  })
+})
+
+describe('editBook with an ISBN', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(undefined)
+  })
+
+  const edit = (values: Record<string, string>) =>
+    editBook(FormResponse.initialState(book), formData({ ...book, ...values }))
+
+  it('should store the normalised ISBN', async () => {
+    const result = await edit({ isbn: '0306406152' })
+
+    expect(result.success).toBe(true)
+    expect(container.editBook.with).toHaveBeenCalledWith(
+      expect.objectContaining({ isbn: ISBN }),
+    )
+  })
+
+  it('should remove the ISBN left empty', async () => {
+    const result = await edit({ isbn: '' })
+
+    expect(result.success).toBe(true)
+    expect(container.editBook.with).toHaveBeenCalledWith(
+      expect.objectContaining({ isbn: undefined }),
+    )
+  })
+
+  it('should reject an invalid ISBN', async () => {
+    const result = await edit({ isbn: '123' })
+
+    expect(result.success).toBe(false)
+    expect(container.editBook.with).not.toHaveBeenCalled()
+  })
+
+  it('should reject the ISBN of another book next to the field', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue('other')
+
+    const result = await edit({ isbn: ISBN })
+
+    expect(!result.success && result.errors).toEqual([
+      expect.objectContaining({
+        message: 'Ya existe otro libro con este ISBN.',
+        path: ['isbn'],
+      }),
+    ])
+    expect(container.editBook.with).not.toHaveBeenCalled()
+  })
+
+  it('should store the cover found online', async () => {
+    const url = 'https://covers.openlibrary.org/b/id/1-L.jpg'
+    vi.mocked(container.bookLookup.fetchCover).mockResolvedValue(png)
+
+    const result = await edit({ coverUrl: url, isbn: ISBN })
+
+    expect(result.success).toBe(true)
+    expect(container.bookLookup.fetchCover).toHaveBeenCalledWith(url)
+    expect(container.setBookCover.with).toHaveBeenCalledWith(
+      expect.objectContaining({ data: png, id: book.id }),
+    )
+  })
+
+  it('should keep the ISBN the book already has', async () => {
+    vi.mocked(container.findBookIdByIsbn.with).mockResolvedValue(book.id)
+
+    const result = await edit({ isbn: ISBN })
+
+    expect(result.success).toBe(true)
+    expect(container.editBook.with).toHaveBeenCalledOnce()
+  })
+})
+
+describe('editBook when the book cannot be saved', () => {
+  it('should say so instead of throwing', async () => {
+    withRoles(['ROLE_USER', 'ROLE_ADMIN'])
+    vi.mocked(container.editBook.with).mockRejectedValue(new Error('gone'))
+
+    const result = await editBook(
+      FormResponse.initialState(book),
+      formData(book),
+    )
+
+    expect(result).toMatchObject({
+      errors: [
+        { message: 'No se ha podido actualizar el libro.', path: ['general'] },
+      ],
+      success: false,
+    })
   })
 })

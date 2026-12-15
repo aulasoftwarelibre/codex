@@ -28,6 +28,8 @@ const GOOGLE_NO_COVER_SHA256 =
   'e3f8c414b288cbdf4e6d1e00eb6d3826157d10a5b5628b9318f726ea490eca12'
 
 interface BookLookupOptions {
+  /** Open Library covers redirect to archive.org, which can take seconds. */
+  coverTimeoutMs?: number
   fetch?: typeof globalThis.fetch
   googleBooksKey?: string
   timeoutMs?: number
@@ -35,15 +37,19 @@ interface BookLookupOptions {
 
 export class BookLookup {
   private readonly get: Get
+  private readonly getCover: Get
   private readonly sources: LookupSource[]
 
   constructor({
+    coverTimeoutMs = 15000,
     fetch = globalThis.fetch,
     googleBooksKey,
     timeoutMs = 5000,
   }: BookLookupOptions = {}) {
     this.get = (url, headers) =>
       fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) })
+    this.getCover = (url) =>
+      fetch(url, { signal: AbortSignal.timeout(coverTimeoutMs) })
     this.sources = [
       openLibrary(this.get),
       ...(googleBooksKey ? [googleBooks(this.get, googleBooksKey)] : []),
@@ -84,7 +90,7 @@ export class BookLookup {
     if (!isCoverUrl(url)) return undefined
 
     try {
-      const response = await this.get(url)
+      const response = await this.getCover(url)
       if (!response.ok) return undefined
 
       const data = new Uint8Array(await response.arrayBuffer())

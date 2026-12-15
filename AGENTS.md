@@ -29,3 +29,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Styles
+
+All styles live in `src/app/globals.css` and screens add none of their own: they use the components in `src/components/ui/`. Read `docs/agents/styles.md` before touching any interface.

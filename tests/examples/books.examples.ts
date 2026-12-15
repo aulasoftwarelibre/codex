@@ -15,6 +15,9 @@ export const BooksExamples = {
       state: BookState.AVAILABLE,
       title: 'A book',
       version: 0,
+      withdrawnAt: null,
+      withdrawnNote: null,
+      withdrawnReason: null,
     }),
   loaned: () =>
     BookDataMapper.toLoanedBook({
@@ -43,5 +46,8 @@ export const BooksExamples = {
       state: BookState.LOANED,
       title: 'A book',
       version: 0,
+      withdrawnAt: null,
+      withdrawnNote: null,
+      withdrawnReason: null,
     }),
 }

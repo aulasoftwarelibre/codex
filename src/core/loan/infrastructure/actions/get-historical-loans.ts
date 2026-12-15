@@ -3,11 +3,16 @@
 import { unstable_cache as cache } from 'next/cache'
 
 import type { HistoricalLoansResponse } from '@/core/loan/dto/responses/historical-loans.response'
+import { me } from '@/core/user/infrastructure/actions/me'
 import { container } from '@/lib/container'
 
 export async function getHistoricalLoans(
   bookId: string,
 ): Promise<HistoricalLoansResponse[]> {
+  if (!(await me())) {
+    return []
+  }
+
   const getCachedLoans = cache(
     async (id: string) => {
       try {

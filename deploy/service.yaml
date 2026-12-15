@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: codex
+spec:
+  selector:
+    app.kubernetes.io/name: codex
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

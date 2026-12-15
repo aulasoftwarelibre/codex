@@ -1,9 +1,11 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { magicLink } from 'better-auth/plugins'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { magicLink, oneTimeToken } from 'better-auth/plugins'
 import { revalidateTag } from 'next/cache'
 
 import { grantAdminRole } from '@/lib/auth/admin-emails'
+import { generateAppCode } from '@/lib/auth/app-code'
 import { prisma } from '@/lib/prisma/prisma'
 
 export const auth = betterAuth({
@@ -19,6 +21,14 @@ export const auth = betterAuth({
         defaultValue: ['ROLE_USER'],
       },
     },
+  },
+  hooks: {
+    // The code for the installed app goes only through its server actions
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith('/one-time-token') && ctx.request) {
+        throw new APIError('NOT_FOUND')
+      }
+    }),
   },
   databaseHooks: {
     session: {
@@ -44,10 +54,15 @@ export const auth = betterAuth({
         })
 
         if (!response.ok) {
-          const body = await response.json()
-          throw new Error(JSON.stringify(body))
+          // Not the body: it may repeat the email or the link
+          throw new Error(`The mailer answered ${response.status}`)
         }
       },
+    }),
+    oneTimeToken({
+      expiresIn: 5,
+      generateToken: async () => generateAppCode(),
+      storeToken: 'hashed',
     }),
   ],
 })

@@ -10,7 +10,7 @@ test.describe('open settings page', () => {
 
     // Act
     await page.getByRole('button', { name: 'Menú de usuario' }).click()
-    await page.getByText('noreply@uco.es').click()
+    await page.getByRole('menuitem', { name: 'Mi perfil' }).click()
 
     // Assert
     await expect(page).toHaveURL('/settings/profile')

@@ -7,6 +7,7 @@ import {
 } from 'testcontainers'
 
 const DATABASE_NAME = 'codex_test'
+const ROLE_NAME = 'codex'
 
 const execAsync = promisify(exec)
 
@@ -31,6 +32,8 @@ export class PostgreSqlTestContainer {
 
     await this.initializePostgreSqlContainer()
     await this.initializeSchema()
+    // Migrated without it: only to copy the database for each worker
+    await this.execute(`ALTER ROLE ${ROLE_NAME} CREATEDB`)
   }
 
   public async stop(): Promise<void> {
@@ -44,18 +47,40 @@ export class PostgreSqlTestContainer {
 
   private async initializePostgreSqlContainer(): Promise<void> {
     const postgreSqlContainer = new GenericContainer('postgres:16')
+      .withCommand(['postgres', '-c', 'fsync=off'])
       .withExposedPorts(5432)
       .withEnvironment({
-        POSTGRES_DB: DATABASE_NAME,
         POSTGRES_HOST_AUTH_METHOD: 'trust',
       })
       .withName(`testcontainer-db-${process.pid}`)
       .withWaitStrategy(
-        Wait.forLogMessage(/database system is ready to accept connections/),
+        // The first time is the temporary server that initializes the image
+        Wait.forLogMessage(/database system is ready to accept connections/, 2),
       )
 
     this.container = await postgreSqlContainer.start()
+    // As in production (docs/instalacion.md): the role only owns its database
+    await this.execute(
+      `CREATE ROLE ${ROLE_NAME} LOGIN`,
+      `CREATE DATABASE ${DATABASE_NAME} OWNER ${ROLE_NAME} ENCODING 'UTF8' TEMPLATE template0`,
+      `REVOKE ALL ON DATABASE ${DATABASE_NAME} FROM PUBLIC`,
+    )
     this.configureDatabaseConnectionUrl(this.container)
+  }
+
+  private async execute(...statements: string[]): Promise<void> {
+    const result = await this.container?.exec([
+      'psql',
+      '-U',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      ...statements.flatMap((statement) => ['-c', statement]),
+    ])
+
+    if (result?.exitCode !== 0) {
+      throw new Error(`Error during preparing the database: ${result?.output}`)
+    }
   }
 
   private async initializeSchema(): Promise<void> {
@@ -71,6 +96,6 @@ export class PostgreSqlTestContainer {
   private configureDatabaseConnectionUrl(container: StartedTestContainer) {
     const host = container.getHost()
     const port = container.getMappedPort(5432)
-    process.env.DATABASE_URL = `postgres://postgres@${host}:${port}/${DATABASE_NAME}`
+    process.env.DATABASE_URL = `postgres://${ROLE_NAME}@${host}:${port}/${DATABASE_NAME}`
   }
 }

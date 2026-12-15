@@ -37,15 +37,20 @@ _Avoid_: Owner, holder
 The authorisation to borrow that an admin grants to or withdraws from a user.
 _Avoid_: Enabling, activation
 
+**Delete a user**:
+To remove a user's account with their sessions and reviews. Their past loans stay in the loan history without a name. Not possible while they have a book on loan, nor for the last admin.
+_UI_: Eliminar
+_Avoid_: Withdraw (that is for books), disable
+
 ### Catalog
 
 **Catalog**:
-All the books registered in Codex, open to everyone, visitors included.
+The books registered in Codex that are not withdrawn, open to everyone, visitors included.
 _UI_: Catálogo
 _Avoid_: Inventory, collection
 
 **Book**:
-A single physical copy owned by the club. It is either available or on loan.
+A single physical copy owned by the club. It is available, on loan or withdrawn.
 _UI_: Libro
 _Avoid_: Copy, item, title (for the book itself)
 
@@ -53,6 +58,15 @@ _Avoid_: Copy, item, title (for the book itself)
 To add a book to the catalog.
 _UI_: Añadir
 _Avoid_: Create, import
+
+**Withdraw**:
+To take a book out of the catalog because it was lost, damaged, donated or removed, keeping its loans and reviews. Only an available book can be withdrawn. It records a reason, an optional note and the date.
+_UI_: Dar de baja
+_Avoid_: Delete, archive
+
+**Restore**:
+To put a withdrawn book back in the catalog, available again.
+_UI_: Restaurar
 
 **Cover**:
 The picture that identifies a book in the catalog.
@@ -67,7 +81,7 @@ _UI_: Préstamo
 _Avoid_: Reservation, checkout, rental
 
 **Borrow**:
-To take an available book, opening a loan.
+To take an available book, opening a loan. An admin can also do it on a member's behalf, when the member takes the book in person; the loan then belongs to the member.
 _UI_: Pedir prestado
 _Avoid_: Reserve, loan (as a verb)
 
@@ -77,7 +91,7 @@ _UI_: Devolver
 _Avoid_: Check in, release
 
 **Loan history**:
-The finished loans of a book. It names the borrower, whoever recorded the return.
+The finished loans of a book. It names the borrower, whoever recorded the return. A loan whose borrower's account was deleted stays, without a name.
 _UI_: Histórico de préstamos
 _Avoid_: Loan registry, historical loans
 

@@ -1,25 +1,18 @@
 import { expect, test } from '../tests/fixtures'
 
-test.describe('Opening search book', () => {
-  test('Open search box with input search', async ({ page }) => {
-    // Arrange
-    await page.goto('/')
-    // Act
-    await page.getByPlaceholder('Búsqueda rápida...').click()
-    await page.waitForSelector('[role=dialog]')
-    // Assert
-    await expect(page.getByPlaceholder('Buscar libro')).toBeVisible()
-    await expect(page).toHaveURL('/search')
-  })
-
-  test('Open search box with keyboard', async ({ page }) => {
-    // Arrange
-    await page.goto('/')
-    // Act
-    await page.keyboard.press('Control+k')
-    await page.waitForSelector('[role=dialog]')
-    // Assert
-    await expect(page.getByPlaceholder('Buscar libro')).toBeVisible()
-    await expect(page).toHaveURL('/search')
-  })
+test.describe('Search box', () => {
+  for (const key of ['Control+k', 'Meta+k']) {
+    test(`is focused with ${key}`, async ({ page }) => {
+      // Arrange
+      await page.goto('/')
+      const box = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
+      await expect(box).toBeVisible()
+      await expect(box).not.toBeFocused()
+      // Act
+      await page.keyboard.press(key)
+      // Assert
+      await expect(box).toBeFocused()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    })
+  }
 })

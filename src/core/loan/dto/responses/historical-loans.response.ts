@@ -7,7 +7,8 @@ type HistoricalLoansResponse = DeepReadonly<{
   finishedAt: Date
   id: string
   startsAt: Date
-  user: {
+  /** None when the borrower's account was deleted. */
+  user?: {
     id: string
     image: string
     name: string
@@ -20,11 +21,13 @@ const HistoricalLoansResponse = {
       finishedAt: loanRegistry.finishedAt,
       id: loanRegistry.id,
       startsAt: loanRegistry.startsAt,
-      user: {
-        id: loanRegistry.user.id,
-        image: loanRegistry.user.image || gravatar(loanRegistry.user.email),
-        name: loanRegistry.user.name || '',
-      },
+      ...(loanRegistry.user && {
+        user: {
+          id: loanRegistry.user.id,
+          image: loanRegistry.user.image || gravatar(loanRegistry.user.email),
+          name: loanRegistry.user.name || loanRegistry.user.email || '',
+        },
+      }),
     }
   },
 }

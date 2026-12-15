@@ -110,6 +110,37 @@ describe('scanBook', () => {
     expect('book' in result && result.book.id).toBe(book.id.value)
   })
 
+  it('should give the score of the book found', async () => {
+    const user = await actor(MEMBER)
+    const other = await createUser(UsersExamples.member())
+    const book = await availableBook()
+    await prisma.review.createMany({
+      data: [
+        { bookId: book.id.value, score: 4, userId: user.id.value },
+        { bookId: book.id.value, score: 5, userId: other.id.value },
+      ],
+    })
+
+    const result = await scanBook(ISBN)
+
+    expect('score' in result && result.score).toEqual({
+      average: 4.5,
+      reviews: 2,
+    })
+  })
+
+  it('should give no score to a book without reviews', async () => {
+    await actor(MEMBER)
+    await availableBook()
+
+    const result = await scanBook(ISBN)
+
+    expect('score' in result && result.score).toEqual({
+      average: 0,
+      reviews: 0,
+    })
+  })
+
   it('should tell a non-member only members can borrow', async () => {
     await actor(USER)
     await availableBook()
@@ -145,4 +176,47 @@ describe('scanBook', () => {
       expect((await scanBook(ISBN)).kind).toBe('already-loaned')
     },
   )
+
+  describe('a withdrawn book', () => {
+    async function withdrawnBook() {
+      const book = await createAvailableBook()
+      await prisma.book.update({
+        data: {
+          isbn: ISBN,
+          state: 'WITHDRAWN',
+          withdrawnAt: new Date('2026-11-03T10:00:00Z'),
+          withdrawnNote: 'Se quedó en el aula',
+          withdrawnReason: 'LOST',
+        },
+        where: { id: book.id.value },
+      })
+
+      return book
+    }
+
+    it('should offer an admin to restore it, with its reason', async () => {
+      await actor(ADMIN)
+      const book = await withdrawnBook()
+
+      const result = await scanBook(ISBN)
+
+      expect(result.kind).toBe('withdrawn')
+      expect('book' in result && result.book.id).toBe(book.id.value)
+      expect('book' in result && result.book.withdrawal).toMatchObject({
+        note: 'Se quedó en el aula',
+        reason: 'LOST',
+      })
+      expect(container.bookLookup.find).not.toHaveBeenCalled()
+    })
+
+    it.each([[USER], [MEMBER]])(
+      'should tell %j it is not in the catalog, as for an unknown book',
+      async (roles) => {
+        await actor(roles)
+        await withdrawnBook()
+
+        expect(await scanBook(ISBN)).toEqual({ kind: 'not-in-catalog' })
+      },
+    )
+  })
 })

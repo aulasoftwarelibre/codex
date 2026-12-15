@@ -2,6 +2,8 @@ pre-commit:
   commands:
     lint-staged:
       run: pnpm exec lint-staged
+    settings:
+      run: node src/lib/settings/cli.ts guard
 
 commit-msg:
   commands:

@@ -1,0 +1,12 @@
+import { ReviewFactory } from '@/core/review/domain/model/review.factory'
+import type { Reviews } from '@/core/review/domain/services/reviews.repository'
+import type { SaveReviewRequest } from '@/core/review/dto/requests/save-review.request'
+
+export class SaveReviewUseCase {
+  constructor(private readonly reviews: Reviews) {}
+
+  async with(command: SaveReviewRequest) {
+    const review = ReviewFactory.create(command)
+    return this.reviews.save(review)
+  }
+}

@@ -77,7 +77,7 @@ test.describe('Withdrawing a book', () => {
       ).toBeVisible()
     })
 
-    test('says that a book on loan has to be returned first', async ({
+    test('returns and withdraws a book on loan in one step', async ({
       bookPage,
       page,
     }) => {
@@ -85,10 +85,19 @@ test.describe('Withdrawing a book', () => {
       await bookPage.open(id)
 
       await page.getByRole('button', { name: 'Dar de baja' }).click()
+      const dialog = page.getByRole('alertdialog', {
+        name: 'Este libro está prestado',
+      })
+      await expect(dialog).toBeVisible()
+      await dialog
+        .getByRole('button', { name: 'Devolver y dar de baja' })
+        .click()
 
       await expect(
-        page.getByRole('alertdialog', { name: 'Este libro está prestado' }),
+        page.getByText('El libro se ha devuelto y dado de baja.'),
       ).toBeVisible()
+      await expect(page.getByText(/Motivo: Perdido\./)).toBeVisible()
+      expect((await bookPage.stored(id)).state).toBe('WITHDRAWN')
     })
   })
 

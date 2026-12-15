@@ -15,6 +15,7 @@ import {
 import { notifyError, notifySuccess } from '@/components/ui/notices'
 import {
   restoreBook,
+  returnAndWithdrawBook,
   withdrawBook,
 } from '@/core/book/infrastructure/actions/withdraw-book'
 import { FormResponse } from '@/lib/zod/form-response'
@@ -22,6 +23,7 @@ import { FormResponse } from '@/lib/zod/form-response'
 vi.mock('server-only', () => ({}))
 vi.mock('@/core/book/infrastructure/actions/withdraw-book', () => ({
   restoreBook: vi.fn(),
+  returnAndWithdrawBook: vi.fn(),
   withdrawBook: vi.fn(),
 }))
 vi.mock('@/components/ui/notices', () => ({
@@ -129,9 +131,16 @@ describe('WithdrawBook', () => {
     expect(screen.getByRole('alertdialog')).toBeTruthy()
   })
 
-  it('says that a book on loan has to be returned first, and who has it', async () => {
+  it('shows who has a book on loan and offers to return and withdraw it', async () => {
+    vi.mocked(returnAndWithdrawBook).mockResolvedValue(
+      FormResponse.success(
+        { bookId: 'free', reason: 'LOST' },
+        'El libro se ha devuelto y dado de baja.',
+      ),
+    )
+    const onWithdrawn = vi.fn()
     const user = userEvent.setup()
-    render(<WithdrawBook book={lent} now={NOW} />)
+    render(<WithdrawBook book={lent} now={NOW} onWithdrawn={onWithdrawn} />)
 
     await user.click(screen.getByRole('button', { name: 'Dar de baja' }))
 
@@ -143,12 +152,47 @@ describe('WithdrawBook', () => {
     )
     expect(dialog.textContent).toContain('Lucía Romero')
     expect(dialog.textContent).toContain('hace 41 días')
-    expect(
-      within(dialog).queryByRole('button', { name: 'Dar de baja' }),
-    ).toBeNull()
-    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(dialog.textContent).toContain('con el motivo «Perdido»')
+    await user.type(within(dialog).getByLabelText('Nota'), 'No aparece')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Devolver y dar de baja' }),
+    )
+
+    await waitFor(() =>
+      expect(notifySuccess).toHaveBeenCalledWith(
+        'El libro se ha devuelto y dado de baja.',
+      ),
+    )
+    const data = vi.mocked(returnAndWithdrawBook).mock.calls[0]?.[1] as FormData
+    expect(data.get('bookId')).toBe('free')
+    expect(data.get('reason')).toBe('LOST')
+    expect(data.get('note')).toBe('No aparece')
     expect(withdrawBook).not.toHaveBeenCalled()
+    expect(onWithdrawn).toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('tells the admin when the book was returned in the meantime', async () => {
+    vi.mocked(returnAndWithdrawBook).mockResolvedValue(
+      FormResponse.custom(['general'], 'Este libro ya no está prestado.', {
+        bookId: 'free',
+        reason: 'LOST',
+      }),
+    )
+    const user = userEvent.setup()
+    render(<WithdrawBook book={lent} now={NOW} />)
+
+    await user.click(screen.getByRole('button', { name: 'Dar de baja' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Devolver y dar de baja' }),
+    )
+
+    await waitFor(() =>
+      expect(notifyError).toHaveBeenCalledWith(
+        'Este libro ya no está prestado.',
+      ),
+    )
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
   })
 })
 

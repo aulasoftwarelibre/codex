@@ -2,6 +2,7 @@ import './globals.css'
 
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
+import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 import { signOutAction } from '@/app/(auth)/actions/sign-out-action'
 import { BottomBar } from '@/app/components/bottom-bar'
@@ -11,24 +12,42 @@ import { InstalledApp } from '@/app/components/installed-app'
 import { UnauthorizedAlert } from '@/app/components/unauthorized-alert'
 import { fontVariables } from '@/app/fonts'
 import { Providers } from '@/app/providers'
+import { SITE_NAME, SITE_OPEN_GRAPH } from '@/app/shared-metadata'
 import { findMyLoans } from '@/core/loan/infrastructure/actions/find-my-loans'
 import { findUser } from '@/core/user/infrastructure/actions/find-user'
 import { auth } from '@/lib/auth/auth'
 import { THEME_COLORS } from '@/lib/pwa/theme-colors'
+import { publicUrl } from '@/lib/settings/public-url'
 import { gravatar } from '@/lib/utils/gravatar'
 
-export const metadata: Metadata = {
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Codex' },
-  applicationName: 'Codex',
-  description: 'Biblioteca del Aula de Software Libre',
-  icons: {
-    apple: '/icons/apple-180.png',
-    icon: [
-      { type: 'image/svg+xml', url: '/icons/favicon.svg' },
-      { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
-    ],
-  },
-  title: 'Codex',
+const DESCRIPTION = 'Biblioteca del Aula de Software Libre'
+
+export async function generateMetadata(): Promise<Metadata> {
+  // metadataBase takes the domain from the running server, not from the build
+  await connection()
+
+  return {
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: SITE_NAME },
+    applicationName: SITE_NAME,
+    description: DESCRIPTION,
+    icons: {
+      apple: '/icons/apple-180.png',
+      icon: [
+        { type: 'image/svg+xml', url: '/icons/favicon.svg' },
+        { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
+      ],
+    },
+    metadataBase: publicUrl(),
+    openGraph: {
+      ...SITE_OPEN_GRAPH,
+      description: DESCRIPTION,
+      images: { height: 630, url: '/images/share.png', width: 1200 },
+      title: SITE_NAME,
+      type: 'website',
+    },
+    title: SITE_NAME,
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 export const viewport: Viewport = {

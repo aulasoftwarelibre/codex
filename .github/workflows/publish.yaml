@@ -96,6 +96,10 @@ jobs:
 
   deploy:
     needs: [prepare, image, release]
+    # What Deploy a version asks for: a called workflow gets no more than this
+    permissions:
+      attestations: read
+      contents: read
     uses: ./.github/workflows/deploy.yaml
     with:
       tag: ${{ needs.prepare.outputs.version }}

@@ -110,6 +110,37 @@ describe('scanBook', () => {
     expect('book' in result && result.book.id).toBe(book.id.value)
   })
 
+  it('should give the score of the book found', async () => {
+    const user = await actor(MEMBER)
+    const other = await createUser(UsersExamples.member())
+    const book = await availableBook()
+    await prisma.review.createMany({
+      data: [
+        { bookId: book.id.value, score: 4, userId: user.id.value },
+        { bookId: book.id.value, score: 5, userId: other.id.value },
+      ],
+    })
+
+    const result = await scanBook(ISBN)
+
+    expect('score' in result && result.score).toEqual({
+      average: 4.5,
+      reviews: 2,
+    })
+  })
+
+  it('should give no score to a book without reviews', async () => {
+    await actor(MEMBER)
+    await availableBook()
+
+    const result = await scanBook(ISBN)
+
+    expect('score' in result && result.score).toEqual({
+      average: 0,
+      reviews: 0,
+    })
+  })
+
   it('should tell a non-member only members can borrow', async () => {
     await actor(USER)
     await availableBook()

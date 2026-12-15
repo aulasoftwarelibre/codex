@@ -1,5 +1,4 @@
 allowBuilds:
-  '@heroui/shared-utils': true
   '@prisma/client': true
   '@prisma/engines': true
   core-js-pure: true

@@ -28,9 +28,6 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
-    "@heroui/react": "^3.2.9",
-    "@heroui/shared-icons": "^2.1.10",
-    "@heroui/styles": "^3.2.9",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@zxing/browser": "^0.2.1",
@@ -79,7 +76,6 @@
     "@vitest/ui": "^4.1.12",
     "dotenv": "^17.4.2",
     "happy-dom": "^20.14.6",
-    "heroui-cli": "^3.2.1",
     "just-pnpm": "^1.0.2",
     "lefthook": "^1.13.6",
     "lint-staged": "^17.7.0",

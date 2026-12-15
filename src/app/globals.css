@@ -1,9 +1,6 @@
 /* Codex's only stylesheet. Read docs/agents/styles.md before changing it. */
 @layer theme, base, components, utilities;
 
-/* Old screens only: it also brings Tailwind's default theme. Remove with HeroUI. */
-@import "@heroui/styles";
-
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
@@ -524,7 +521,6 @@
     }
   }
 
-  /* The card of the design: `.card` is HeroUI's until it is removed */
   .box {
     border: 1px solid var(--line);
     border-radius: 18px;

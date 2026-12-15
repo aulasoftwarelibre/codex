@@ -13,7 +13,7 @@ resources:
 
 images:
   - name: ghcr.io/aulasoftwarelibre/codex
-    digest: sha256:dccf866757429325d43bbef9f8da3cb52b75f56aa018b0e46eb5512b934ff659 # v2.1.0
+    digest: sha256:f1d8a8c6d8442fe97be7b289c06bf88440a5026509c37a646d42e9e854d921d9 # v2.1.1
 
 patches:
   - target:

@@ -24,18 +24,50 @@ test.describe('The installed app', () => {
       name: 'Codex',
       shortcuts: [expect.objectContaining({ name: 'Escanear', url: '/scan' })],
     })
-    const icons = [
+    const icons: { sizes: string; src: string; type: string }[] = [
       ...manifest.icons,
       ...manifest.shortcuts.flatMap(
         (shortcut: { icons: unknown[] }) => shortcut.icons,
       ),
-    ].map((icon: { src: string }) => icon.src)
+    ]
     expect(
       manifest.icons.some(
         (icon: { purpose?: string }) => icon.purpose === 'maskable',
       ),
     ).toBe(true)
-    for (const src of icons) expect((await request.get(src)).ok()).toBe(true)
+    for (const icon of icons) {
+      const response = await request.get(icon.src)
+      expect(response.status(), icon.src).toBe(200)
+      expect(response.headers()['content-type'], icon.src).toBe(icon.type)
+      expect(pngSize(await response.body()), icon.src).toBe(icon.sizes)
+    }
+  })
+
+  test('the tab and those who probe the usual paths get the icon', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/books')
+
+    const head = page.locator('head')
+    await expect(
+      head.locator('link[rel="icon"][type="image/svg+xml"]'),
+    ).toHaveCount(1)
+    const pngLink = head.locator('link[rel="icon"][type="image/png"]')
+    await expect(pngLink).toHaveCount(1)
+    const png = await pngLink.getAttribute('href')
+    expect(png).not.toBeNull()
+    await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveCount(1)
+
+    for (const path of [
+      png as string,
+      '/favicon.ico',
+      '/apple-touch-icon.png',
+    ]) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(200)
+      expect(response.headers()['content-type'], path).toMatch(/^image\//)
+    }
   })
 
   test('an iPhone gets its name, icon and full screen', async ({
@@ -170,4 +202,8 @@ async function storedKeys(page: Page) {
     local: Object.keys(localStorage).sort(),
     session: Object.keys(sessionStorage),
   }))
+}
+
+function pngSize(png: Buffer) {
+  return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`
 }

@@ -33,6 +33,7 @@
     "src/**/*.tsx",
     "tests/**/*.ts",
     "e2e/**/*.ts",
+    "scripts/**/*.mts",
     "stories/**/*.ts",
     "stories/**/*.tsx",
     ".next/types/**/*.ts",

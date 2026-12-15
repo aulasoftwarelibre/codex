@@ -23,7 +23,10 @@ export const metadata: Metadata = {
   description: 'Biblioteca del Aula de Software Libre',
   icons: {
     apple: '/icons/apple-180.png',
-    icon: { type: 'image/svg+xml', url: '/icons/any.svg' },
+    icon: [
+      { type: 'image/svg+xml', url: '/icons/favicon.svg' },
+      { sizes: '32x32', type: 'image/png', url: '/icons/icon-32.png' },
+    ],
   },
   title: 'Codex',
 }

@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { BookSheet } from '@/app/books/[id]/components/book-sheet'
-import { ReviewFormCard } from '@/app/books/[id]/components/review-form-card'
+import {
+  ReviewForm,
+  ReviewInvitation,
+} from '@/app/books/[id]/components/review-form'
 import { findBook } from '@/core/book/infrastructure/actions/find-book'
 import { getHistoricalLoans } from '@/core/loan/infrastructure/actions/get-historical-loans'
 import { getReviewStats } from '@/core/review/infrastructure/actions/get-review-stats'
@@ -36,12 +39,20 @@ export default async function Page({ params }: PageProperties) {
     getHistoricalLoans(id),
   ])
 
+  const own = user && reviews.find((review) => review.user.id === user.id)
+
   return (
     <BookSheet
       book={book}
       history={history}
       now={new Date()}
-      reviewForm={user ? <ReviewFormCard bookId={id} /> : undefined}
+      reviewForm={
+        user ? (
+          <ReviewForm bookId={id} key={own?.id ?? 'new'} own={own} />
+        ) : (
+          <ReviewInvitation />
+        )
+      }
       reviews={reviews}
       stats={stats}
       user={user}

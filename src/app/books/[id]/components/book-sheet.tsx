@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { DeleteReview } from '@/app/books/[id]/components/delete-review'
 import { LoanForm } from '@/app/books/components/loan-form'
 import { Avatar } from '@/components/ui/avatar'
 import { BookCover } from '@/components/ui/book-cover'
@@ -33,7 +34,7 @@ interface BookSheetProperties {
   /** Past loans, newest first. Empty for visitors. */
   history: readonly HistoricalLoansResponse[]
   now: Date
-  /** Where a signed-in user writes a review. */
+  /** Where a signed-in user writes a review, or a visitor is invited to sign in. */
   reviewForm?: ReactNode
   /** Newest first. */
   reviews: readonly ReviewResponse[]
@@ -97,10 +98,16 @@ function LoanStatus({
 }
 
 function Reviews({
+  bookId,
   reviewForm,
   reviews,
   stats,
-}: Pick<BookSheetProperties, 'reviewForm' | 'reviews' | 'stats'>) {
+  user,
+}: Pick<BookSheetProperties, 'reviewForm' | 'reviews' | 'stats' | 'user'> & {
+  bookId: string
+}) {
+  const isAdmin = !!user?.roles.includes('ROLE_ADMIN')
+
   return (
     <section
       aria-labelledby="resenas-h"
@@ -130,6 +137,11 @@ function Reviews({
             <div>
               {shown.map((review) => (
                 <Review
+                  actions={
+                    isAdmin && review.user.id !== user?.id ? (
+                      <DeleteReview bookId={bookId} id={review.id} />
+                    ) : undefined
+                  }
                   author={review.user}
                   date={longDate(review.createdAt)}
                   key={review.id}
@@ -263,7 +275,13 @@ export function BookSheet({
         </div>
       </section>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
-        <Reviews reviewForm={reviewForm} reviews={reviews} stats={stats} />
+        <Reviews
+          bookId={book.id}
+          reviewForm={reviewForm}
+          reviews={reviews}
+          stats={stats}
+          user={user}
+        />
         {user && <LoanHistory book={book} history={history} />}
       </div>
     </main>

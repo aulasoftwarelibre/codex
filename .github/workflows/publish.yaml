@@ -1,0 +1,100 @@
+name: Publish a version
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version change
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+concurrency:
+  group: publish
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      # Deploy commits run no CI: the code is that of the last commit outside deploy/
+      - name: Find the commit to publish
+        id: commit
+        run: echo "sha=$(git log --first-parent -1 --format=%H -- . ':(exclude)deploy')" >> "$GITHUB_OUTPUT"
+      - name: Wait for its CI to pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          run=$(gh run list --workflow ci-cd.yaml --event push --commit "$SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run" ]; then
+            echo "::error::$SHA has no CI run on main"
+            exit 1
+          fi
+          gh run watch "$run" > /dev/null
+          if [ "$(gh run view "$run" --json conclusion --jq .conclusion)" != success ]; then
+            echo "::error::The CI of $SHA did not pass"
+            exit 1
+          fi
+      - name: Work out the version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          last=$(git tag --list 'v*.*.*' --sort=-v:refname | head -1)
+          if [ "$(git rev-list -n 1 "$last")" = "$SHA" ]; then
+            echo "::error::$last already publishes $SHA"
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "${last#v}"
+          case "$BUMP" in
+            major) version="v$((major + 1)).0.0" ;;
+            minor) version="v$major.$((minor + 1)).0" ;;
+            patch) version="v$major.$minor.$((patch + 1))" ;;
+          esac
+          echo "$last → $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: prepare
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image.yaml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      tag: ${{ needs.prepare.outputs.version }}
+
+  release:
+    needs: [prepare, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release create "$VERSION" --target "$SHA" --title "$VERSION" --generate-notes
+
+  deploy:
+    needs: [prepare, release]
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      tag: ${{ needs.prepare.outputs.version }}
+    secrets: inherit

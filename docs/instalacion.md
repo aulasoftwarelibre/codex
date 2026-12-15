@@ -12,7 +12,7 @@ Necesitas:
 - Un servidor PostgreSQL 16 y una cuenta de administrador en él.
 - Un nombre de dominio que apunte al clúster y su certificado HTTPS, o cert-manager en el clúster.
 - Un servicio de correo: uno propio que acepte las peticiones de Codex o un servidor SMTP (paso 4).
-- Permiso para publicar releases en el repositorio.
+- Permiso de administración en el repositorio, para configurar la publicación (paso 6).
 - En tu equipo: `git`, `kubectl`, [mise](https://mise.jdx.dev) y las herramientas de PostgreSQL (`psql`, `pg_dump` y `pg_restore`) en la versión 16, la del servidor. Las posteriores no sirven para restaurar: usan opciones que PostgreSQL 16 rechaza.
 
 Clona el repositorio e instala las herramientas. `pnpm install` activa también la comprobación que impide confirmar claves o valores sin cifrar.
@@ -164,7 +164,7 @@ DOTENV_PRIVATE_KEY_PRODUCTION=la-clave
 
 Se cambian en un solo lugar, al principio de [`deploy/kustomization.yaml`](../deploy/kustomization.yaml):
 
-- `newTag`: la versión desplegada. La cambia el PR que abre cada release.
+- `newTag`: la versión desplegada. La cambia el workflow que publica cada versión.
 - `/spec/rules/0/host`: el dominio, el mismo de `BETTER_AUTH_URL`.
 - `/spec/tls`: el certificado. El parche lo quita porque, en el clúster del Aula, el HTTPS termina en un proxy que envía HTTP a Traefik. Si el certificado va en el clúster, cambia esa operación por esta:
 
@@ -182,13 +182,38 @@ git commit -m "chore: configure production"
 git push
 ```
 
-### Publicar la imagen
+### Preparar la publicación
 
-Cada release publica una imagen en el registro de GitHub. En el repositorio, abre **Releases → Draft a new release**, crea la etiqueta de la versión (por ejemplo, `v2.1.0`) sobre `main` y pulsa **Publish release**. Las pruebas no se repiten: el commit ya las pasó en `main`.
+Se hace una vez. El workflow que publica sube `newTag` a `main` sin PR, con una clave de despliegue que es la única excepción a la protección de `main`:
 
-Cuando la imagen está publicada, se abre un PR `chore: deploy v2.1.0` que cambia `newTag`. Sus comprobaciones tardan unos minutos en aparecer. Fundirlo despliega la versión (paso 8).
+1. Crea la clave y dale permiso de escritura en el repositorio. La parte privada va a un secreto de Actions y se borra del equipo:
 
-Sigue el proceso en la pestaña **Actions** del repositorio. La primera vez, comprueba en **Packages → codex → Package settings** que el paquete es público; si no lo es, el clúster no podrá descargarlo.
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "codex deploy" -f codex-deploy
+   gh repo deploy-key add codex-deploy.pub --allow-write --title "Publicar versiones"
+   gh secret set DEPLOY_KEY < codex-deploy
+   rm codex-deploy codex-deploy.pub
+   ```
+
+2. Protege `main` con el ruleset de [`.github/rulesets/main.json`](../.github/rulesets/main.json) en lugar de la protección clásica. La clásica no admite excepciones para una clave de despliegue y se aplica a la vez que el ruleset, así que hay que quitarla:
+
+   ```bash
+   gh api --method POST repos/{owner}/{repo}/rulesets --input .github/rulesets/main.json
+   gh api --method DELETE repos/{owner}/{repo}/branches/main/protection
+   ```
+
+   El ruleset exige un PR con las tres comprobaciones del CI, impide borrar `main` o reescribir su historia y deja pasar solo a la clave de despliegue.
+
+### Publicar la versión
+
+En la pestaña **Actions**, abre **Publish a version**, pulsa **Run workflow** y elige el cambio: `patch` para correcciones, `minor` para funciones nuevas y `major` para cambios incompatibles. El workflow:
+
+1. Toma el último commit de `main` que cambia algo fuera de `deploy/` y espera a que su CI termine. Si no pasó, se para sin publicar nada. Las pruebas no se repiten.
+2. Calcula la versión a partir de la última etiqueta: de `v2.1.0`, un `minor` da `v2.2.0`.
+3. Construye la imagen y crea la etiqueta y la release, con las notas generadas a partir de los PR.
+4. Sube a `main` el commit `chore: deploy v2.2.0`, que cambia `newTag`. Fleet lo aplica (paso 8).
+
+Sigue el proceso en la misma pestaña. La primera vez, comprueba en **Packages → codex → Package settings** que el paquete es público; si no lo es, el clúster no podrá descargarlo.
 
 ### Desplegar con comandos
 
@@ -280,7 +305,7 @@ Con Fleet, cada cambio en `deploy/` se aplica al fundirlo en `main`, y los `kube
 
 ### Actualizar
 
-Haz una copia de seguridad (paso 9), publica la release (paso 6) y funde su PR `chore: deploy`. Sin Fleet, aplica después:
+Haz una copia de seguridad (paso 9) y publica la versión (paso 6). Sin Fleet, aplica después:
 
 ```bash
 kubectl apply -k deploy
@@ -291,7 +316,7 @@ Codex no deja de responder: la versión anterior sigue atendiendo hasta que la n
 
 ### Volver a la versión anterior
 
-Pon en `newTag` la versión anterior con un PR y fúndelo. Sin Fleet, aplica después con los dos comandos de arriba. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
+En **Actions**, abre **Deploy a version**, pulsa **Run workflow** y escribe la versión, por ejemplo `v2.1.0`. Comprueba que la imagen existe y sube a `main` el cambio de `newTag`, sin construir nada. Sin Fleet, aplica después con los dos comandos de arriba. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
 
 ### Cambiar un ajuste
 

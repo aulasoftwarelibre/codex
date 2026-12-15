@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { startTransition, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ManagementUsers } from '@/app/admin/users/components/management-users'
@@ -104,6 +105,20 @@ const alvaro = (
 
 const editing = (patch: Partial<ManagementUserDetails> = {}) =>
   show(data(), parseManagementUsersRequest({ edit: 'alvaro' }), alvaro(patch))
+
+let refreshEditing: (user: ManagementUserDetails) => void = () => {}
+
+function RefreshingPage() {
+  const [user, setUser] = useState(alvaro())
+  refreshEditing = setUser
+  return (
+    <ManagementUsers
+      data={data()}
+      editing={user}
+      request={parseManagementUsersRequest({ edit: 'alvaro' })}
+    />
+  )
+}
 
 const panel = () => screen.getByRole('region', { name: 'Álvaro Pineda' })
 
@@ -322,6 +337,28 @@ describe('ManagementUsers', () => {
       expect(sent.get('email')).toBe('alvaro.pineda@example.org')
       expect(sent.has('isMember')).toBe(true)
       expect(sent.has('isAdmin')).toBe(true)
+      await vi.waitFor(() =>
+        expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
+          scroll: false,
+        }),
+      )
+    })
+
+    it('closes the panel after saving a role change', async () => {
+      // The action's response carries the refreshed user, as updateTag does
+      mocks.editUser.mockImplementation(async () => {
+        startTransition(() => refreshEditing(alvaro({ isMember: false })))
+        return { data: {}, message: 'Usuario actualizado.', success: true }
+      })
+      render(<RefreshingPage />)
+
+      await userEvent.click(
+        within(panel()).getByRole('switch', { name: 'Socio' }),
+      )
+      await userEvent.click(
+        within(panel()).getByRole('button', { name: 'Guardar' }),
+      )
+
       await vi.waitFor(() =>
         expect(mocks.push).toHaveBeenCalledWith('/admin/users', {
           scroll: false,

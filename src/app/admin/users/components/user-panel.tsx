@@ -51,6 +51,31 @@ export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
       </SidePanel>
     )
 
+  return <EditUserPanel onClose={onClose} user={user} />
+}
+
+function EditUserPanel({ onClose, user }: Omit<UserPanelProperties, 'isNew'>) {
+  // Above the keyed form, so a save that changes a role still closes it
+  const [state, action] = useActionState(
+    editUser,
+    FormResponse.initialState<EditUserForm>({
+      email: user?.email ?? '',
+      id: user?.id ?? '',
+      isAdmin: user?.isAdmin ?? false,
+      isMember: user?.isMember ?? false,
+      name: user?.name ?? '',
+    }),
+  )
+
+  const saved = useEffectEvent(() => {
+    notifySuccess('Usuario actualizado')
+    onClose()
+  })
+
+  useEffect(() => {
+    if (state.success) saved()
+  }, [state])
+
   return (
     <SidePanel
       hint={user && registered(user.registeredAt)}
@@ -66,8 +91,10 @@ export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
       {user && (
         // Remounts when the list changes a role, so the switches follow it
         <UserForm
+          action={action}
           key={`${user.isMember}-${user.isAdmin}`}
           onClose={onClose}
+          state={state}
           user={user}
         />
       )}
@@ -76,32 +103,15 @@ export function UserPanel({ isNew, onClose, user }: UserPanelProperties) {
 }
 
 interface UserFormProperties {
+  action: (payload: FormData) => void
   onClose: () => void
+  state: FormResponse<EditUserForm>
   user: ManagementUserDetails
 }
 
-function UserForm({ onClose, user }: UserFormProperties) {
-  const [state, action] = useActionState(
-    editUser,
-    FormResponse.initialState<EditUserForm>({
-      email: user.email,
-      id: user.id,
-      isAdmin: user.isAdmin,
-      isMember: user.isMember,
-      name: user.name,
-    }),
-  )
+function UserForm({ action, onClose, state, user }: UserFormProperties) {
   const unnamed = user.name === user.email
   const [isDeleting, setDeleting] = useState(false)
-
-  const saved = useEffectEvent(() => {
-    notifySuccess('Usuario actualizado')
-    onClose()
-  })
-
-  useEffect(() => {
-    if (state.success) saved()
-  }, [state])
 
   const deleted = () => {
     notifySuccess('Usuario eliminado')

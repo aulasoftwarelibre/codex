@@ -164,7 +164,7 @@ DOTENV_PRIVATE_KEY_PRODUCTION=la-clave
 
 Se cambian en un solo lugar, al principio de [`deploy/kustomization.yaml`](../deploy/kustomization.yaml):
 
-- `newTag`: la versión desplegada. La cambia el workflow que publica cada versión.
+- `digest`: la imagen desplegada, con su versión en el comentario. La cambia el workflow que publica cada versión. Se usa el digest y no el tag porque un tag puede volver a apuntar a otra imagen.
 - `/spec/rules/0/host`: el dominio, el mismo de `BETTER_AUTH_URL`.
 - `/spec/tls`: el certificado. El parche lo quita porque, en el clúster del Aula, el HTTPS termina en un proxy que envía HTTP a Traefik. Si el certificado va en el clúster, cambia esa operación por esta:
 
@@ -184,7 +184,7 @@ git push
 
 ### Preparar la publicación
 
-Se hace una vez. El workflow que publica sube `newTag` a `main` sin PR, con una clave de despliegue que, junto a los administradores, es la única excepción a la protección de `main`:
+Se hace una vez. El workflow que publica sube el `digest` a `main` sin PR, con una clave de despliegue que, junto a los administradores, es la única excepción a la protección de `main`:
 
 1. Deja el token de los workflows en solo lectura y sin permiso para aprobar PR. Cada workflow declara lo que necesita:
 
@@ -236,8 +236,8 @@ En la pestaña **Actions**, abre **Publish a version**, pulsa **Run workflow** y
 
 1. Toma el último commit de `main` que cambia algo fuera de `deploy/` y espera a que su CI termine. Si no pasó, se para sin publicar nada. Las pruebas no se repiten.
 2. Calcula la versión a partir de la última etiqueta: de `v2.1.0`, un `minor` da `v2.2.0`.
-3. Construye la imagen y crea la etiqueta y la release, con las notas generadas a partir de los PR.
-4. Sube a `main` el commit `chore: deploy v2.2.0`, que cambia `newTag`. Fleet lo aplica (paso 8).
+3. Construye y firma la imagen, y crea la etiqueta y la release, con las notas generadas a partir de los PR.
+4. Comprueba la firma y sube a `main` el commit `chore: deploy v2.2.0`, que cambia el `digest`. Fleet lo aplica (paso 8).
 
 Sigue el proceso en la misma pestaña. La primera vez, comprueba en **Packages → codex → Package settings** que el paquete es público; si no lo es, el clúster no podrá descargarlo.
 
@@ -342,7 +342,7 @@ Codex no deja de responder: la versión anterior sigue atendiendo hasta que la n
 
 ### Volver a la versión anterior
 
-En **Actions**, abre **Deploy a version**, pulsa **Run workflow** y escribe la versión, por ejemplo `v2.1.0`. Comprueba que la imagen existe y sube a `main` el cambio de `newTag`, sin construir nada. Sin Fleet, aplica después con los dos comandos de arriba. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
+En **Actions**, abre **Deploy a version**, pulsa **Run workflow** y escribe la versión, por ejemplo `v2.1.0`. Busca la imagen de esa versión, comprueba que la firmó **Publish a version** desde `main` y sube a `main` el cambio de `digest`, sin construir nada. Las versiones publicadas antes de firmar las imágenes, como la `v2.1.0`, no pasan la comprobación: para volver a una de ellas, cambia el `digest` en un PR. Sin Fleet, aplica después con los dos comandos de arriba. Las migraciones no se deshacen: si la versión anterior falla con la base de datos actual, restaura la copia que hiciste antes de actualizar.
 
 ### Cambiar un ajuste
 
@@ -432,7 +432,7 @@ kubectl -n codex logs deployment/codex
 | `P1000: Authentication failed` | Usuario o contraseña incorrectos en `DATABASE_URL`. Recuerda codificar los caracteres especiales. |
 | `/api/health` responde `{"status":"error"}` | Codex funciona, pero la base de datos no responde. Se recupera solo cuando vuelve. |
 | El pod espera con `CreateContainerConfigError` | Falta el secreto `codex-key`: créalo como en el paso 6. |
-| `ImagePullBackOff` | La versión de `newTag` no está publicada o el paquete no es público. |
+| `ImagePullBackOff` | La imagen del `digest` no está publicada o el paquete no es público. |
 | El GitRepo `codex` no llega a `1/1` | `kubectl -n fleet-local get bundles` muestra el motivo. |
 | El correo no llega y el registro dice `The mailer answered …` | El servicio de `MAILER_URL` rechazó el envío. Con 401, `MAILER_SECRET` no coincide. Con 502 y el correo de Codex, el registro dice también `Mail not sent` y el motivo: revisa `MAILER_DSN` y `MAIL_FROM`. |
 | El correo no llega y el registro dice `fetch failed` | Codex no llega a `MAILER_URL`. |

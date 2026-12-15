@@ -1,3 +1,9 @@
 {
-  "type": "module"
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@dotenvx/dotenvx": "2.38.2",
+    "dotenv": "17.4.2",
+    "prisma": "7.10.1"
+  }
 }

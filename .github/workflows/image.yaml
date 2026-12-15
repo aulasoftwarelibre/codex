@@ -9,6 +9,9 @@ on:
       tag:
         required: true
         type: string
+    outputs:
+      digest:
+        value: ${{ jobs.images.outputs.digest }}
 
 env:
   DOCKER_BUILDKIT: 1
@@ -17,6 +20,8 @@ jobs:
   images:
     runs-on: ubuntu-latest
     if: github.repository == 'aulasoftwarelibre/codex'
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +44,7 @@ jobs:
             username: ${{ github.actor }}
             password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -49,6 +55,12 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
+      # Deploy a version only accepts images signed here, from main
+      - name: Attest the image
+        uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/aulasoftwarelibre/codex
+          subject-digest: ${{ steps.build.outputs.digest }}
       - name: Move cache
         run: |
           rm -rf /tmp/.buildx-cache

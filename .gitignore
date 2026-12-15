@@ -7,6 +7,7 @@
 .yarn/install-state.gz
 # we use pnpm
 package-lock.json
+!/src/lib/settings/package-lock.json
 yarn.lock
 
 # testing

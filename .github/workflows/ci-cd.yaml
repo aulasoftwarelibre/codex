@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - "main"
-    # The deploy commit only changes the image tag of code that already passed
+    # The deploy commit only changes the image digest of code that already passed
     paths-ignore:
       - "deploy/**"
   pull_request: ~

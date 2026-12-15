@@ -6,6 +6,9 @@ on:
       tag:
         required: true
         type: string
+      digest:
+        required: true
+        type: string
   # To go back to an earlier version
   workflow_dispatch:
     inputs:
@@ -22,11 +25,39 @@ jobs:
     runs-on: ubuntu-latest
     # DEPLOY_KEY lives in this environment, open only to main
     environment: production
+    permissions:
+      attestations: read
+      contents: read
     steps:
-      - name: Check that the image exists
+      # A tag can be moved to another image; a digest cannot
+      - name: Find the image
+        id: image
         env:
+          DIGEST: ${{ inputs.digest }}
           TAG: ${{ inputs.tag }}
-        run: docker manifest inspect "ghcr.io/aulasoftwarelibre/codex:$TAG" > /dev/null
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not a version such as v2.1.0"
+            exit 1
+          fi
+          if [ -z "$DIGEST" ]; then
+            DIGEST=$(docker buildx imagetools inspect "ghcr.io/aulasoftwarelibre/codex:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
+          fi
+          if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::$TAG has no image"
+            exit 1
+          fi
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: Check that main built it
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://ghcr.io/aulasoftwarelibre/codex@$DIGEST" \
+            --repo aulasoftwarelibre/codex \
+            --signer-workflow aulasoftwarelibre/codex/.github/workflows/image.yaml \
+            --source-ref refs/heads/main \
+            --deny-self-hosted-runners
       # The deploy key is the only one the main ruleset lets push without a pull request
       - uses: actions/checkout@v4
         with:
@@ -34,9 +65,10 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_KEY }}
       - name: Point Fleet at the version
         env:
+          DIGEST: ${{ steps.image.outputs.digest }}
           TAG: ${{ inputs.tag }}
         run: |
-          sed -i "s/^\( *newTag:\).*/\1 $TAG/" deploy/kustomization.yaml
+          sed -i "s/^\( *digest:\).*/\1 $DIGEST # $TAG/" deploy/kustomization.yaml
           if git diff --quiet; then
             echo "main already deploys $TAG"
             exit 0

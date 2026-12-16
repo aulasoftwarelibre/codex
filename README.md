@@ -41,8 +41,6 @@ Codex is a library management system designed for the Free Software Club of the 
     - `DATABASE_URL`: URL for your PostgreSQL database.
     - `MAILER_DSN`: SMTP server details.
     - `MAIL_FROM`: The email address to send mails from.
-    - `MAILER_SECRET`: A secret key for the mailer.
-    - `MAILER_URL`: URL for the mailer API.
     - `WEBMAIL_URL`: URL for the webmail service.
     - `GOOGLE_BOOKS_API_KEY` (optional): Google Books API key. Without it, Google Books is skipped when looking up a book by ISBN.
 

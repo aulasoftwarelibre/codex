@@ -7,6 +7,7 @@ import {
   signInWithCode,
 } from '@/app/(auth)/actions/app-code-actions'
 import { auth } from '@/lib/auth/auth'
+import { sendSignInLink } from '@/lib/mailer/send-sign-in-link'
 import { prisma } from '@/lib/prisma/prisma'
 import { FormResponse } from '@/lib/zod/form-response'
 
@@ -24,6 +25,7 @@ const nextHeaders = vi.hoisted(() => () => ({
   headers: async () => request.headers,
 }))
 
+vi.mock('@/lib/mailer/send-sign-in-link', () => ({ sendSignInLink: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('next/headers', nextHeaders)
 vi.mock('next/headers.js', nextHeaders)
@@ -41,10 +43,6 @@ const BASE_URL = 'http://localhost:3000'
 const EMAIL = 'app-code@uco.es'
 
 async function signInByLink(): Promise<string> {
-  const mailer = vi.fn(async (_url: string, _init: RequestInit) =>
-    Response.json({ success: true }),
-  )
-  vi.stubGlobal('fetch', mailer)
   await auth.handler(
     new Request(`${BASE_URL}/api/auth/sign-in/magic-link`, {
       body: JSON.stringify({ callbackURL: '/', email: EMAIL }),
@@ -54,7 +52,7 @@ async function signInByLink(): Promise<string> {
   )
   vi.unstubAllGlobals()
 
-  const { url } = JSON.parse(mailer.mock.calls[0]?.[1].body as string)
+  const [{ url }] = vi.mocked(sendSignInLink).mock.lastCall ?? [{ url: '' }]
   const response = await auth.handler(new Request(url))
 
   return response.headers
@@ -106,7 +104,6 @@ async function newCode() {
 
 describe('the code for the installed app', () => {
   beforeEach(() => {
-    vi.stubEnv('MAILER_URL', `${BASE_URL}/api/mailer/`)
     freshBrowser()
   })
 

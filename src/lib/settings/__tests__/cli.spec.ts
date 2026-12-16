@@ -100,11 +100,9 @@ describe.skipIf(!installed && !process.env.CI)(
         'BETTER_AUTH_URL',
         'BETTER_AUTH_SECRET',
         'ADMIN_EMAILS',
-        'MAILER_URL',
-        'MAILER_SECRET',
-        'WEBMAIL_URL',
         'MAILER_DSN',
         'MAIL_FROM',
+        'WEBMAIL_URL',
         'GOOGLE_BOOKS_API_KEY',
         '',
       ])
@@ -131,7 +129,8 @@ describe.skipIf(!installed && !process.env.CI)(
         ['DATABASE_URL', 'postgres://produccion'],
         ['BETTER_AUTH_URL', 'https://codex.uco.test'],
         ['ADMIN_EMAILS', 'admin@uco.es'],
-        ['MAILER_URL', 'https://mailer.uco.test'],
+        ['MAILER_DSN', 'smtp://codex:s3creto@smtp.uco.test:587'],
+        ['MAIL_FROM', 'codex@uco.test'],
         ['WEBMAIL_URL', 'https://webmail.uco.test'],
       ] as const) {
         settings(['set', name, value])

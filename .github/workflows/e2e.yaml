@@ -3,9 +3,6 @@ name: Run e2e tests
 on:
   workflow_call:
 
-env:
-  MAILER_SECRET: E2E
-
 jobs:
   run-tests:
     runs-on: ubuntu-latest

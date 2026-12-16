@@ -20,7 +20,7 @@ const TEMPLATE = 'deploy/.env.production.example'
 const FILE = 'deploy/.env.production'
 const KEYS = 'deploy/.env.keys'
 
-const GENERATED = ['BETTER_AUTH_SECRET', 'MAILER_SECRET']
+const GENERATED = ['BETTER_AUTH_SECRET']
 
 const templateNames = () =>
   [...readFileSync(TEMPLATE, 'utf8').matchAll(/^(\w+)=/gm)].map(

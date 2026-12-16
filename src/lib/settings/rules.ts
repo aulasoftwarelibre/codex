@@ -5,27 +5,14 @@ const REQUIRED = [
   'BETTER_AUTH_URL',
   'BETTER_AUTH_SECRET',
   'ADMIN_EMAILS',
-  'MAILER_URL',
-  'MAILER_SECRET',
+  'MAILER_DSN',
+  'MAIL_FROM',
   'WEBMAIL_URL',
 ]
-const OWN_MAILER = ['MAILER_DSN', 'MAIL_FROM']
 
 const EXAMPLE = /CHANGE_ME|DEV_SECRET|\bexample\.(com|net|org)\b/i
 
 const toUrl = (value = '') => (URL.canParse(value) ? new URL(value) : undefined)
-
-function usesOwnMailer({ BETTER_AUTH_URL, MAILER_URL }: Settings): boolean {
-  const mailer = toUrl(MAILER_URL)
-
-  return (
-    !!mailer &&
-    /^\/api\/mailer\/?$/.test(mailer.pathname) &&
-    ['localhost', '127.0.0.1', toUrl(BETTER_AUTH_URL)?.hostname].includes(
-      mailer.hostname,
-    )
-  )
-}
 
 function problemWith(name: string, value = ''): string | undefined {
   if (!value.trim()) {
@@ -51,13 +38,9 @@ function problemWith(name: string, value = ''): string | undefined {
 
 /** What stops Codex from starting. Names the variables, never their values. */
 export function problemsIn(settings: Settings): string[] {
-  const names = usesOwnMailer(settings)
-    ? [...REQUIRED, ...OWN_MAILER]
-    : REQUIRED
-
-  return names
-    .map((name) => problemWith(name, settings[name]))
-    .filter((problem) => problem !== undefined)
+  return REQUIRED.map((name) => problemWith(name, settings[name])).filter(
+    (problem) => problem !== undefined,
+  )
 }
 
 const ENCRYPTED = /^(["']?)encrypted:[\w+/=]+\1$/

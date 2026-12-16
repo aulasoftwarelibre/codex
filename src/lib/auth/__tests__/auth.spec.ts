@@ -2,8 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { auth } from '@/lib/auth/auth'
+import { sendSignInLink } from '@/lib/mailer/send-sign-in-link'
 import { prisma } from '@/lib/prisma/prisma'
 
+vi.mock('@/lib/mailer/send-sign-in-link', () => ({ sendSignInLink: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }))
 
 const BASE_URL = 'http://localhost:3000'
@@ -19,13 +21,9 @@ const post = (path: string, body: object, cookie = '') =>
   )
 
 async function signIn(): Promise<string> {
-  const mailer = vi.fn(async (_url: string, _init: RequestInit) =>
-    Response.json({ success: true }),
-  )
-  vi.stubGlobal('fetch', mailer)
   await post('/sign-in/magic-link', { callbackURL: '/', email: EMAIL })
 
-  const { url } = JSON.parse(mailer.mock.calls[0]?.[1].body as string)
+  const [{ url }] = vi.mocked(sendSignInLink).mock.lastCall ?? [{ url: '' }]
   const response = await auth.handler(new Request(url))
 
   return response.headers
@@ -46,7 +44,6 @@ const roles = async () =>
 
 describe('auth', () => {
   beforeEach(() => {
-    vi.stubEnv('MAILER_URL', `${BASE_URL}/api/mailer/`)
     vi.stubEnv('ADMIN_EMAILS', '')
   })
 
@@ -69,20 +66,17 @@ describe('auth', () => {
     expect(await roles()).toEqual(['ROLE_USER', 'ROLE_ADMIN'])
   })
 
-  it('should keep what the mailer answers out of the logs', async () => {
+  it('should log why the mail failed without naming anyone', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (_url: string, init: RequestInit) =>
-        Response.json({ rejected: init.body }, { status: 502 }),
-      ),
+    vi.mocked(sendSignInLink).mockRejectedValueOnce(
+      new Error('Mail not sent: EENVELOPE'),
     )
 
     await post('/sign-in/magic-link', { callbackURL: '/', email: EMAIL })
 
     const logged = log.mock.calls.flat().map(String).join('\n')
     log.mockRestore()
-    expect(logged).toContain('502')
+    expect(logged).toContain('EENVELOPE')
     expect(logged).not.toContain(EMAIL)
     expect(logged).not.toContain('token=')
   })

@@ -16,6 +16,7 @@ import {
 } from '@/lib/auth/admin-emails'
 import { generateAppCode } from '@/lib/auth/app-code'
 import { markPasskeyUsed } from '@/lib/auth/passkey-use'
+import { sendSignInLink } from '@/lib/mailer/send-sign-in-link'
 import { prisma } from '@/lib/prisma/prisma'
 import { publicUrl } from '@/lib/settings/public-url'
 
@@ -84,21 +85,7 @@ export const auth = betterAuth({
   },
   plugins: [
     magicLink({
-      sendMagicLink: async ({ email, url }) => {
-        const response = await fetch(process.env.MAILER_URL as string, {
-          body: JSON.stringify({ identifier: email, url }),
-          headers: {
-            Authorization: `Bearer ${process.env.MAILER_SECRET}`,
-            'Content-Type': 'application/json',
-          },
-          method: 'POST',
-        })
-
-        if (!response.ok) {
-          // Not the body: it may repeat the email or the link
-          throw new Error(`The mailer answered ${response.status}`)
-        }
-      },
+      sendMagicLink: ({ email, url }) => sendSignInLink({ email, url }),
     }),
     passkey({
       authentication: {
